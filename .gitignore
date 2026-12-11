@@ -6,3 +6,6 @@ tmp/
 source/portfolio-inbox/**
 !source/portfolio-inbox/README.md
 !source/portfolio-inbox/STUDY_TEMPLATE.md
+
+# Keep the full dossier out of the public portfolio source.
+/Ashish_Ranjan_GameDev_Complete_Dossier.pdf
