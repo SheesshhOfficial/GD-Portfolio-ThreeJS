@@ -12,6 +12,7 @@ export const projectRoutes = [
   {id:'EX-PH-AUDIO',slug:'spatial-audio',title:'Spatial Taunts & VOIP'},
   {id:'EX-PH-LIFECYCLE',slug:'round-lifecycle',title:'Round Lifecycle & GameMode'},
   {id:'EX-PH-CUSTOMIZATION',slug:'modular-characters',title:'Modular Armor & Emotes'},
+  {id:'EX-VP-GESTURE',slug:'visionplay',title:'VisionPlay: Webcam-Controlled Rock–Paper–Scissors'},
   {id:'EX-TA-IKRETARGET',slug:'ik-retargeting',title:'IK Rig & Retargeter'},
   {id:'EX-TA-RAGDOLL',slug:'physics-ragdoll',title:'PhAT Physics & Ragdoll'},
   {id:'EX-3D-ASSET-01',slug:'hard-surface-modeling',title:'Hard-Surface Modeling'},

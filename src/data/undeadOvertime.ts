@@ -1,5 +1,9 @@
 import type { ExhibitData } from '../types/portfolio';
 
+const repository = 'https://github.com/SheesshhOfficial/Undead-Overtime';
+const testedRevision = 'a0630500599742cb3a4d64ebda7a6719815ba28d';
+const evidenceRevision = '93f0d9f50e14db01e25837fa6ef4eb37622b497c';
+
 export const UNDEAD_OVERTIME: ExhibitData = {
   id: 'EX-UO-DEPOT',
   shortId: 'EX-UO-DEPOT',
@@ -13,10 +17,10 @@ export const UNDEAD_OVERTIME: ExhibitData = {
   role: 'Gameplay systems development',
   engine: 'Unity 6',
   tools: ['C#', 'Netcode for GameObjects', 'Unity Input System', 'EditMode', 'PlayMode'],
-  summary: 'Restore power, survive three waves, and bring the group to extraction. The key design choice is to let the host decide the mission state so that every peer follows the same round, even when a player is downed or reconnects.',
+  summary: 'Restore power, survive three waves, and bring the group to extraction. The host owns progression so players share one mission state from power restoration to team extraction.',
   steps: [
     { title: 'One owner for mission state', tag: 'Network architecture', desc: 'Players submit actions, while the host owns wave progression, downing, gates and round outcome.', codeSnippet: '' },
-    { title: 'Make extraction a team decision', tag: 'Gameplay rules', desc: 'A downed teammate is not counted as extracted until the team resolves their state. The loop has an explicit round reset for another attempt.', codeSnippet: '' },
+    { title: 'Make extraction a team decision', tag: 'Gameplay rules', desc: 'A connected player who is downed must be revived before the team can extract. The loop has an explicit round reset for another attempt.', codeSnippet: '' },
     { title: 'Exercise the playable slice', tag: 'Verification', desc: 'The accepted depot baseline passed 383 EditMode and 112 PlayMode tests, built on Windows, and ran range and mission checks with two processes on a single PC.', codeSnippet: '' },
   ],
   boundaryTitle: 'Scope of native verification',
@@ -25,7 +29,8 @@ export const UNDEAD_OVERTIME: ExhibitData = {
   provenanceNote: 'The linked repository and acceptance notes distinguish the tested depot baseline from later changes and temporary prototype assets.',
   mediaPlaceholders: [],
   evidenceLinks: [
-    { label: 'View Unity source', href: 'https://github.com/SheesshhOfficial/Undead-Overtime' },
-    { label: 'Read native acceptance notes', href: 'https://github.com/SheesshhOfficial/Undead-Overtime/blob/main/Documentation/NATIVE_ACCEPTANCE_A063050.md' },
+    { label: 'Read mission logic at the tested revision', href: `${repository}/blob/${testedRevision}/Assets/UndeadOvertime/Core/CoopMissionProgression.cs#L57-L92` },
+    { label: 'Read native acceptance notes', href: `${repository}/blob/${evidenceRevision}/Documentation/NATIVE_ACCEPTANCE_A063050.md#automated-acceptance` },
+    { label: 'View project repository', href: repository },
   ],
 };

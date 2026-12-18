@@ -1,6 +1,7 @@
 import { ExhibitData, ExhibitIndexItem } from '../types/portfolio';
 import { ADDITIONAL_EXHIBITS } from './additionalExhibits';
 import { UNDEAD_OVERTIME } from './undeadOvertime';
+import { VISION_PLAY } from './visionPlay';
 
 /* =========================================================================
  * PILLAR 1: SHEESHH PROP HUNT GAMEPLAY SYSTEMS (VERIFIED IMPLEMENTATION)
@@ -224,7 +225,11 @@ export const EXHIBIT_AUDIO: ExhibitData = {
   engine: 'Unreal Engine 5.7.4',
   tools: ['C++', 'Blueprints', 'OnlineSubsystem', 'Attenuation', 'Voice Chat'],
   summary:
-    'A positional audio architecture combining randomized 3D spatial taunt sound cues, cooldown timers, attenuation assets, and custom C++ UVOIPLIB helper functions interfacing with Unreal Engine OnlineSubsystem voice interfaces.',
+    'A positional audio architecture combining randomized 3D spatial taunts, cooldown timers, attenuation assets, and a C++ helper for clearing online voice packets.',
+  evidenceIntro: 'The public C++ helper resolves the OnlineSubsystem for the active world and calls ClearVoicePackets when a voice interface is available. That source does not establish live voice chat, channel routing, or spatial audio behavior.',
+  evidenceLinks: [
+    { label: 'Read the C++ voice-packet helper', href: 'https://github.com/SheesshhOfficial/PropHuntUnrealEngine/blob/f2d58795ff410ba645dd278963e6565e236130e2/Source/SheeshhPropHuntYT/Private/VOIPLIB.cpp#L13-L39' },
+  ],
   mediaPlaceholders: [
     {
       id: 'PH-AUDIO',
@@ -293,6 +298,7 @@ export const EXHIBIT_LIFECYCLE: ExhibitData = {
   evidenceIntro: 'The linked developer helper is adjacent to this system: it exposes engine net mode and controller role to Blueprints, adds map and player count when available, and gates collection in Shipping builds. These diagnostics are not evidence that a full match, Steam session, or HUD ran.',
   evidenceLinks: [
     { label: 'Inspect the Blueprint-facing C++ diagnostics', href: 'https://github.com/SheesshhOfficial/PropHuntUnrealEngine/blob/f2d58795ff410ba645dd278963e6565e236130e2/Source/SheeshhPropHuntYT/Private/DebugMenuLib.cpp#L11-L120' },
+    { label: 'Inspect enabled plugins in the public Unreal project', href: 'https://github.com/SheesshhOfficial/PropHuntUnrealEngine/blob/f2d58795ff410ba645dd278963e6565e236130e2/SheeshhPropHuntYT.uproject#L1-L39' },
   ],
   mediaPlaceholders: [
     {
@@ -336,9 +342,9 @@ export const EXHIBIT_LIFECYCLE: ExhibitData = {
       codeSnippet: 'CheckWinCondition() -> BroadcastRoundOver(WinningTeam) -> ServerTravel(NextMap)',
     },
   ],
-  boundaryTitle: 'Architectural Audit: Session Matchmaking & Steam Online Subsystem',
+  boundaryTitle: 'What the public build configuration shows',
   boundaryDescription:
-    'SheeshhPropHuntYT.uproject enables AdvancedSessions and AdvancedSteamSessions with steam_appid.txt = 480. Configuration proves plugin presence; full backend lobby discovery, invite callbacks, and dedicated server matchmaking remain unverified at runtime. Claims of custom backend matchmaking are UNVERIFIED; runtime verification remains pending.',
+    'The public repository snapshot defaults to Unreal’s Null online subsystem. It declares a Steam network driver with an IP fallback, but Steam service settings are commented out and the project descriptor does not list AdvancedSessions or AdvancedSteamSessions. A working Steam session, invite flow, or dedicated matchmaking has not been demonstrated.',
   provenanceNote:
     'The inspected GameMode and UMG Blueprints are in the project repository. Credits for the HUD textures and icons have not yet been verified.',
   authorshipStatus: 'Ashish’s résumé describes his work on round outcome rules, role indicators and the in-match HUD. Asset credits remain unverified.',
@@ -704,6 +710,7 @@ export const ALL_EXHIBITS: ExhibitData[] = [
   EXHIBIT_AUDIO,
   EXHIBIT_LIFECYCLE,
   EXHIBIT_CUSTOMIZATION,
+  VISION_PLAY,
   EXHIBIT_IKRETARGET,
   EXHIBIT_RAGDOLL,
   EXHIBIT_HARD_SURFACE,
@@ -712,6 +719,7 @@ export const ALL_EXHIBITS: ExhibitData[] = [
 
 export const EXHIBITS_MAP: Record<string, ExhibitData> = {
   [UNDEAD_OVERTIME.id]: UNDEAD_OVERTIME,
+  [VISION_PLAY.id]: VISION_PLAY,
   ...Object.fromEntries(ADDITIONAL_EXHIBITS.map(exhibit=>[exhibit.id,exhibit])),
   'sheeshh-prop-hunt': EXHIBIT_TRANSFORM,
   'EX-PH-TRANSFORM': EXHIBIT_TRANSFORM,

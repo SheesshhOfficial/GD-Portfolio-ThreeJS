@@ -52,7 +52,7 @@ export function getStationForExhibit(exhibitId: string | null): CameraFocus {
   if (!exhibitId) return 'center';
   if(exhibitId.startsWith('EX-TA-'))return 'technical-art';
   if(exhibitId.startsWith('EX-3D-'))return 'technical-art';
-  if(exhibitId.startsWith('EX-UO-')||exhibitId.startsWith('EX-PG-')||exhibitId.startsWith('EX-VR-')||exhibitId.startsWith('EX-ZT-')||exhibitId.startsWith('EX-CLASS-'))return 'systems-console';
+  if(exhibitId.startsWith('EX-UO-')||exhibitId.startsWith('EX-VP-')||exhibitId.startsWith('EX-PG-')||exhibitId.startsWith('EX-VR-')||exhibitId.startsWith('EX-ZT-')||exhibitId.startsWith('EX-CLASS-'))return 'systems-console';
   const systemsExhibits = new Set([
     'EX-PH-COMBAT',
     'EX-PH-AUDIO',
