@@ -12,6 +12,11 @@ const preferences=savedPreferences();
 let projectReturnFocus:HTMLElement|null=null;
 export function projectTrigger(){return projectReturnFocus;}
 
+function projectHistoryDepth(): number {
+  const depth = window.history.state?.portfolioProjectDepth;
+  return Number.isSafeInteger(depth) && depth > 0 ? depth : 0;
+}
+
 function checkInitialReducedMotion(): boolean {
   if (typeof window !== 'undefined' && window.matchMedia) {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -149,10 +154,22 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       const el=document.activeElement as HTMLElement;
       if(action.payload&&el!==document.body&&!el.closest('[role="dialog"]'))projectReturnFocus=el;
       const url=new URL(window.location.href);
+      const depth=projectHistoryDepth();
+      const currentProject=projectForPath(url.pathname);
       url.pathname=projectPath(action.payload);
-      url.searchParams.delete('view');
       url.searchParams.set('view',state.viewMode==='2d'?'gallery':'studio');
-      window.history.pushState(null,'',url);
+      if (!action.payload) {
+        // Only go back when this tab opened a case from the actual portfolio.
+        // Direct links close to the portfolio without leaving the site.
+        if (currentProject && depth) {
+          window.history.go(-depth);
+          return;
+        }
+        window.history.replaceState(null,'',url);
+      } else if (currentProject?.id !== projectForId(action.payload)?.id) {
+        const portfolioProjectDepth=currentProject && !depth ? 0 : depth+1;
+        window.history.pushState({portfolioProjectDepth},'',url);
+      }
     }
     send(action);
   },[state.viewMode]);
@@ -162,7 +179,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   useEffect(()=>{
     const url=new URL(window.location.href);
     url.searchParams.set('view',state.viewMode==='2d'?'gallery':'studio');
-    window.history.replaceState(null,'',url);
+    window.history.replaceState(window.history.state,'',url);
     const project=projectForId(state.activeExhibitId);
     document.title=project?`${project.title} — Ashish Ranjan`:'Ashish Ranjan — Game Development & Technical Art Portfolio';
   },[state.viewMode,state.activeExhibitId]);
@@ -170,6 +187,10 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     const sync=()=>{
       const url=new URL(window.location.href),project=projectForPath(url.pathname);
       send({type:'SYNC_ROUTE',payload:{exhibitId:project?.id||null,viewMode:viewForUrl(url)}});
+      if (!project) requestAnimationFrame(() => {
+        const target=projectReturnFocus;
+        (target?.isConnected ? target : document.getElementById('direct-portfolio-btn'))?.focus();
+      });
     };
     window.addEventListener('popstate',sync);
     return()=>window.removeEventListener('popstate',sync);
