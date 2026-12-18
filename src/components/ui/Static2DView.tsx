@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
+import { projectPath } from '../../data/projectRoutes';
 import { ProjectArtwork } from './ProjectArtwork';
 import './PortfolioGallery.css';
 
@@ -58,18 +59,28 @@ export function Static2DView() {
       )}
       <div className="gallery-grid">
         {visible.map(item => (
-          <button className={`gallery-project pillar-${item.pillarId}`} key={item.id} onClick={() => dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: item.id })}>
+          <a
+            className={`gallery-project pillar-${item.pillarId}`}
+            key={item.id}
+            href={projectPath(item.id)}
+            aria-labelledby={`gallery-title-${item.id}`}
+            onClick={event => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: item.id });
+            }}
+          >
             <div className="gallery-art">
               <ProjectArtwork id={item.id} />
               <span className="art-caption">CONCEPT ILLUSTRATION</span>
             </div>
             <div className="gallery-project-info">
               <p>{item.category}</p>
-              <h2>{item.shortTitle}<span aria-hidden="true">↗</span></h2>
+              <h2 id={`gallery-title-${item.id}`}>{item.shortTitle}<span aria-hidden="true">↗</span></h2>
               <p className="gallery-description">{item.subtitle}</p>
               <span className="gallery-evidence">{item.badgeLabel}</span>
             </div>
-          </button>
+          </a>
         ))}
       </div>
       <p className="gallery-note">Illustrations are portfolio navigation artwork. Each study identifies the evidence currently available.</p>
