@@ -10,7 +10,7 @@ import './PortfolioGallery.css';
 
 const categories = ['All work', 'Gameplay systems', 'Technical art', '3D pipeline'];
 
-export function Static2DView() {
+export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   const { state, dispatch } = usePortfolio();
   const filter = state.galleryFilter;
   const [query, setQuery] = useState('');
@@ -33,7 +33,7 @@ export function Static2DView() {
     dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: id });
   };
   return (
-    <main id="main-content" className="portfolio-gallery" inert={!!state.activeExhibitId}>
+    <main id="main-content" className="portfolio-gallery" inert={blocked}>
       <div className="gallery-intro">
         <p className="eyebrow">THE WORK / ASHISH RANJAN</p>
         <h1>Game development.<br /><em>Built to be explored.</em></h1>

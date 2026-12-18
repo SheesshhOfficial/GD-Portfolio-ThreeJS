@@ -40,6 +40,8 @@ const StudioTour=lazy(()=>import('./components/ui/StudioTour'));
 const PortfolioApp: React.FC = () => {
   const { state, dispatch } = usePortfolio();
   const [studioReady, setStudioReady] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const backgroundBlocked = panelOpen || state.isDirectMenuOpen || !!state.activeExhibitId;
 
   // The lightweight gallery needs neither a GPU probe nor the Studio bundle.
   useEffect(() => {
@@ -69,12 +71,12 @@ const PortfolioApp: React.FC = () => {
   return (
     <>
       {/* Accessible skip link */}
-      <a href="#main-content" className="skip-link">
+      <a href="#main-content" className="skip-link" inert={backgroundBlocked}>
         Skip to main content
       </a>
 
       {/* Global Top Bar Navigation */}
-      <TopBar />
+      <TopBar onPanelOpenChange={setPanelOpen} />
       <Suspense fallback={null}>{state.tourStep!==null&&<StudioTour/>}</Suspense>
 
       {/* Direct Navigation Drawer Overlay */}
@@ -85,13 +87,14 @@ const PortfolioApp: React.FC = () => {
       {/* Primary Content Presentation */}
       {state.viewMode === '3d' && state.webglSupported ? (
         <main id="main-content" style={{ width: '100%', height: '100%', position: 'relative' }}>
+          <div className="studio-background" inert={backgroundBlocked}>
           {/* Skip Intro button during 2.5s cinematic entrance */}
           <CinematicSkipButton />
 
           <ErrorBoundary
             fallback={
               <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>Loading gallery...</div>}>
-                <Static2DView />
+                <Static2DView blocked={backgroundBlocked} />
               </Suspense>
             }
             onError={handleCanvasError}
@@ -117,6 +120,8 @@ const PortfolioApp: React.FC = () => {
               {studioReady ? <CanvasContainer /> : <div className="study-loading" role="status">Checking 3D support…</div>}
             </Suspense>
           </ErrorBoundary>
+          <StudioLanding />
+          </div>
 
           {/* Interactive Exhibit Card (Overlaid above Canvas) */}
           <Suspense fallback={state.activeExhibitId?studyLoading:null}>
@@ -128,7 +133,6 @@ const PortfolioApp: React.FC = () => {
             {state.isBreakdownOpen && <TransformationBreakdownDrawer />}
           </Suspense>
 
-          <StudioLanding />
         </main>
       ) : (
         <>
@@ -137,7 +141,7 @@ const PortfolioApp: React.FC = () => {
               <div className="study-loading" role="status">Opening project gallery…</div>
             }
           >
-            <Static2DView />
+            <Static2DView blocked={backgroundBlocked} />
           </Suspense>
           <Suspense fallback={state.activeExhibitId?studyLoading:null}>
             {state.activeExhibitId && <ExhibitCard />}

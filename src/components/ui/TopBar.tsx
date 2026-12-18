@@ -1,13 +1,24 @@
 import { PortfolioIcon } from './PortfolioIcon';
-import React, { lazy, Suspense, useCallback, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import styles from './TopBar.module.css';
 const StudioPanel = lazy(()=>import('./StudioPanel'));
 
-export const TopBar: React.FC = () => {
+type Panel = 'about' | 'services' | 'settings';
+export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = ({ onPanelOpenChange }) => {
   const { state, dispatch } = usePortfolio();
-  const [panel,setPanel] = useState<'about'|'services'|'settings'|null>(null);
-  const closePanel=useCallback(()=>setPanel(null),[]);
+  const [panel,setPanel] = useState<Panel | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const openPanel = (mode: Panel, button: HTMLButtonElement) => {
+    trigger.current = button;
+    setPanel(mode);
+    onPanelOpenChange(true);
+  };
+  const closePanel = useCallback(() => {
+    setPanel(null);
+    onPanelOpenChange(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }, [onPanelOpenChange]);
 
   return (
     <header className={styles.topBar} role="banner">
@@ -17,10 +28,10 @@ export const TopBar: React.FC = () => {
         <span className={styles.title}>GAME DEVELOPER & TECHNICAL ARTIST</span>
       </div>
 
-      <nav className={styles.controls} aria-label="Portfolio View Controls" inert={!!state.activeExhibitId}>
-        <button className={`${styles.button} ${styles.aboutButton}`} onClick={()=>setPanel('about')} aria-haspopup="dialog">About</button>
-        <button className={`${styles.button} ${styles.servicesButton}`} onClick={()=>setPanel('services')} aria-haspopup="dialog">Services</button>
-        <button className={styles.button} onClick={()=>setPanel('settings')} aria-label="Studio settings" aria-haspopup="dialog"><span aria-hidden="true">☷</span><span className={styles.btnLabel}>Settings</span></button>
+      <nav className={styles.controls} aria-label="Portfolio View Controls" inert={!!state.activeExhibitId || state.isDirectMenuOpen || !!panel}>
+        <button className={`${styles.button} ${styles.aboutButton}`} onClick={event=>openPanel('about',event.currentTarget)} aria-haspopup="dialog">About</button>
+        <button className={`${styles.button} ${styles.servicesButton}`} onClick={event=>openPanel('services',event.currentTarget)} aria-haspopup="dialog">Services</button>
+        <button className={styles.button} onClick={event=>openPanel('settings',event.currentTarget)} aria-label="Studio settings" aria-haspopup="dialog"><span aria-hidden="true">☷</span><span className={styles.btnLabel}>Settings</span></button>
         {/* Direct Navigation Button */}
         <button
           id="direct-portfolio-btn"
