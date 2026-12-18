@@ -24,13 +24,13 @@ function checkInitialReducedMotion(): boolean {
   return false;
 }
 
-// On small screens, make the readable project list the default. An explicit
+// In narrow or short windows, start with the readable project list. An explicit
 // Studio link always gets the immersive view when WebGL is available.
 function viewForUrl(url: URL): PortfolioState['viewMode'] {
   const requested = url.searchParams.get('view');
   if (requested === 'studio') return '3d';
   if (requested === 'gallery' || projectForPath(url.pathname)) return '2d';
-  return window.matchMedia('(max-width: 760px)').matches || checkInitialReducedMotion() ? '2d' : '3d';
+  return window.matchMedia('(max-width: 760px), (max-height: 540px)').matches || checkInitialReducedMotion() ? '2d' : '3d';
 }
 
 const initialState: PortfolioState = {
