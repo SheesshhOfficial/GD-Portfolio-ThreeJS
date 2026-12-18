@@ -14,7 +14,7 @@ npm run dev
 npm run verify
 ```
 
-`npm run verify` builds the production site and checks project routes, interactive-study logic, generated page metadata, no-JavaScript content, and the public résumé. It also caps the initial Gallery JavaScript and CSS at 120 KiB gzip and checks that Studio bundles stay out of the Gallery dependency graph. For a production preview, run `npm run preview` after the build. After a Vercel deployment, use `npm run verify:live -- --compare-dist` to check every deployed case, the active bundle, the text index, and the exact public PDF and sharing image. Omit `--compare-dist` if no matching local build is available.
+`npm run verify` builds the production site and checks project routes, interactive-study logic, generated page metadata, no-JavaScript content, and the public résumé. It also caps the initial Gallery JavaScript and CSS at 120 KiB gzip and checks that Studio bundles stay out of the Gallery dependency graph. For a production preview, run `npm run preview` after the build. After a Vercel deployment, use `npm run verify:live -- --compare-dist` to check every deployed case, the active bundle, the text index, and the exact public PDF and sharing image. With `--compare-dist`, it also compares the fallback markup and text index to the build so a stale text-only page cannot pass with a matching JavaScript URL. Omit the flag if no matching local build is available.
 
 Before publishing, check a narrow phone viewport, keyboard navigation into and out of a case, and the Studio-to-Gallery switch. Local or cloud browser tests do not substitute for a physical phone check.
 
