@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type MouseEvent } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
+import { featuredProjects } from '../../data/featuredProjects';
 import { projectPath } from '../../data/projectRoutes';
 import { ProjectArtwork } from './ProjectArtwork';
 import './PortfolioGallery.css';
@@ -24,17 +25,30 @@ export function Static2DView() {
     dispatch({ type: 'SET_GALLERY_FILTER', payload: 0 });
   };
 
+  const openProject = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: id });
+  };
   return (
     <main id="main-content" className="portfolio-gallery" inert={!!state.activeExhibitId}>
       <div className="gallery-intro">
         <p className="eyebrow">THE WORK / ASHISH RANJAN</p>
-        <h1>Ideas, built into<br /><em>playable systems.</em></h1>
-        <p>A closer look at gameplay mechanics, the engineering behind them, and technical art studies. Choose a study to explore its implementation.</p>
+        <h1>Game development.<br /><em>Built to be explored.</em></h1>
+        <p>I’m Ashish Ranjan. Explore my Unity and Unreal projects, from multiplayer systems to the technical art behind them.</p>
       </div>
       <div className="gallery-intro-actions">
         <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Download game-dev résumé (PDF) ↓</a>
         <button className="gallery-tour" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided studio tour ↗</button>
       </div>
+      <nav className="gallery-featured" aria-label="Featured project starting points">
+        {featuredProjects.map(project => (
+          <a key={project.id} href={projectPath(project.id)} onClick={event => openProject(event, project.id)}>
+            <small>{project.discipline}</small>
+            <strong>{project.title} <span aria-hidden="true">↗</span></strong>
+          </a>
+        ))}
+      </nav>
       <div className="gallery-search">
         <label htmlFor="portfolio-project-search">Find a project or skill</label>
         <div>
@@ -64,11 +78,7 @@ export function Static2DView() {
             key={item.id}
             href={projectPath(item.id)}
             aria-labelledby={`gallery-title-${item.id}`}
-            onClick={event => {
-              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: item.id });
-            }}
+            onClick={event => openProject(event, item.id)}
           >
             <div className="gallery-art">
               <ProjectArtwork id={item.id} />
