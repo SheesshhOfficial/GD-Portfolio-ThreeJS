@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "verify": "npm run build && node scripts/test_routes.mjs && node scripts/test_studies.mjs && node scripts/check_launch.mjs && node scripts/check_public_fallback.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
