@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { TopBar } from './components/ui/TopBar';
 import { CinematicSkipButton } from './components/ui/CinematicSkipButton';
@@ -39,22 +39,26 @@ const StudioTour=lazy(()=>import('./components/ui/StudioTour'));
 
 const PortfolioApp: React.FC = () => {
   const { state, dispatch } = usePortfolio();
+  const [studioReady, setStudioReady] = useState(false);
 
-  // WebGL 2.0 runtime capability verification
+  // The lightweight gallery needs neither a GPU probe nor the Studio bundle.
   useEffect(() => {
+    if (state.viewMode !== '3d' || studioReady || !state.webglSupported) return;
     try {
       const testCanvas = document.createElement('canvas');
       const gl = testCanvas.getContext('webgl2');
       if (!gl) {
         console.warn('WebGL 2.0 context is unavailable. Falling back to 2D view.');
         dispatch({ type: 'SET_WEBGL_SUPPORTED', payload: false });
+        return;
       }
-      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      setStudioReady(true);
     } catch (e) {
       console.warn('WebGL check threw error. Falling back to 2D view.', e);
       dispatch({ type: 'SET_WEBGL_SUPPORTED', payload: false });
     }
-  }, [dispatch]);
+  }, [dispatch, state.viewMode, state.webglSupported, studioReady]);
 
   const handleCanvasError = () => {
     console.error('Canvas error occurred. Switching to 2D view.');
@@ -110,7 +114,7 @@ const PortfolioApp: React.FC = () => {
                 </div>
               }
             >
-              <CanvasContainer />
+              {studioReady ? <CanvasContainer /> : <div className="study-loading" role="status">Checking 3D support…</div>}
             </Suspense>
           </ErrorBoundary>
 
