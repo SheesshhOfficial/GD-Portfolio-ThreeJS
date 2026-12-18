@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { projectRoutes, projectPath } from '../src/data/projectRoutes.ts';
+import { projectRoutes, projectPath, relatedPropHuntProjects } from '../src/data/projectRoutes.ts';
 import { featuredProjects } from '../src/data/featuredProjects.ts';
 
 const dist = process.argv[2] || 'dist';
@@ -17,13 +17,20 @@ for (const { id, title } of featuredProjects) {
   assert(home.includes(`href="${projectPath(id)}"`), `Missing no-JS link for ${title}`);
 }
 
-for (const { slug } of projectRoutes) {
+for (const { id, slug } of projectRoutes) {
   const page = noScript(read(posix.join('projects', slug, 'index.html')));
   assert(page.includes('Project overview'), `Missing summary for ${slug}`);
   assert(page.includes('Evidence and scope'), `Missing evidence boundary for ${slug}`);
   assert(page.includes('<h2>Contribution and credits</h2>'), `Missing contribution and credits for ${slug}`);
   assert(page.includes('href="/"'), `Missing return link for ${slug}`);
   assert(page.includes(`href="/${resume}"`), `Missing résumé link for ${slug}`);
+  const related = relatedPropHuntProjects(id);
+  const relatedNav = page.match(/<nav aria-label="More from Sheeshh Prop Hunt">([\s\S]*?)<\/nav>/)?.[1];
+  assert.equal(Boolean(relatedNav), Boolean(related.length), `Wrong related navigation for ${slug}`);
+  if (relatedNav) {
+    assert.equal([...relatedNav.matchAll(/<a /g)].length, related.length);
+    for (const other of related) assert(relatedNav.includes(`href="${projectPath(other.id)}"`));
+  }
 }
 const pdf = readFileSync(join(dist, resume));
 assert.equal(pdf.subarray(0, 5).toString('ascii'), '%PDF-');
@@ -44,6 +51,7 @@ assert(work.includes(`href="/${resume}"`));
 const textCases = new Map([...work.matchAll(/<article id="([^"]+)">([\s\S]*?)<\/article>/g)].map(([, slug, article]) => [slug, article]));
 for (const { slug } of projectRoutes) {
   assert(textCases.get(slug)?.includes('<h4>Contribution and credits</h4>'), `Missing credits in text case for ${slug}`);
+  assert(textCases.get(slug)?.includes(`href="/projects/${slug}/" aria-label="Open interactive case: `), `Missing descriptive case link for ${slug}`);
 }
 
 const boundaryExamples = {

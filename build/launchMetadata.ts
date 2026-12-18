@@ -1,7 +1,7 @@
 import type {Plugin,ResolvedConfig} from 'vite';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {projectRoutes} from '../src/data/projectRoutes';
+import {projectRoutes,relatedPropHuntProjects} from '../src/data/projectRoutes';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
 import { plainContribution, plainWorkPage } from './plainWork';
 
@@ -51,7 +51,9 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
       for(const project of projectRoutes){
         const exhibit=EXHIBITS_MAP[project.id];
         const description=`${project.title}: ${exhibit.subtitle}`;
-        const plainCase=`<article><h2>Project overview</h2><p>${escape(exhibit.summary)}</p><h2>Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceIntro?`<p>${escape(exhibit.evidenceIntro)}</p>`:''}${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}${plainContribution(exhibit, 'h2')}</article>`;
+        const related=relatedPropHuntProjects(project.id);
+        const relatedList=related.length ? `<nav aria-label="More from Sheeshh Prop Hunt"><h2>More from Sheeshh Prop Hunt</h2><ul>${related.map(route=>`<li><a href="/projects/${route.slug}/">${escape(EXHIBITS_MAP[route.id].shortTitle ?? route.title)}</a></li>`).join('')}</ul></nav>` : '';
+        const plainCase=`<article><h2>Project overview</h2><p>${escape(exhibit.summary)}</p><h2>Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceIntro?`<p>${escape(exhibit.evidenceIntro)}</p>`:''}${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}${plainContribution(exhibit, 'h2')}${relatedList}</article>`;
         const title=`${project.title} — Ashish Ranjan`;
         const page=home.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)}</title>`)
           .replace(/<meta name="description" content="[^"]*"\s*\/>/,`<meta name="description" content="${escape(description)}" />`)

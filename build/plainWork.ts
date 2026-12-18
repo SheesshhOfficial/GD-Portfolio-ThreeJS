@@ -24,7 +24,7 @@ export function plainWorkPage(): string {
       <h3>${escape(route.title)}</h3><p>${escape(exhibit.summary)}</p>
       <details><summary>Evidence and scope</summary><p>${escape(exhibit.boundaryDescription)}</p>
       ${exhibit.evidenceIntro ? `<p>${escape(exhibit.evidenceIntro)}</p>` : ''}
-      ${evidence ? `<ul>${evidence}</ul>` : ''}${plainContribution(exhibit, 'h4')}</details><p><a href="/projects/${route.slug}/">Open interactive case</a></p></article>`;
+      ${evidence ? `<ul>${evidence}</ul>` : ''}${plainContribution(exhibit, 'h4')}</details><p><a href="/projects/${route.slug}/" aria-label="Open interactive case: ${escape(route.title)}">Open interactive case</a></p></article>`;
     }).join('')}</section>`;
   }).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">

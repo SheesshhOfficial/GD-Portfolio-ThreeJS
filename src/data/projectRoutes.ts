@@ -26,3 +26,11 @@ export function projectForId(id:string|null){
 }
 export function projectForPath(path:string){return projectRoutes.find(project=>path===`/projects/${project.slug}`||path===`/projects/${project.slug}/`);}
 export function projectPath(id:string|null){const project=projectForId(id);return project?`/projects/${project.slug}/`:'/';}
+
+
+export function relatedPropHuntProjects(id: string | null) {
+  const current = projectForId(id);
+  return current?.id.startsWith('EX-PH-')
+    ? projectRoutes.filter(project => project.id.startsWith('EX-PH-') && project.id !== current.id)
+    : [];
+}
