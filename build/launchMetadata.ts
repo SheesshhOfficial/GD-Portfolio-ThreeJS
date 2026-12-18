@@ -49,7 +49,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
       for(const project of projectRoutes){
         const exhibit=EXHIBITS_MAP[project.id];
         const description=`${project.title}: ${exhibit.subtitle}`;
-        const plainCase=`<article><h2>Project overview</h2><p>${escape(exhibit.summary)}</p><h2>Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}</article>`;
+        const plainCase=`<article><h2>Project overview</h2><p>${escape(exhibit.summary)}</p><h2>Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceIntro?`<p>${escape(exhibit.evidenceIntro)}</p>`:''}${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}</article>`;
         const title=`${project.title} — Ashish Ranjan`;
         const page=home.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)}</title>`)
           .replace(/<meta name="description" content="[^"]*"\s*\/>/,`<meta name="description" content="${escape(description)}" />`)

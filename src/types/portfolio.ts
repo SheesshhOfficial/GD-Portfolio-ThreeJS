@@ -68,6 +68,7 @@ export interface ExhibitData {
   summary: string;
   mediaPlaceholders: MediaPlaceholder[];
   evidenceLinks?: { label: string; href: string }[];
+  evidenceIntro?: string;
   steps: ExhibitStep[];
   submissionRequirements?: string[];
   boundaryTitle: string;

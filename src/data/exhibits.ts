@@ -284,12 +284,16 @@ export const EXHIBIT_LIFECYCLE: ExhibitData = {
   category: 'Gameplay Architecture & Session Flow',
   pillarId: 1,
   evidenceStatus: 'VERIFIED_IMPLEMENTATION',
-  badgeLabel: 'Verified implementation',
+  badgeLabel: 'Blueprint graphs inspected',
   role: 'USER_CONFIRMED: pending (Gameplay Architecture)',
   engine: 'Unreal Engine 5.7.4',
   tools: ['Blueprints', 'GameModeBase', 'UMG Widgets', 'PlayerState', 'Replicated Timers'],
   summary:
-    'Server-authoritative match coordination managing team assignment, preparation countdowns, active hunt timers, live elimination tracking, and synchronized UMG HUD feeds across client viewports.',
+    'The inspected Blueprints describe how the server assigns teams, manages preparation and hunt timers, tracks eliminations, and sends round state to the HUD.',
+  evidenceIntro: 'The linked developer helper is adjacent to this system: it exposes engine net mode and controller role to Blueprints, adds map and player count when available, and gates collection in Shipping builds. These diagnostics are not evidence that a full match, Steam session, or HUD ran.',
+  evidenceLinks: [
+    { label: 'Inspect the Blueprint-facing C++ diagnostics', href: 'https://github.com/SheesshhOfficial/PropHuntUnrealEngine/blob/f2d58795ff410ba645dd278963e6565e236130e2/Source/SheeshhPropHuntYT/Private/DebugMenuLib.cpp#L11-L120' },
+  ],
   mediaPlaceholders: [
     {
       id: 'PH-ROUNDFLOW',
