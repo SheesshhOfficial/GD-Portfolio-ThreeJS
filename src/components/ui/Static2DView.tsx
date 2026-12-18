@@ -1,23 +1,78 @@
+import { useRef, useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
+import { ProjectArtwork } from './ProjectArtwork';
 import './PortfolioGallery.css';
-import {ProjectArtwork} from './ProjectArtwork';
+
+const categories = ['All work', 'Gameplay systems', 'Technical art', '3D pipeline'];
 
 export function Static2DView() {
-  const { state,dispatch } = usePortfolio();
-  const filter=state.galleryFilter;
-  const visible = ALL_EXHIBITS.filter(item=>filter===0 || item.pillarId===filter);
-  return <main id="main-content" className="portfolio-gallery" inert={!!state.activeExhibitId}>
-    <div className="gallery-intro"><p className="eyebrow">THE WORK / ASHISH RANJAN</p><h1>Ideas, built into<br /><em>playable systems.</em></h1><p>A closer look at gameplay mechanics, the engineering behind them, and technical art studies. Choose a study to explore its implementation.</p></div>
-    <div className="gallery-intro-actions">
-      <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Download game-dev résumé (PDF) ↓</a>
-      <button className="gallery-tour" onClick={()=>dispatch({type:'SET_TOUR_STEP',payload:0})}>Take the guided studio tour ↗</button>
-    </div>
-    <nav className="gallery-filters" aria-label="Filter portfolio work">{['All work','Gameplay systems','Technical art','3D pipeline'].map((label,index)=><button key={label} aria-pressed={filter===index} onClick={()=>dispatch({type:'SET_GALLERY_FILTER',payload:index})}>{label}<span>{ALL_EXHIBITS.filter(item=>index===0 || item.pillarId===index).length}</span></button>)}</nav>
-    <div className="gallery-grid">{visible.map((item,index)=><button className={`gallery-project pillar-${item.pillarId}`} key={item.id} onClick={()=>dispatch({type:'SET_ACTIVE_EXHIBIT',payload:item.id})}>
-      <div className="gallery-art"><ProjectArtwork id={item.id}/><span className="art-number">{String(index+1).padStart(2,'0')}</span><span className="art-caption">CONCEPT ILLUSTRATION</span></div>
-      <div className="gallery-project-info"><p>{item.category}</p><h2>{item.shortTitle}<span aria-hidden="true">↗</span></h2><p className="gallery-description">{item.subtitle}</p><span className="gallery-evidence">{item.badgeLabel}</span></div>
-    </button>)}</div>
-    <p className="gallery-note">Illustrations are portfolio navigation artwork. Gameplay recordings and source-asset media are still being prepared; each study identifies the evidence currently available.</p>
-  </main>;
+  const { state, dispatch } = usePortfolio();
+  const filter = state.galleryFilter;
+  const [query, setQuery] = useState('');
+  const search = useRef<HTMLInputElement>(null);
+  const clearSearch = () => { setQuery(''); search.current?.focus(); };
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = ALL_EXHIBITS.filter(item => {
+    const text = [item.title, item.shortTitle, item.subtitle, item.engine, item.category, ...item.tools].join(' ').toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+  const visible = matches.filter(item => filter === 0 || item.pillarId === filter);
+  const reset = () => {
+    clearSearch();
+    dispatch({ type: 'SET_GALLERY_FILTER', payload: 0 });
+  };
+
+  return (
+    <main id="main-content" className="portfolio-gallery" inert={!!state.activeExhibitId}>
+      <div className="gallery-intro">
+        <p className="eyebrow">THE WORK / ASHISH RANJAN</p>
+        <h1>Ideas, built into<br /><em>playable systems.</em></h1>
+        <p>A closer look at gameplay mechanics, the engineering behind them, and technical art studies. Choose a study to explore its implementation.</p>
+      </div>
+      <div className="gallery-intro-actions">
+        <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Download game-dev résumé (PDF) ↓</a>
+        <button className="gallery-tour" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided studio tour ↗</button>
+      </div>
+      <div className="gallery-search">
+        <label htmlFor="portfolio-project-search">Find a project or skill</label>
+        <div>
+          <input ref={search} id="portfolio-project-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. multiplayer, C++, rigging" />
+          {query && <button type="button" onClick={clearSearch}>Clear search</button>}
+        </div>
+      </div>
+      <nav className="gallery-filters" aria-label="Filter portfolio work">
+        {categories.map((label, index) => (
+          <button key={label} aria-pressed={filter === index} onClick={() => dispatch({ type: 'SET_GALLERY_FILTER', payload: index })}>
+            {label}<span>{matches.filter(item => index === 0 || item.pillarId === index).length}</span>
+          </button>
+        ))}
+      </nav>
+      <p className="gallery-result-count" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'}</p>
+      {visible.length === 0 && (
+        <div className="gallery-empty">
+          <h2>No matching projects</h2>
+          <p>Try a different search or reset the filters.</p>
+          <button className="gallery-tour" onClick={reset}>Show all projects</button>
+        </div>
+      )}
+      <div className="gallery-grid">
+        {visible.map(item => (
+          <button className={`gallery-project pillar-${item.pillarId}`} key={item.id} onClick={() => dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: item.id })}>
+            <div className="gallery-art">
+              <ProjectArtwork id={item.id} />
+              <span className="art-caption">CONCEPT ILLUSTRATION</span>
+            </div>
+            <div className="gallery-project-info">
+              <p>{item.category}</p>
+              <h2>{item.shortTitle}<span aria-hidden="true">↗</span></h2>
+              <p className="gallery-description">{item.subtitle}</p>
+              <span className="gallery-evidence">{item.badgeLabel}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+      <p className="gallery-note">Illustrations are portfolio navigation artwork. Each study identifies the evidence currently available.</p>
+    </main>
+  );
 }
