@@ -1,3 +1,4 @@
+import { PortfolioIcon } from './PortfolioIcon';
 import {useEffect,useRef} from 'react';
 import {usePortfolio} from '../../context/PortfolioContext';
 import './StudioTour.css';
@@ -24,7 +25,7 @@ export default function StudioTour(){
     <nav aria-label="Tour chapters">{chapters.map((item,index)=><button key={item.label} aria-current={index===step?'step':undefined} onClick={()=>dispatch({type:'SET_TOUR_STEP',payload:index})}>{item.label}</button>)}</nav>
     <div className="tour-story" aria-live="polite"><p className="tour-location">{step===0?'STUDIO LOCATION / GAMEPLAY CONSOLE':step===1?'STUDIO LOCATION / TECHNICAL ART WALL':'STUDIO LOCATION / THE WORKSHOP'}</p><h2>{chapter.title}</h2><p>{chapter.text}</p></div>
     {!state.webglSupported&&<p className="tour-fallback">You’re using the lightweight tour. Every study is available below.</p>}
-    <div className="tour-actions"><button className="tour-open" onClick={()=>chapter.id?dispatch({type:'SET_ACTIVE_EXHIBIT',payload:chapter.id}):gallery()}>{chapter.action} ↗</button>{chapter.id&&<button onClick={gallery}>Browse this discipline</button>}</div>
+    <div className="tour-actions"><button className="tour-open" onClick={()=>chapter.id?dispatch({type:'SET_ACTIVE_EXHIBIT',payload:chapter.id}):gallery()}>{chapter.action} <PortfolioIcon /></button>{chapter.id&&<button onClick={gallery}>Browse this discipline</button>}</div>
     <footer><button disabled={step===0} onClick={()=>dispatch({type:'SET_TOUR_STEP',payload:step-1})}>← Previous</button><span>No autoplay. Explore at your pace.</span><button disabled={step===2} onClick={()=>dispatch({type:'SET_TOUR_STEP',payload:step+1})}>Next →</button></footer>
   </section>;
 }

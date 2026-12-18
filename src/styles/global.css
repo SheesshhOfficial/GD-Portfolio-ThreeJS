@@ -125,3 +125,6 @@ html, body {
 button { -webkit-tap-highlight-color:transparent; }
 .study-loading{position:fixed;inset:0;z-index:240;display:grid;place-items:center;background:#f1f1e8;color:#415733;font-size:16px;}
 .studio-editorial button:focus-visible,.portfolio-gallery button:focus-visible,.scene-hotspot:focus-visible { outline:2px solid #647d4f; outline-offset:4px; }
+
+/* Keep action icons independent of installed system glyphs. */
+.portfolio-icon{display:inline-block;width:1em;height:1em;vertical-align:-.14em;flex:none}

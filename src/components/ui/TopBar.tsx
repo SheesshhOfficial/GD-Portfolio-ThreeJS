@@ -1,3 +1,4 @@
+import { PortfolioIcon } from './PortfolioIcon';
 import React, { lazy, Suspense, useCallback, useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import styles from './TopBar.module.css';
@@ -29,8 +30,8 @@ export const TopBar: React.FC = () => {
           aria-expanded={state.isDirectMenuOpen}
           aria-controls="direct-navigation-menu"
         >
-          <span className={styles.btnLabel}>All work ↗</span>
-          <span className={styles.btnLabelShort}>Work ↗</span>
+          <span className={styles.btnLabel}>All work <PortfolioIcon /></span>
+          <span className={styles.btnLabelShort}>Work <PortfolioIcon /></span>
         </button>
 
         {/* 3D / 2D View Mode Toggle */}

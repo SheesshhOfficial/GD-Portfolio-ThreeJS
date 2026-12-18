@@ -1,3 +1,4 @@
+import { PortfolioIcon } from './PortfolioIcon';
 import { useRef, useState, type MouseEvent } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
@@ -38,14 +39,14 @@ export function Static2DView() {
         <p>I’m Ashish Ranjan. Explore my Unity and Unreal projects, from multiplayer systems to the technical art behind them.</p>
       </div>
       <div className="gallery-intro-actions">
-        <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Download game-dev résumé (PDF) ↓</a>
-        <button className="gallery-tour" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided studio tour ↗</button>
+        <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Download game-dev résumé (PDF) <PortfolioIcon direction="down" /></a>
+        <button className="gallery-tour" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided studio tour <PortfolioIcon /></button>
       </div>
       <nav className="gallery-featured" aria-label="Featured project starting points">
         {featuredProjects.map(project => (
           <a key={project.id} href={projectPath(project.id)} onClick={event => openProject(event, project.id)}>
             <small>{project.discipline}</small>
-            <strong>{project.title} <span aria-hidden="true">↗</span></strong>
+            <strong>{project.title} <span aria-hidden="true"><PortfolioIcon /></span></strong>
           </a>
         ))}
       </nav>
@@ -86,7 +87,7 @@ export function Static2DView() {
             </div>
             <div className="gallery-project-info">
               <p>{item.category}</p>
-              <h2 id={`gallery-title-${item.id}`}>{item.shortTitle}<span aria-hidden="true">↗</span></h2>
+              <h2 id={`gallery-title-${item.id}`}>{item.shortTitle}<span aria-hidden="true"><PortfolioIcon /></span></h2>
               <p className="gallery-description">{item.subtitle}</p>
               <span className="gallery-evidence">{item.badgeLabel}</span>
             </div>
