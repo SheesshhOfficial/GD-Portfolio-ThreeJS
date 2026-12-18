@@ -1,5 +1,6 @@
 // Small shared catalog: routing and build metadata without loading the evidence ledger.
 export const projectRoutes = [
+  {id:'EX-UO-DEPOT',slug:'undead-overtime',title:'Undead Overtime: Co-op Depot Mission'},
   {id:'EX-PG-DUNGEON',slug:'procedural-dungeons',title:'Procedural Dungeon Generation'},
   {id:'EX-PG-SESSIONS',slug:'multiplayer-lobbies',title:'Multiplayer Lobby Architecture'},
   {id:'EX-VR-PROJECT',slug:'vr-workspace',title:'VR Project Workspace'},

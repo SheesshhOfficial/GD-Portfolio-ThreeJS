@@ -49,7 +49,7 @@ export default function StudioPanel({mode,onClose}: Props) {
       </>:mode==='about'?<>
         <h2 id="studio-panel-title">Hi, I’m <em>Ashish.</em></h2>
         <p className="panel-lead">A game developer interested in the meeting point between playable systems and visual craft.</p>
-        <p>I work with Unreal Engine and explore gameplay programming, multiplayer systems, technical art, and Blender workflows. This portfolio brings together my project studies and the problems behind them.</p>
+        <p>I work in Unity and Unreal Engine, with a focus on multiplayer gameplay, game-state systems, and Blender-to-engine workflows. This portfolio brings together my project studies and the problems behind them.</p>
         <p className="profile-education">B.Tech Computer Science & Engineering · Manipal Institute of Technology, Bengaluru · Expected 2027</p>
         <div className="profile-areas"><article><span>01</span><h3>Gameplay</h3><p>Input, interaction, transformation, combat, and round flow.</p></article><article><span>02</span><h3>Technical art</h3><p>Rigging assets, animation retargeting, and character workflows.</p></article><article><span>03</span><h3>3D exploration</h3><p>Modeling, UVs, materials, and the Blender-to-Unreal pipeline.</p></article></div>
         <h3>How to read my work</h3><p>Each study distinguishes inspected implementation, available assets, and evidence still to be captured. Project credits and individual contributions will be confirmed alongside the final case studies.</p>

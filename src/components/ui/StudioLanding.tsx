@@ -24,7 +24,7 @@ export function StudioLanding() {
         <div className="selected-grid">
           <button onClick={() => open('sheeshh-prop-hunt')}><span className="project-glyph glyph-cube" aria-hidden="true">◇</span><span><small>01 / GAMEPLAY</small><strong>Hide. Transform. Survive.</strong><span>Prop Hunt · Unreal Engine</span></span><span className="project-arrow" aria-hidden="true">↗</span></button>
           <button onClick={() => open('EX-PG-DUNGEON')}><span className="project-glyph glyph-target" aria-hidden="true">⊞</span><span><small>02 / PROCEDURAL</small><strong>Rooms that find their place.</strong><span>Dungeon generation · C++</span></span><span className="project-arrow" aria-hidden="true">↗</span></button>
-          <button onClick={() => open('EX-TA-IKRETARGET')}><span className="project-glyph glyph-motion" aria-hidden="true">≋</span><span><small>03 / TECHNICAL ART</small><strong>Making movement matter.</strong><span>Rigging & retargeting · Asset study</span></span><span className="project-arrow" aria-hidden="true">↗</span></button>
+          <button onClick={() => open('EX-UO-DEPOT')}><span className="project-glyph glyph-motion" aria-hidden="true">≋</span><span><small>03 / UNITY CO-OP</small><strong>Undead Overtime</strong><span>Depot mission · Windows prototype</span></span><span className="project-arrow" aria-hidden="true">↗</span></button>
         </div>
       </section>
       <footer className="studio-footer"><span>ASHISH RANJAN / GAME DEVELOPER</span><span>Built around curiosity. Made to be explored.</span></footer>

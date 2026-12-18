@@ -1,5 +1,6 @@
 import { ExhibitData, ExhibitIndexItem } from '../types/portfolio';
 import { ADDITIONAL_EXHIBITS } from './additionalExhibits';
+import { UNDEAD_OVERTIME } from './undeadOvertime';
 
 /* =========================================================================
  * PILLAR 1: SHEESHH PROP HUNT GAMEPLAY SYSTEMS (VERIFIED IMPLEMENTATION)
@@ -691,6 +692,7 @@ export const EXHIBIT_ROUND = EXHIBIT_LIFECYCLE;
 export const EXHIBIT_EMOTES = EXHIBIT_CUSTOMIZATION;
 
 export const ALL_EXHIBITS: ExhibitData[] = [
+  UNDEAD_OVERTIME,
   ...ADDITIONAL_EXHIBITS,
   EXHIBIT_TRANSFORM,
   EXHIBIT_DECOY,
@@ -705,6 +707,7 @@ export const ALL_EXHIBITS: ExhibitData[] = [
 ];
 
 export const EXHIBITS_MAP: Record<string, ExhibitData> = {
+  [UNDEAD_OVERTIME.id]: UNDEAD_OVERTIME,
   ...Object.fromEntries(ADDITIONAL_EXHIBITS.map(exhibit=>[exhibit.id,exhibit])),
   'sheeshh-prop-hunt': EXHIBIT_TRANSFORM,
   'EX-PH-TRANSFORM': EXHIBIT_TRANSFORM,
