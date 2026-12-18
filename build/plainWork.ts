@@ -1,9 +1,17 @@
 import { projectRoutes } from '../src/data/projectRoutes';
 import { EXHIBITS_MAP } from '../src/data/exhibits';
 import { portfolioEmailLink } from '../src/data/contact';
+import type { ExhibitData } from '../src/types/portfolio';
 
 const escape = (value: string) => value.replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
+
+export function plainContribution(
+  exhibit: Pick<ExhibitData, 'authorshipStatus' | 'provenanceNote'>,
+  heading: 'h2' | 'h4',
+): string {
+  return `<${heading}>Contribution and credits</${heading}><p>${escape(exhibit.authorshipStatus)}</p><p>${escape(exhibit.provenanceNote)}</p>`;
+}
 
 export function plainWorkPage(): string {
   const groups = [[1, 'Gameplay & systems'], [2, 'Technical art'], [3, '3D pipeline']] as const;
@@ -16,7 +24,7 @@ export function plainWorkPage(): string {
       <h3>${escape(route.title)}</h3><p>${escape(exhibit.summary)}</p>
       <details><summary>Evidence and scope</summary><p>${escape(exhibit.boundaryDescription)}</p>
       ${exhibit.evidenceIntro ? `<p>${escape(exhibit.evidenceIntro)}</p>` : ''}
-      ${evidence ? `<ul>${evidence}</ul>` : ''}</details><p><a href="/projects/${route.slug}/">Open interactive case</a></p></article>`;
+      ${evidence ? `<ul>${evidence}</ul>` : ''}${plainContribution(exhibit, 'h4')}</details><p><a href="/projects/${route.slug}/">Open interactive case</a></p></article>`;
     }).join('')}</section>`;
   }).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">

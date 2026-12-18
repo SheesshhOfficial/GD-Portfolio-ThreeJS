@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {projectRoutes} from '../src/data/projectRoutes';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
-import { plainWorkPage } from './plainWork';
+import { plainContribution, plainWorkPage } from './plainWork';
 
 const publicSiteOrigin='https://gd-portfolio-omega.vercel.app';
 const homeTitle='Ashish Ranjan — Game Development & Technical Art Portfolio';
@@ -51,7 +51,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
       for(const project of projectRoutes){
         const exhibit=EXHIBITS_MAP[project.id];
         const description=`${project.title}: ${exhibit.subtitle}`;
-        const plainCase=`<article><h2>Project overview</h2><p>${escape(exhibit.summary)}</p><h2>Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceIntro?`<p>${escape(exhibit.evidenceIntro)}</p>`:''}${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}</article>`;
+        const plainCase=`<article><h2>Project overview</h2><p>${escape(exhibit.summary)}</p><h2>Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceIntro?`<p>${escape(exhibit.evidenceIntro)}</p>`:''}${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}${plainContribution(exhibit, 'h2')}</article>`;
         const title=`${project.title} — Ashish Ranjan`;
         const page=home.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)}</title>`)
           .replace(/<meta name="description" content="[^"]*"\s*\/>/,`<meta name="description" content="${escape(description)}" />`)

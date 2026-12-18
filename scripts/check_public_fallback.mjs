@@ -21,6 +21,7 @@ for (const { slug } of projectRoutes) {
   const page = noScript(read(posix.join('projects', slug, 'index.html')));
   assert(page.includes('Project overview'), `Missing summary for ${slug}`);
   assert(page.includes('Evidence and scope'), `Missing evidence boundary for ${slug}`);
+  assert(page.includes('<h2>Contribution and credits</h2>'), `Missing contribution and credits for ${slug}`);
   assert(page.includes('href="/"'), `Missing return link for ${slug}`);
   assert(page.includes(`href="/${resume}"`), `Missing résumé link for ${slug}`);
 }
@@ -40,5 +41,21 @@ const work=read('work/index.html');
 assert.equal((work.match(/<article id=/g) || []).length, projectRoutes.length);
 assert(!/<script\b/i.test(work), 'The text index must work without any scripts.');
 assert(work.includes(`href="/${resume}"`));
-for (const { slug } of projectRoutes) assert(work.includes(`id="${slug}"`), `Missing text case for ${slug}`);
+const textCases = new Map([...work.matchAll(/<article id="([^"]+)">([\s\S]*?)<\/article>/g)].map(([, slug, article]) => [slug, article]));
+for (const { slug } of projectRoutes) {
+  assert(textCases.get(slug)?.includes('<h4>Contribution and credits</h4>'), `Missing credits in text case for ${slug}`);
+}
+
+const boundaryExamples = {
+  'prop-disguise': ['résumé describes his work on the server RPC for disguise changes', 'Individual asset credits remain unverified', 'runtime verification remains pending'],
+  'undead-overtime': ['Gameplay and systems work documented in Ashish’s game-development résumé', 'revision a063050', 'does not establish separate-PC LAN', 'temporary prototype assets'],
+};
+for (const [slug, claims] of Object.entries(boundaryExamples)) {
+  const directPage = noScript(read(posix.join('projects', slug, 'index.html')));
+  for (const claim of claims) {
+    assert(directPage.includes(claim), `Missing scope or credit boundary in no-JS ${slug}: ${claim}`);
+    assert(textCases.get(slug).includes(claim), `Missing scope or credit boundary in text index ${slug}: ${claim}`);
+  }
+}
+
 console.log(`Public fallback checks passed: featured links, ${projectRoutes.length} case pages, exact public résumé and no dossier PDF.`);
