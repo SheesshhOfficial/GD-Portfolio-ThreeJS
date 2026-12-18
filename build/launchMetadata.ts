@@ -5,7 +5,7 @@ import {projectRoutes} from '../src/data/projectRoutes';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
 
 const homeTitle='Ashish Ranjan — Game Development & Technical Art Portfolio';
-const homeDescription='Explore Ashish Ranjan’s game-development portfolio: Unreal gameplay systems, technical art studies, interactive browser demonstrations and project enquiries.';
+const homeDescription='Explore Ashish Ranjan’s game-development portfolio: Unity and Unreal gameplay systems, multiplayer prototypes, technical art and case studies.';
 const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
 function metadata(title:string,description:string,path:string,origin:string,indexing:boolean){
   const url=origin?`${origin}${path}`:'';
@@ -17,7 +17,7 @@ function metadata(title:string,description:string,path:string,origin:string,inde
     <meta property="og:description" content="${escape(description)}" />
     <meta property="og:image" content="${image}" />
     <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Ashish Ranjan — Unreal gameplay systems and technical art, illustrated with an olive cube sculpture" />
+    <meta property="og:image:alt" content="Ashish Ranjan — gameplay systems and technical art, illustrated with an olive cube sculpture" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escape(title)}" />
     <meta name="twitter:description" content="${escape(description)}" />
@@ -37,18 +37,27 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
     writeBundle(){
       const output=resolve(config.root,config.build.outDir);
       const home=readFileSync(resolve(output,'index.html'),'utf8');
+      const plainMarker='<!-- PLAIN_PROJECT_CONTENT -->';
+      const selected=['undead-overtime','prop-disguise','procedural-dungeons','ik-retargeting'];
+      const projectIndex='<section aria-labelledby="plain-work"><h2 id="plain-work">Selected projects</h2><ul>'+
+        selected.map(slug=>projectRoutes.find(project=>project.slug===slug)).filter(project=>project!==undefined)
+          .map(project=>`<li><a href="/projects/${project.slug}/">${escape(project.title)}</a> · ${escape(EXHIBITS_MAP[project.id].engine)}</li>`).join('')+
+        '</ul></section>';
+      writeFileSync(resolve(output,'index.html'),home.replace(plainMarker,projectIndex));
       // Replace the generated metadata block before emitting each distinct project document.
       const homeMetadata=metadata(homeTitle,homeDescription,'/',origin,indexing);
       for(const project of projectRoutes){
         const exhibit=EXHIBITS_MAP[project.id];
-        const description=`${project.title} — ${exhibit.badgeLabel.toLowerCase()} study. ${project.id.startsWith('EX-3D')?'Original source assets and contribution details are pending.':'Explore the project approach and its evidence boundaries. Gameplay or editor recordings are pending.'}`;
+        const description=`${project.title}: ${exhibit.subtitle}`;
+        const plainCase=`<article><h2>Project overview</h2><p>${escape(exhibit.summary)}</p><h2>Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}</article>`;
         const title=`${project.title} — Ashish Ranjan`;
         const page=home.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)}</title>`)
           .replace(/<meta name="description" content="[^"]*"\s*\/>/,`<meta name="description" content="${escape(description)}" />`)
           .replace(homeMetadata,metadata(title,description,`/projects/${project.slug}/`,origin,indexing))
           .replace('<h1 class="shell-title">Ashish Ranjan</h1>',`<h1 class="shell-title">${escape(project.title)}</h1>`)
           .replace('<p class="shell-subtitle">Gameplay Systems Programming & Technical Art</p>',`<p class="shell-subtitle">${escape(description)}</p>`)
-          .replace('<h1>Ashish Ranjan</h1>',`<h1>${escape(project.title)}</h1><p>${escape(description)}</p><p><a href="/">Back to Ashish’s portfolio</a></p>`);
+          .replace('<h1>Ashish Ranjan</h1>',`<h1>${escape(project.title)}</h1><p><a href="/">Back to Ashish’s portfolio</a></p>`)
+          .replace(plainMarker,plainCase);
         const directory=resolve(output,'projects',project.slug);mkdirSync(directory,{recursive:true});writeFileSync(resolve(directory,'index.html'),page);
       }
       writeFileSync(resolve(output,'robots.txt'),`User-agent: *\nAllow: /\n${indexing?`Sitemap: ${origin}/sitemap.xml\n`:''}`);
