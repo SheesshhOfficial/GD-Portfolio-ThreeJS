@@ -3,6 +3,7 @@ import { useRef, useState, type MouseEvent } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
 import { featuredProjects } from '../../data/featuredProjects';
+import { portfolioEmailLink, portfolioLinkedIn } from '../../data/contact';
 import { projectPath } from '../../data/projectRoutes';
 import { ProjectArtwork } from './ProjectArtwork';
 import './PortfolioGallery.css';
@@ -41,6 +42,7 @@ export function Static2DView() {
       <div className="gallery-intro-actions">
         <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Download game-dev résumé (PDF) <PortfolioIcon direction="down" /></a>
         <button className="gallery-tour" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided studio tour <PortfolioIcon /></button>
+        <a className="gallery-tour gallery-contact-link" href={portfolioEmailLink}>Email Ashish <PortfolioIcon /></a>
       </div>
       <nav className="gallery-featured" aria-label="Featured project starting points">
         {featuredProjects.map(project => (
@@ -95,6 +97,10 @@ export function Static2DView() {
         ))}
       </div>
       <p className="gallery-note">Illustrations are portfolio navigation artwork. Each study identifies the evidence currently available.</p>
+      <footer className="gallery-footer">
+        <p>For game-development roles or project enquiries.</p>
+        <a href={portfolioLinkedIn}>LinkedIn <PortfolioIcon /></a>
+      </footer>
     </main>
   );
 }
