@@ -14,6 +14,7 @@ return {
   },
   build: {
     target: 'es2022',
+    manifest: true,
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
