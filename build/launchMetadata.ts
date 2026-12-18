@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {projectRoutes} from '../src/data/projectRoutes';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
+import { plainWorkPage } from './plainWork';
 
 const homeTitle='Ashish Ranjan — Game Development & Technical Art Portfolio';
 const homeDescription='Explore Ashish Ranjan’s game-development portfolio: Unity and Unreal gameplay systems, multiplayer prototypes, technical art and case studies.';
@@ -60,6 +61,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           .replace(plainMarker,plainCase);
         const directory=resolve(output,'projects',project.slug);mkdirSync(directory,{recursive:true});writeFileSync(resolve(directory,'index.html'),page);
       }
+      const workDir=resolve(output,'work');mkdirSync(workDir,{recursive:true});writeFileSync(resolve(workDir,'index.html'),plainWorkPage());
       writeFileSync(resolve(output,'robots.txt'),`User-agent: *\nAllow: /\n${indexing?`Sitemap: ${origin}/sitemap.xml\n`:''}`);
       if(indexing)writeFileSync(resolve(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/',...projectRoutes.map(project=>`/projects/${project.slug}/`)].map(path=>`<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>`);
       writeFileSync(resolve(output,'launch-status.json'),JSON.stringify({publicOriginConfigured:!!origin,searchIndexing:indexing,projectPages:projectRoutes.length,physicalPhoneTest:'pending'},null,2));

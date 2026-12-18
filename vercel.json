@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "rewrites": [
+    { "source": "/work", "destination": "/work/index.html" },
     {
       "source": "/projects/:slug",
       "destination": "/projects/:slug/index.html"

@@ -100,6 +100,7 @@ export function Static2DView() {
       <footer className="gallery-footer">
         <p>For game-development roles or project enquiries.</p>
         <a href={portfolioLinkedIn}>LinkedIn <PortfolioIcon /></a>
+        <a href="/work/">Text-only project index <PortfolioIcon /></a>
       </footer>
     </main>
   );

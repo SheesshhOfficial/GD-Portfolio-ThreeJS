@@ -36,4 +36,9 @@ function assertNoDossier(dir) {
 }
 assertNoDossier('public');
 assertNoDossier(dist);
+const work=read('work/index.html');
+assert.equal((work.match(/<article id=/g) || []).length, projectRoutes.length);
+assert(!/<script\b/i.test(work), 'The text index must work without any scripts.');
+assert(work.includes(`href="/${resume}"`));
+for (const { slug } of projectRoutes) assert(work.includes(`id="${slug}"`), `Missing text case for ${slug}`);
 console.log(`Public fallback checks passed: featured links, ${projectRoutes.length} case pages, exact public résumé and no dossier PDF.`);

@@ -128,3 +128,6 @@ button { -webkit-tap-highlight-color:transparent; }
 
 /* Keep action icons independent of installed system glyphs. */
 .portfolio-icon{display:inline-block;width:1em;height:1em;vertical-align:-.14em;flex:none}
+.shell-links{margin-top:1rem;font-size:.85rem}
+.shell-links a{color:#4c6939;text-underline-offset:.15em;padding-block:.5rem}
+.shell-links a:focus-visible{outline:2px solid #516840;outline-offset:3px}
