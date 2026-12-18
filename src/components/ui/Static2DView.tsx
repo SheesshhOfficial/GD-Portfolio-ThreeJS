@@ -66,7 +66,17 @@ export function Static2DView() {
           </button>
         ))}
       </nav>
-      <p className="gallery-result-count" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'}</p>
+      <div className="gallery-results-header">
+        <p className="gallery-result-count" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'}</p>
+        <details className="gallery-evidence-guide">
+          <summary>How to read the evidence labels</summary>
+          <ul>
+            <li><strong>Prototype tested:</strong> see the case for the tested version and limits.</li>
+            <li><strong>Source or graphs inspected:</strong> implementation was reviewed; runtime behavior may still be untested.</li>
+            <li><strong>Assets present or evidence needed:</strong> files or study scope are shown without claiming a finished result.</li>
+          </ul>
+        </details>
+      </div>
       {visible.length === 0 && (
         <div className="gallery-empty">
           <h2>No matching projects</h2>

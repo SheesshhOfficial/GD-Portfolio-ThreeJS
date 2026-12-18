@@ -76,8 +76,8 @@ export const EXHIBIT_TRANSFORM: ExhibitData = {
   boundaryDescription:
     'Functions such as GetLocalBounds, SetCapsuleSize, and dynamic ground offsets were not found in the inspected BP_propChar scope. Dynamic capsule resizing nodes were not found in the inspected Blueprint scope, and runtime capsule behavior remains unverified; collision is only disabled upon elimination. Pre-transform geometry collision sweeps were likewise not found in the inspected graphs. These claims are classified as UNVERIFIED; runtime verification remains pending.',
   provenanceNote:
-    'Gameplay Blueprints: Project repository logic (USER_CONFIRMED: pending). Environment assets: PROVENANCE_PENDING (Downtown_West). Prop meshes: PROVENANCE_PENDING (Construction_VOL1). Audio assets: PROVENANCE_PENDING (Content/Core/sound).',
-  authorshipStatus: 'USER_CONFIRMED: pending',
+    'The gameplay Blueprint is in the project repository. Credits for Downtown_West environments, Construction_VOL1 prop meshes, and the project audio have not yet been verified.',
+  authorshipStatus: 'Ashish’s résumé describes his work on the server RPC for disguise changes. Individual asset credits remain unverified.',
 };
 
 export const EXHIBIT_DECOY: ExhibitData = {
@@ -141,8 +141,8 @@ export const EXHIBIT_DECOY: ExhibitData = {
   boundaryDescription:
     'The hunter event Server_DestroyFakeProp is named as a server function but configured in Blueprint metadata as an owning-client RPC (Client execution). Direct Destroy Actor nodes are present across both client and server code paths. Runtime playtesting is required to verify whether server or client owns final destruction authority. Claims of fully authoritative decoy lifecycle are UNVERIFIED pending multiplayer playtesting.',
   provenanceNote:
-    'Decoy Blueprint logic: Project repository logic (USER_CONFIRMED: pending). Prop static mesh assets: Inherited from active disguise mesh (PROVENANCE_PENDING).',
-  authorshipStatus: 'USER_CONFIRMED: pending',
+    'The decoy logic is in the project repository. The decoy uses the active disguise mesh; credits for that mesh have not yet been verified.',
+  authorshipStatus: 'Credits for this study have not yet been verified.',
 };
 
 export const EXHIBIT_COMBAT: ExhibitData = {
@@ -206,8 +206,8 @@ export const EXHIBIT_COMBAT: ExhibitData = {
   boundaryDescription:
     'Firing traces rely on client-supplied camera viewpoint vectors. Rolling transform buffers, timestamp indexing, and server rewind lag compensation algorithms were not found in the inspected C++ files or Blueprint graphs. Traces execute immediately at current server state without historical rewind. Claims of lag-compensated, rollback-validated hit registration are UNVERIFIED; runtime verification remains pending.',
   provenanceNote:
-    'Combat & Spectator Blueprints: Project repository logic (USER_CONFIRMED: pending). Rifle mesh and impact particles: PROVENANCE_PENDING (Downtown_West and Core assets).',
-  authorshipStatus: 'USER_CONFIRMED: pending',
+    'The combat and spectator Blueprints are in the repository. Credits for the visual effects and meshes have not yet been verified.',
+  authorshipStatus: 'Credits for this study have not yet been verified.',
 };
 
 export const EXHIBIT_AUDIO: ExhibitData = {
@@ -271,8 +271,8 @@ export const EXHIBIT_AUDIO: ExhibitData = {
   boundaryDescription:
     'Inspection of UVOIPLIB.h and UVOIPLIB.cpp reveals only ClearVoicePackets(). Low-level audio buffer analysis, automated dead-player voice channel routing, and real-time geometry occlusion line traces were not found in the inspected codebase. Attenuation relies on asset-level radius parameters. Claims of dynamic low-pass occlusion filters are UNVERIFIED; runtime verification remains pending.',
   provenanceNote:
-    'C++ VOIPLIB helper: Project repository code (USER_CONFIRMED: pending). Audio cues and voice clips: PROVENANCE_PENDING (Content/Core/sound).',
-  authorshipStatus: 'USER_CONFIRMED: pending',
+    'The C++ voice helper is in the project repository. Credits for the audio cues and voice clips have not yet been verified.',
+  authorshipStatus: 'Ashish’s résumé lists a C++ voice-packet helper. It does not establish authorship of the audio assets or a runtime VOIP result.',
 };
 
 export const EXHIBIT_LIFECYCLE: ExhibitData = {
@@ -340,8 +340,8 @@ export const EXHIBIT_LIFECYCLE: ExhibitData = {
   boundaryDescription:
     'SheeshhPropHuntYT.uproject enables AdvancedSessions and AdvancedSteamSessions with steam_appid.txt = 480. Configuration proves plugin presence; full backend lobby discovery, invite callbacks, and dedicated server matchmaking remain unverified at runtime. Claims of custom backend matchmaking are UNVERIFIED; runtime verification remains pending.',
   provenanceNote:
-    'GameMode and UMG Blueprints: Project repository logic (USER_CONFIRMED: pending). UI textures and icons: PROVENANCE_PENDING (Content/Core/Widgets/texture).',
-  authorshipStatus: 'USER_CONFIRMED: pending',
+    'The inspected GameMode and UMG Blueprints are in the project repository. Credits for the HUD textures and icons have not yet been verified.',
+  authorshipStatus: 'Ashish’s résumé describes his work on round outcome rules, role indicators and the in-match HUD. Asset credits remain unverified.',
 };
 
 export const EXHIBIT_CUSTOMIZATION: ExhibitData = {
@@ -405,8 +405,8 @@ export const EXHIBIT_CUSTOMIZATION: ExhibitData = {
   boundaryDescription:
     'Inspection confirms Server_Emote, Multicast_Emote, Server_costumeChange, Multicast_CostumeChange, and the Blueprint Set Leader Pose Component structure for Body/Hands/Helmet. Character and animation sources are classified as PROVENANCE_PENDING without verified origin manifests. Authorship and runtime animation quality remain pending capture.',
   provenanceNote:
-    'Replication & Leader Pose Blueprints: Project repository logic (USER_CONFIRMED: pending). Character meshes and animations: PROVENANCE_PENDING (folders characters/1 and ANIMATION).',
-  authorshipStatus: 'USER_CONFIRMED: pending',
+    'The replication and Leader Pose logic is in the project repository. Credits for the character meshes and animations have not yet been verified.',
+  authorshipStatus: 'Credits for this study have not yet been verified.',
 };
 
 /* =========================================================================
@@ -474,8 +474,8 @@ export const EXHIBIT_IKRETARGET: ExhibitData = {
   boundaryDescription:
     'Verified project facts are limited to the presence of RTG_NewRetargeter.uasset, stormtrooperikrig.uasset, oldmilitiryrig.uasset, and associated animation folders. Asset presence proves file existence; it does not prove original rigging, authored bone chains, retarget solver configuration, or zero-distortion motion transfer. Base skeletal meshes and animations are PROVENANCE_PENDING (folders characters/1 and ANIMATION/OldChar); setup authorship is USER_CONFIRMED: pending. Qualitative claims of "zero joint distortion" are UNVERIFIED pending recorded visual comparison.',
   provenanceNote:
-    'IK Assets: Project repository asset files (RTG_NewRetargeter, stormtrooperikrig, oldmilitiryrig; USER_CONFIRMED: pending). Base skeletal meshes & animations: PROVENANCE_PENDING (Content/Core/characters/1 and Content/Core/ANIMATION/OldChar).',
-  authorshipStatus: 'USER_CONFIRMED: pending',
+    'The named IK rig and retargeter files are present in the repository. The base character meshes and motion clips are not presented as original work.',
+  authorshipStatus: 'Credits for this study have not yet been verified.',
 };
 
 export const EXHIBIT_RAGDOLL: ExhibitData = {
@@ -539,8 +539,8 @@ export const EXHIBIT_RAGDOLL: ExhibitData = {
   boundaryDescription:
     'StormTrooper_PhysicsAsset.uasset proves only that a PhysicsAsset file exists in the project. It does not prove custom body creation, joint constraint limit calibration, physically stable behavior under impulse, or animation-to-ragdoll blending. Animation-to-ragdoll blending was not verified in the inspected scope. Setup authorship is USER_CONFIRMED: pending; base mesh is PROVENANCE_PENDING (folder Content/Core/characters/1).',
   provenanceNote:
-    'Physics Asset: Project repository asset file (StormTrooper_PhysicsAsset.uasset; USER_CONFIRMED: pending). Character Mesh: PROVENANCE_PENDING (folder Content/Core/characters/1).',
-  authorshipStatus: 'USER_CONFIRMED: pending',
+    'The physics asset is present in the repository. Credits for the base character mesh have not yet been verified.',
+  authorshipStatus: 'Credits for this study have not yet been verified.',
 };
 
 /* =========================================================================
@@ -615,8 +615,8 @@ export const EXHIBIT_HARD_SURFACE: ExhibitData = {
   boundaryDescription:
     'No authored hard-surface asset has been selected or confirmed by Ashish Ranjan for this portfolio pillar. This card serves as a formal evidence request. Do not claim clean topology, non-destructive bevels, non-manifold checks, or standardized FBX export settings as completed until source files and turntable media are supplied and verified.',
   provenanceNote:
-    'Source Asset: Selection pending. Status is EVIDENCE_REQUIRED. Base models will require verified provenance and USER_CONFIRMED authorship before publication.',
-  authorshipStatus: 'USER_CONFIRMED: pending asset selection',
+    'No source model has been selected for public review. Its origin and contribution credits will need verification first.',
+  authorshipStatus: 'A source example and its credits have not yet been selected.',
 };
 
 export const EXHIBIT_TEXTURING: ExhibitData = {
@@ -687,8 +687,8 @@ export const EXHIBIT_TEXTURING: ExhibitData = {
   boundaryDescription:
     'No authored texture maps or UV layouts have been selected or confirmed by Ashish Ranjan. This card is a formal evidence request. Do not claim uniform texel density, optimized UV packing, ORM channel packing, or custom PBR texturing as completed until source texture files and UV test captures are supplied and verified.',
   provenanceNote:
-    'Texture Assets: Selection pending. Status is EVIDENCE_REQUIRED. Texture sets will require verified provenance and USER_CONFIRMED authorship before publication.',
-  authorshipStatus: 'USER_CONFIRMED: pending asset selection',
+    'No texture set has been selected for public review. Its origin and contribution credits will need verification first.',
+  authorshipStatus: 'A source example and its credits have not yet been selected.',
 };
 
 // Aliases for backward compatibility
