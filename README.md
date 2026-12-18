@@ -14,7 +14,7 @@ npm run dev
 npm run verify
 ```
 
-`npm run verify` builds the production site and checks project routes, interactive-study logic, generated page metadata, no-JavaScript content, and the public résumé. For a production preview, run `npm run preview` after the build.
+`npm run verify` builds the production site and checks project routes, interactive-study logic, generated page metadata, no-JavaScript content, and the public résumé. For a production preview, run `npm run preview` after the build. After a Vercel deployment, use `npm run verify:live -- --compare-dist` to check every deployed case, the active bundle, the text index, and the exact public PDF and sharing image. Omit `--compare-dist` if no matching local build is available.
 
 Before publishing, check a narrow phone viewport, keyboard navigation into and out of a case, and the Studio-to-Gallery switch. Local or cloud browser tests do not substitute for a physical phone check.
 
