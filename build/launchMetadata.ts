@@ -5,12 +5,13 @@ import {projectRoutes} from '../src/data/projectRoutes';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
 import { plainWorkPage } from './plainWork';
 
+const publicSiteOrigin='https://gd-portfolio-omega.vercel.app';
 const homeTitle='Ashish Ranjan — Game Development & Technical Art Portfolio';
 const homeDescription='Explore Ashish Ranjan’s game-development portfolio: Unity and Unreal gameplay systems, multiplayer prototypes, technical art and case studies.';
 const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
 function metadata(title:string,description:string,path:string,origin:string,indexing:boolean){
   const url=origin?`${origin}${path}`:'';
-  const image=origin?`${origin}/social-preview.png`:'/social-preview.png';
+  const image=`${origin || publicSiteOrigin}/social-preview.png?v=2`;
   return `<meta name="robots" content="${indexing?'index,follow':'noindex,follow'}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ashish Ranjan · Interactive Portfolio" />

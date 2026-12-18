@@ -4,13 +4,13 @@
   <g font-family="Arial, sans-serif">
     <text x="76" y="86" font-size="32" font-weight="700" letter-spacing="-1.5" fill="#303a2b">ashish.</text>
     <text x="76" y="175" font-size="12" letter-spacing="3" fill="#7a8e65">GAME DEVELOPMENT &amp; TECHNICAL ART</text>
-    <text x="72" y="260" font-size="62" letter-spacing="-2.7" fill="#303a2b">Worlds worth</text>
-    <text x="72" y="333" font-size="62" letter-spacing="-2.7" fill="#303a2b">getting <tspan font-family="Georgia, serif" font-style="italic" fill="#7b8c68">lost in.</tspan></text>
-    <text x="76" y="398" font-size="19" fill="#69745d">Ashish Ranjan · Interactive Portfolio</text>
+    <text x="72" y="260" font-size="62" letter-spacing="-2.7" fill="#303a2b">Ashish Ranjan.</text>
+    <text x="72" y="333" font-size="62" letter-spacing="-2.7" fill="#303a2b"><tspan font-family="Georgia, serif" font-style="italic" fill="#607747">Game developer.</tspan></text>
+    <text x="76" y="398" font-size="19" fill="#69745d">Multiplayer gameplay, systems and technical art.</text>
     <path d="M76 447H550" stroke="#c9d1bb"/>
-    <text x="76" y="478" font-size="11" letter-spacing="1.8" fill="#748361">UNREAL ENGINE · GAMEPLAY SYSTEMS · TECHNICAL ART</text>
+    <text x="76" y="478" font-size="11" letter-spacing="1.8" fill="#748361">UNITY · UNREAL ENGINE · TECHNICAL ART</text>
     <rect x="76" y="527" width="191" height="40" rx="3" fill="#3c4f30"/>
-    <text x="93" y="552" font-size="12" fill="#f1f1e8">EXPLORE THE WORKSHOP</text>
+    <text x="93" y="552" font-size="12" fill="#f1f1e8">VIEW SELECTED WORK</text>
   </g>
   <ellipse cx="892" cy="500" rx="190" ry="36" fill="#dce3cf"/>
   <path d="m711 454 172-63 184 64-173 65Z" fill="#d3ddc3"/><path d="m711 454 183 66v22l-183-66Zm183 66 173-65v22l-173 65Z" fill="#bdcba9"/>

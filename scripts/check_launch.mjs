@@ -6,7 +6,7 @@ const status=JSON.parse(readFileSync(`${output}/launch-status.json`,'utf8'));
 for(const project of projectRoutes){
   const html=readFileSync(`${output}/projects/${project.slug}/index.html`,'utf8');
   assert.ok(html.includes(`<title>${project.title.replaceAll('&','&amp;')} — Ashish Ranjan</title>`));
-  assert.ok(html.includes('property="og:image"'));
+  assert.match(html,/property="og:image" content="https:\/\/[^"]+\/social-preview\.png\?v=2"/);
   assert.ok(html.includes(`property="og:title" content="${project.title.replaceAll('&','&amp;')} — Ashish Ranjan"`));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(html.includes('application/ld+json'));
