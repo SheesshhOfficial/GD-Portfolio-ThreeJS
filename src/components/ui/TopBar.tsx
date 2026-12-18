@@ -64,8 +64,8 @@ export const TopBar: React.FC = () => {
             {!state.webglSupported
               ? '2D Only'
               : state.viewMode === '3d'
-              ? '3D'
-              : '2D'}
+              ? 'Gallery'
+              : '3D'}
           </span>
         </button>
 

@@ -19,8 +19,17 @@ function checkInitialReducedMotion(): boolean {
   return false;
 }
 
+// On small screens, make the readable project list the default. An explicit
+// Studio link always gets the immersive view when WebGL is available.
+function viewForUrl(url: URL): PortfolioState['viewMode'] {
+  const requested = url.searchParams.get('view');
+  if (requested === 'studio') return '3d';
+  if (requested === 'gallery' || projectForPath(url.pathname)) return '2d';
+  return window.matchMedia('(max-width: 760px)').matches || checkInitialReducedMotion() ? '2d' : '3d';
+}
+
 const initialState: PortfolioState = {
-  viewMode: new URLSearchParams(window.location.search).get('view') === 'gallery' || (projectForPath(window.location.pathname)&&new URLSearchParams(window.location.search).get('view')!=='studio') ? '2d' : '3d',
+  viewMode: viewForUrl(new URL(window.location.href)),
   activeExhibitId: projectForPath(window.location.pathname)?.id || null,
   isDirectMenuOpen: false,
   isReducedMotion: checkInitialReducedMotion(),
@@ -142,8 +151,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       const url=new URL(window.location.href);
       url.pathname=projectPath(action.payload);
       url.searchParams.delete('view');
-      if(state.viewMode==='2d')url.searchParams.set('view','gallery');
-      else if(action.payload)url.searchParams.set('view','studio');
+      url.searchParams.set('view',state.viewMode==='2d'?'gallery':'studio');
       window.history.pushState(null,'',url);
     }
     send(action);
@@ -153,7 +161,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   },[state.quality,state.motionPaused]);
   useEffect(()=>{
     const url=new URL(window.location.href);
-    if(state.viewMode==='2d')url.searchParams.set('view','gallery');else if(state.activeExhibitId)url.searchParams.set('view','studio');else url.searchParams.delete('view');
+    url.searchParams.set('view',state.viewMode==='2d'?'gallery':'studio');
     window.history.replaceState(null,'',url);
     const project=projectForId(state.activeExhibitId);
     document.title=project?`${project.title} — Ashish Ranjan`:'Ashish Ranjan — Game Development & Technical Art Portfolio';
@@ -161,7 +169,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   useEffect(()=>{
     const sync=()=>{
       const url=new URL(window.location.href),project=projectForPath(url.pathname);
-      send({type:'SYNC_ROUTE',payload:{exhibitId:project?.id||null,viewMode:url.searchParams.get('view')==='gallery'||(project&&url.searchParams.get('view')!=='studio')?'2d':'3d'}});
+      send({type:'SYNC_ROUTE',payload:{exhibitId:project?.id||null,viewMode:viewForUrl(url)}});
     };
     window.addEventListener('popstate',sync);
     return()=>window.removeEventListener('popstate',sync);
