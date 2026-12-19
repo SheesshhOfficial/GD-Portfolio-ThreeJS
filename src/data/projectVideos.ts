@@ -30,6 +30,13 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 800,
     height: 450,
   },
+  'EX-PH-DECOY': {
+    slug: 'decoy-placement',
+    label: 'Prop Hunt: five decoys, then the limit',
+    caption: 'Traffic-cone decoys drop and settle in a two-player Unreal Engine 5.9 test on one PC. Both local worlds contained five decoys after a sixth placement attempt. Hunter destruction was not tested.',
+    width: 768,
+    height: 432,
+  },
   'EX-VP-GESTURE': {
     slug: 'visionplay',
     label: 'VisionPlay: recorded-input demo',
