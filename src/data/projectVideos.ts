@@ -16,6 +16,13 @@ export interface ProjectVideo {
 }
 
 export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
+  'EX-PG-DUNGEON': {
+    slug: 'procedural-dungeons',
+    label: 'Procedural Dungeons: Unreal camera flyover',
+    caption: 'A Sequencer camera moves over one locally generated layout in Unreal Engine 5.9, showing the room arrangement, door openings, and finishes. It is an engine render, not multiplayer gameplay or a test of overlap rejection.',
+    width: 800,
+    height: 450,
+  },
   'EX-VP-GESTURE': {
     slug: 'visionplay',
     label: 'VisionPlay: recorded-input demo',
