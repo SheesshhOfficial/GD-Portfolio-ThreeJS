@@ -19,7 +19,7 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
   'EX-PG-DUNGEON': {
     slug: 'procedural-dungeons',
     label: 'Procedural Dungeons: same camera, different runs',
-    caption: 'Compare three independently generated layouts from the same camera path, then see a closer room pass from a fourth local run. Rendered in Unreal Engine 5.9; not multiplayer gameplay or proof of overlap rejection.',
+    caption: 'Three independent local generations from the same camera path, followed by lower-oblique and top-down views from separate Unreal Engine runs.',
     width: 800,
     height: 450,
   },
