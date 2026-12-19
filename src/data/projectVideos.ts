@@ -23,6 +23,13 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 800,
     height: 450,
   },
+  'EX-PH-TRANSFORM': {
+    slug: 'prop-disguise',
+    label: 'Prop Hunt: cone-to-crate disguise',
+    caption: 'One in-game input swaps a traffic cone for a textured wooden crate on the original map. Both local views matched, and the disguise count dropped from 10 to 9. Recorded from the host’s in-scene camera in Unreal Engine 5.9 during a two-player test on one PC. Pivot placement was not tested.',
+    width: 768,
+    height: 432,
+  },
   'EX-PH-DECOY': {
     slug: 'decoy-placement',
     label: 'Prop Hunt: five decoys, then the limit',
