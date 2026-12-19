@@ -37,6 +37,13 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 768,
     height: 432,
   },
+  'EX-TA-RAGDOLL': {
+    slug: 'physics-ragdoll',
+    label: 'Ragdoll: drop and settle',
+    caption: 'A ground-level side camera shows a character dropping under gravity and settling on the ground. This isolated Unreal Engine 5.9 test uses the project’s existing StormTrooper physics asset. It is not gameplay or a Physics Asset Editor walkthrough.',
+    width: 960,
+    height: 540,
+  },
   'EX-VP-GESTURE': {
     slug: 'visionplay',
     label: 'VisionPlay: recorded-input demo',
