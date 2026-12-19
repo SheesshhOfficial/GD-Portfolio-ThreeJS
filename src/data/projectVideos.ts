@@ -23,13 +23,6 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 800,
     height: 450,
   },
-  'EX-PH-TRANSFORM': {
-    slug: 'prop-disguise',
-    label: 'Prop Hunt: cone-to-statue disguise',
-    caption: 'A local two-player Unreal Editor test shows the prop changing from a traffic cone into a statue, using one disguise charge. Both local views showed the new mesh. This clip does not demonstrate pivot placement or a match across separate PCs.',
-    width: 800,
-    height: 450,
-  },
   'EX-PH-DECOY': {
     slug: 'decoy-placement',
     label: 'Prop Hunt: five decoys, then the limit',
