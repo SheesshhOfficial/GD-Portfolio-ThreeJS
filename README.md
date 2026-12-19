@@ -23,5 +23,37 @@ Before publishing, check a narrow phone viewport, keyboard navigation into and o
 - Add or update case data in `src/data/`; give navigable cases stable slugs in `src/data/projectRoutes.ts`.
 - Keep the shared Studio/Gallery selections in `src/data/featuredProjects.ts`.
 - Label the exact evidence available. Source inspection is not evidence of a live match, player count, or GPU performance.
-- Keep private dossiers and uncleared client media out of all publicly served directories. Only résumé PDFs approved for public use belong under `public/portfolio-media/`.
+- Keep private dossiers and uncleared client media out of all publicly served directories. Any résumé PDF under `public/portfolio-media/` must be approved for public use.
 - Search indexing is opt-in: set the public HTTPS origin and `SITE_INDEXING=true` only when intended. See `PROJECT.md` for design context.
+
+### Adding real project footage
+
+Add only authentic project recordings cleared for the public site. Never publish
+synthetic clips as gameplay or raw footage with private details. Note the source
+revision, what the captured run actually demonstrates, and relevant credits.
+Keep original recordings outside `public`.
+For a route such as `prop-disguise`, put the compressed `prop-disguise.mp4` and a
+`prop-disguise.webp` still from that clip in `public/portfolio-media/project-clips/`.
+Use H.264, `yuv420p`, and fast-start metadata (`-movflags +faststart`).
+Aim for 720p or smaller and a short cut that shows the mechanic in context. The
+build checks a 3 MiB clip limit and a 120 KiB poster limit; use only audio needed
+to understand the evidence, with captions or a text description as appropriate.
+For an example encode (adjust the start and duration to the actual clip):
+
+```sh
+ffmpeg -ss 0 -i original.mp4 -t 12 -map 0:v:0 -vf 'scale=min(iw\,1280):min(ih\,720):force_original_aspect_ratio=decrease:force_divisible_by=2,fps=min(source_fps\,30)' -c:v libx264 -preset slow -crf 25 -maxrate 1600k -bufsize 3200k -pix_fmt yuv420p -movflags +faststart -map_metadata -1 -an clip.mp4
+ffmpeg -ss 2 -i clip.mp4 -frames:v 1 -vf 'scale=min(iw\,680):-2' -c:v libwebp -quality 70 poster.webp
+```
+
+Register the clip against its exact case in `src/data/projectVideos.ts` with dimensions,
+a plain-language label, and a scope note. Only mark an existing recording slot as
+covered if the clip shows what that slot requires. Galleries use lazy stills;
+the interactive case loads the MP4 after the visitor chooses Play. The plain index
+and no-JavaScript case link directly to the file.
+
+Run `npm run verify`, then `npm run preview`. Open the case on a phone-width
+viewport, confirm the Network panel shows no MP4 until Play, and use Enter on
+the Play button to start video. Check that native controls work, switching
+cases stops the clip, and the text-only case links to the correct file.
+After deployment, `npm run verify:live -- --compare-dist` verifies the served MP4
+and poster bytes against the build.

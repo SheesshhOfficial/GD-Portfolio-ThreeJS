@@ -2,9 +2,11 @@ import { PortfolioIcon } from './PortfolioIcon';
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {usePortfolio,projectTrigger} from '../../context/PortfolioContext';
 import {ALL_EXHIBITS,EXHIBITS_MAP} from '../../data/exhibits';
-import {projectPath,relatedPropHuntProjects} from '../../data/projectRoutes';
+import {projectForId,projectPath,relatedPropHuntProjects} from '../../data/projectRoutes';
 import {OverviewStoryboardSvg,TransformStoryboardSvg} from '../diagrams/MediaStoryboardDiagrams';
 import {ProjectArtwork} from './ProjectArtwork';
+import {ProjectVideo} from './ProjectVideo';
+import {projectVideoForId} from '../../data/projectVideos';
 import styles from './ExhibitCard.module.css';
 const InteractiveStudy=lazy(()=>import('../studies/InteractiveStudy'));
 
@@ -28,7 +30,7 @@ export function ExhibitCard(){
    if(state.isBreakdownOpen)return;
    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();handleClose();}
    if(e.key==='Tab'&&card.current){
-    const items=Array.from(card.current.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')).filter(el=>el.getClientRects().length>0);
+    const items=Array.from(card.current.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),summary,video[controls],[tabindex]:not([tabindex="-1"])')).filter(el=>el.getClientRects().length>0);
     const first=items[0],last=items[items.length-1];
     if(e.shiftKey&&(document.activeElement===first||!card.current.contains(document.activeElement))){e.preventDefault();last?.focus();}
     else if(!e.shiftKey&&(document.activeElement===last||!card.current.contains(document.activeElement))){e.preventDefault();first?.focus();}
@@ -38,6 +40,8 @@ export function ExhibitCard(){
  },[exhibit,state.isBreakdownOpen,dispatch]);
  if(!exhibit)return null;
  const related=relatedPropHuntProjects(exhibit.id);
+ const clip=projectVideoForId(projectForId(exhibit.id)?.id);
+ const missingMedia=exhibit.mediaPlaceholders.filter(slot=>!clip?.covers?.includes(slot.id));
  const required=exhibit.evidenceStatus==='EVIDENCE_REQUIRED';
  const kind=['sheeshh-prop-hunt','EX-PH-TRANSFORM'].includes(exhibit.id)?'transform':exhibit.id==='EX-PH-COMBAT'?'combat':null;
  const url=new URL(projectPath(exhibit.id),window.location.origin).href;
@@ -47,7 +51,9 @@ export function ExhibitCard(){
   <div ref={card} className={styles.page} inert={state.isBreakdownOpen}>
    <header className={styles.toolbar}><button onClick={handleClose}>← Back to portfolio</button><span>THE WORK / {exhibit.shortId}</span><button ref={close} onClick={handleClose} aria-label="Close Exhibit Card">✕</button></header>
    <div className={styles.hero}>
-    <figure><ProjectArtwork id={exhibit.id}/><figcaption>Concept illustration, not captured gameplay</figcaption></figure>
+    {clip
+      ? <ProjectVideo key={clip.slug} clip={clip}/>
+      : <figure><ProjectArtwork id={exhibit.id}/><figcaption>Concept illustration, not captured gameplay</figcaption></figure>}
     <div className={styles.intro}><p className={styles.eyebrow}>{exhibit.category}</p><h1 id="study-title">{exhibit.title}</h1><p className={styles.subtitle}>{exhibit.subtitle}</p><div className={styles.badges}><span>{exhibit.engine}</span><span>{exhibit.badgeLabel}</span></div><button className={styles.share} onClick={copy}>Copy project link <PortfolioIcon /></button><p className={styles.shareStatus} role="status">{shareStatus}</p>{shareStatus==='Copy the project address below.'&&<input aria-label="Project address" readOnly value={url} onFocus={e=>e.target.select()}/>}</div>
    </div>
    <div className={styles.content}>
@@ -56,7 +62,7 @@ export function ExhibitCard(){
      {kind&&<section><button className={styles.demo} aria-expanded={demoOpen} aria-controls="browser-study" onClick={()=>setDemoOpen(!demoOpen)}>{demoOpen?'Close interactive study':'Try the interactive study'} <span>{demoOpen?'−':<PortfolioIcon />}</span></button>{demoOpen&&<div id="browser-study"><Suspense fallback={<p className={styles.loading} role="status">Opening browser study…</p>}><InteractiveStudy key={exhibit.id} kind={kind}/></Suspense></div>}</section>}
      <section><p className={styles.eyebrow}>02 / HOW IT IS STRUCTURED</p><h2>{required?'Submission standards':'Technical notes, at your pace.'}</h2><p>Expand a section for the implementation detail and its limits.</p><div className={styles.steps}>{exhibit.steps.map((step,i)=><details key={exhibit.id+'-'+i} open={i===0?true:undefined}><summary><span>{String(i+1).padStart(2,'0')}</span>{step.title}</summary><div><p>{step.desc}</p>{step.codeSnippet&&<pre><code>{step.codeSnippet}</code></pre>}</div></details>)}</div>{(!exhibit.evidenceLinks || exhibit.mediaPlaceholders.length > 0) && <button className={styles.secondary} id={['sheeshh-prop-hunt','EX-PH-TRANSFORM'].includes(exhibit.id)?'inspect-transform-btn':'inspect-architecture-btn'} onClick={()=>dispatch({type:'SET_BREAKDOWN_OPEN',payload:true})}>{required?'Open full submission checklist':'Open architecture diagrams & evidence'} →</button>}</section>
      {exhibit.evidenceLinks && <section><p className={styles.eyebrow}>03 / PROJECT EVIDENCE</p><h2>Explore the evidence.</h2>{exhibit.evidenceIntro && <p>{exhibit.evidenceIntro}</p>}<ul className={styles.evidenceLinks}>{exhibit.evidenceLinks.map(link => <li key={link.href}><a href={link.href}>{link.label} <PortfolioIcon /></a></li>)}</ul></section>}
-     {exhibit.mediaPlaceholders.length>0 && <section><p className={styles.eyebrow}>{exhibit.evidenceLinks?'04':'03'} / SEE IT IN ACTION</p><h2>Footage is being prepared.</h2><p>These slots describe the recording each study needs. The artwork above is conceptual.</p><div className={styles.media}>{exhibit.mediaPlaceholders.map(media=><article key={media.id}><span className={styles.pending}>{required?'Source asset needed':'Recording pending'}</span><h3>{media.label}</h3><p>{media.description}</p>{['PH-OVERVIEW','PH-TRANSFORM'].includes(media.id)&&<details><summary>View capture storyboard</summary>{media.id==='PH-OVERVIEW'?<OverviewStoryboardSvg/>:<TransformStoryboardSvg/>}</details>}</article>)}</div></section>}
+     {missingMedia.length>0 && <section><p className={styles.eyebrow}>{exhibit.evidenceLinks?'04':'03'} / SEE IT IN ACTION</p><h2>{clip ? 'Additional footage is pending.' : 'Footage is being prepared.'}</h2><p>{clip ? 'These recordings would verify details beyond the clip above.' : 'These slots describe the recording each study needs. The artwork above is conceptual.'}</p><div className={styles.media}>{missingMedia.map(media=><article key={media.id}><span className={styles.pending}>{required?'Source asset needed':'Recording pending'}</span><h3>{media.label}</h3><p>{media.description}</p>{['PH-OVERVIEW','PH-TRANSFORM'].includes(media.id)&&<details><summary>View capture storyboard</summary>{media.id==='PH-OVERVIEW'?<OverviewStoryboardSvg/>:<TransformStoryboardSvg/>}</details>}</article>)}</div></section>}
     </article>
     <aside className={styles.notes} aria-label="Study evidence and credits"><section><p className={styles.eyebrow}>WHAT IS ESTABLISHED</p><h3>{exhibit.badgeLabel}</h3><p>{exhibit.boundaryDescription}</p>{exhibit.boundaryFormula&&<code>{exhibit.boundaryFormula}</code>}</section><section><p className={styles.eyebrow}>CONTRIBUTION & CREDITS</p><p>{exhibit.authorshipStatus}</p><details><summary>Source and provenance</summary><p>{exhibit.provenanceNote}</p></details></section>{related.length>0 && <section><h3>More from Sheeshh Prop Hunt</h3><ul className={styles.evidenceLinks}>{related.map(project => <li key={project.id}><a href={projectPath(project.id)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();dispatch({type:'SET_ACTIVE_EXHIBIT',payload:project.id});}}>{EXHIBITS_MAP[project.id].shortTitle} <PortfolioIcon /></a></li>)}</ul></section>}</aside>
    </div>

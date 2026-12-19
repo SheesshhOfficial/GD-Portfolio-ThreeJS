@@ -24,12 +24,13 @@ export const VISION_PLAY: ExhibitData = {
   boundaryTitle: 'Prototype evidence and limits',
   boundaryDescription: 'The public project documents source, software tests and a blank-frame inference check. That does not establish current physical webcam performance, accuracy on new players, or support across devices.',
   authorshipStatus: 'Team project credited to Ashish Ranjan and Vishnu Nair in the public repository. Individual implementation responsibilities are not asserted here.',
-  provenanceNote: 'The illustration represents the input pipeline, not captured gameplay.',
+  provenanceNote: 'The recording shows the native prototype using a replayed hand photo rather than a live camera. The input photo, LSQ v.jpg, is in the public domain via Wikimedia Commons.',
   mediaPlaceholders: [],
   evidenceIntro: 'Review the game state and recognition pipeline directly in the public team repository.',
   evidenceLinks: [
     { label: 'Inspect the round state machine', href: `${source}/game_state.py#L1-L94` },
     { label: 'See the gesture recognition pipeline', href: `${source}/TEACHER_GUIDE.md#L5-L27` },
     { label: 'Read the software verification notes', href: `${source}/VERIFICATION.txt#L1-L30` },
+    { label: 'See the replay’s public-domain hand photo (Wikimedia Commons)', href: 'https://commons.wikimedia.org/wiki/File:LSQ_v.jpg' },
   ],
 };

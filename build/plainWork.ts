@@ -1,5 +1,6 @@
 import { projectRoutes } from '../src/data/projectRoutes';
 import { EXHIBITS_MAP } from '../src/data/exhibits';
+import { projectClipPath, projectVideoForId } from '../src/data/projectVideos';
 import { portfolioEmailLink } from '../src/data/contact';
 import type { ExhibitData } from '../src/types/portfolio';
 
@@ -13,6 +14,12 @@ export function plainContribution(
   return `<${heading}>Contribution and credits</${heading}><p>${escape(exhibit.authorshipStatus)}</p><p>${escape(exhibit.provenanceNote)}</p>`;
 }
 
+export function plainProjectVideo(id: string): string {
+  const clip = projectVideoForId(id);
+  if (!clip) return '';
+  return `<p><a href="${escape(projectClipPath(clip, 'mp4'))}">Watch ${escape(clip.label)} (MP4)</a></p><p>${escape(clip.caption)}</p>`;
+}
+
 export function plainWorkPage(): string {
   const groups = [[1, 'Gameplay & systems'], [2, 'Technical art'], [3, '3D pipeline']] as const;
   const catalogue = groups.map(([id, title]) => {
@@ -21,7 +28,7 @@ export function plainWorkPage(): string {
       const exhibit = EXHIBITS_MAP[route.id];
       const evidence = exhibit.evidenceLinks?.map(link => `<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('');
       return `<article id="${route.slug}"><p class="label">${escape(exhibit.engine)} · ${escape(exhibit.badgeLabel)}</p>
-      <h3>${escape(route.title)}</h3><p>${escape(exhibit.summary)}</p>
+      <h3>${escape(route.title)}</h3><p>${escape(exhibit.summary)}</p>${plainProjectVideo(route.id)}
       <details><summary>Evidence and scope</summary><p>${escape(exhibit.boundaryDescription)}</p>
       ${exhibit.evidenceIntro ? `<p>${escape(exhibit.evidenceIntro)}</p>` : ''}
       ${evidence ? `<ul>${evidence}</ul>` : ''}${plainContribution(exhibit, 'h4')}</details><p><a href="/projects/${route.slug}/" aria-label="Open interactive case: ${escape(route.title)}">Open interactive case</a></p></article>`;

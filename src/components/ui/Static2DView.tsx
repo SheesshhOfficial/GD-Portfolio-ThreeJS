@@ -6,6 +6,7 @@ import { featuredProjects } from '../../data/featuredProjects';
 import { portfolioEmailLink, portfolioLinkedIn } from '../../data/contact';
 import { projectPath } from '../../data/projectRoutes';
 import { ProjectArtwork } from './ProjectArtwork';
+import { projectClipPath, projectVideoForId } from '../../data/projectVideos';
 import './PortfolioGallery.css';
 
 const categories = ['All work', 'Gameplay systems', 'Technical art', '3D pipeline'];
@@ -85,17 +86,21 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
         </div>
       )}
       <div className="gallery-grid">
-        {visible.map(item => (
-          <a
+        {visible.map(item => {
+          const clip = projectVideoForId(item.id);
+          return <a
             className={`gallery-project pillar-${item.pillarId}`}
             key={item.id}
             href={projectPath(item.id)}
             aria-labelledby={`gallery-title-${item.id}`}
+            aria-describedby={clip ? `gallery-media-${item.id}` : undefined}
             onClick={event => openProject(event, item.id)}
           >
             <div className="gallery-art">
-              <ProjectArtwork id={item.id} />
-              <span className="art-caption">CONCEPT ILLUSTRATION</span>
+              {clip
+                ? <img className="gallery-video-still" src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" />
+                : <ProjectArtwork id={item.id} />}
+              <span className="art-caption" id={clip ? `gallery-media-${item.id}` : undefined}>{clip ? 'VIDEO IN CASE STUDY' : 'CONCEPT ILLUSTRATION'}</span>
             </div>
             <div className="gallery-project-info">
               <p>{item.category}</p>
@@ -103,10 +108,10 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
               <p className="gallery-description">{item.subtitle}</p>
               <span className="gallery-evidence">{item.badgeLabel}</span>
             </div>
-          </a>
-        ))}
+          </a>;
+        })}
       </div>
-      <p className="gallery-note">Illustrations are portfolio navigation artwork. Each study identifies the evidence currently available.</p>
+      <p className="gallery-note">Open a case to see its evidence. Concept illustrations are not gameplay.</p>
       <footer className="gallery-footer">
         <p>For game-development roles or project enquiries.</p>
         <a href={portfolioLinkedIn}>LinkedIn <PortfolioIcon /></a>

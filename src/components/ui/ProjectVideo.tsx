@@ -1,0 +1,50 @@
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { projectClipPath, type ProjectVideo as ProjectVideoData } from '../../data/projectVideos';
+import styles from './ExhibitCard.module.css';
+
+export function ProjectVideo({ clip }: { clip: ProjectVideoData }) {
+  const projectVideoCaption = useId();
+  const player = useRef<HTMLVideoElement>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const source = projectClipPath(clip, 'mp4');
+  const poster = projectClipPath(clip, 'webp');
+  useLayoutEffect(() => {
+    if (loaded) player.current?.focus({ preventScroll: true });
+    else if (hasError) playButton.current?.focus({ preventScroll: true });
+  }, [loaded, hasError]);
+
+  const play = () => {
+    const video = player.current;
+    if (!video) return;
+    setHasError(false);
+    setLoaded(true);
+    // Assign no media URL until a user actually interacts. Stay in the gesture
+    // handler for play() so browsers do not treat it as unsolicited playback.
+    video.src = source;
+    void video.play().catch(() => {
+      // If playing is disallowed, native controls remain available.
+    });
+  };
+  const fail = () => {
+    setLoaded(false);
+    setHasError(true);
+  };
+
+  return <figure className={styles.videoFigure}>
+    <div className={styles.videoViewport}>
+      {!loaded && <>
+        <img src={poster} alt="" width={clip.width} height={clip.height} decoding="async" />
+        <button ref={playButton} type="button" onClick={play} aria-label={`Play video: ${clip.label}`}>
+          <span aria-hidden="true">▶</span> {hasError ? 'Try playing again' : 'Play project video'}
+        </button>
+      </>}
+      <video ref={player} hidden={!loaded} controls playsInline preload="none"
+        width={clip.width} height={clip.height} tabIndex={0} aria-label={clip.label} aria-describedby={projectVideoCaption} onError={fail} />
+    </div>
+    <figcaption><strong>{clip.label}</strong><span id={projectVideoCaption}>{clip.caption}</span>
+      {hasError && <p role="status">The embedded player could not open this clip. <a href={source}>Open the MP4 directly</a>.</p>}
+    </figcaption>
+  </figure>;
+}
