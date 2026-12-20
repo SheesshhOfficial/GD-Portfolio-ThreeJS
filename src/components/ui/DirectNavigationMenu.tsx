@@ -149,7 +149,7 @@ export const DirectNavigationMenu: React.FC = () => {
                 >
                   <div className={styles.itemHeader}>
                     <h3 className={styles.itemTitle}>{exhibit.title}</h3>
-                    <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                    <div className={styles.itemBadges}>
                       <span className={styles.engineBadge}>{exhibit.shortId}</span>
                       <span className={getBadgeClass(exhibit.evidenceStatus, exhibit.badgeLabel)}>
                         {exhibit.badgeLabel}
@@ -180,7 +180,7 @@ export const DirectNavigationMenu: React.FC = () => {
                 >
                   <div className={styles.itemHeader}>
                     <h3 className={styles.itemTitle}>{exhibit.title}</h3>
-                    <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                    <div className={styles.itemBadges}>
                       <span className={styles.engineBadge}>{exhibit.shortId}</span>
                       <span className={getBadgeClass(exhibit.evidenceStatus, exhibit.badgeLabel)}>
                         {exhibit.badgeLabel}
@@ -211,7 +211,7 @@ export const DirectNavigationMenu: React.FC = () => {
                 >
                   <div className={styles.itemHeader}>
                     <h3 className={styles.itemTitle}>{exhibit.title}</h3>
-                    <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                    <div className={styles.itemBadges}>
                       <span className={styles.engineBadge}>{exhibit.shortId}</span>
                       <span className={getBadgeClass(exhibit.evidenceStatus, exhibit.badgeLabel)}>
                         {exhibit.badgeLabel}
@@ -220,7 +220,7 @@ export const DirectNavigationMenu: React.FC = () => {
                   </div>
                   <p className={styles.itemDesc}>{exhibit.summary.slice(0, 140)}...</p>
                   <div className={styles.actionRow}>
-                    <span className={styles.actionHint} style={{ color: '#fbbf24' }}>
+                    <span className={styles.actionHint}>
                       Open evidence checklist →
                     </span>
                   </div>

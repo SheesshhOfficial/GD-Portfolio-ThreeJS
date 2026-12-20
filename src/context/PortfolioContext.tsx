@@ -151,11 +151,17 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   const [state, send] = useReducer(portfolioReducer, initialState);
   const dispatch=useCallback((action:PortfolioAction)=>{
     if(action.type==='SET_ACTIVE_EXHIBIT'){
-      const el=document.activeElement as HTMLElement;
-      if(action.payload&&el!==document.body&&!el.closest('[role="dialog"]'))projectReturnFocus=el;
       const url=new URL(window.location.href);
       const depth=projectHistoryDepth();
       const currentProject=projectForPath(url.pathname);
+      // Set a fresh return target only on the first case, not as users browse
+      // related studies. A drawer item disappears, so return to its trigger.
+      if(action.payload&&!currentProject){
+        const origin=document.activeElement;
+        projectReturnFocus=state.isDirectMenuOpen
+          ? document.getElementById('direct-portfolio-btn')
+          : origin instanceof HTMLElement&&origin!==document.body&&!origin.closest('[role="dialog"]') ? origin : null;
+      }
       url.pathname=projectPath(action.payload);
       url.searchParams.set('view',state.viewMode==='2d'?'gallery':'studio');
       if (!action.payload) {
@@ -172,7 +178,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       }
     }
     send(action);
-  },[state.viewMode]);
+  },[state.viewMode,state.isDirectMenuOpen]);
   useEffect(()=>{
     try {window.localStorage.setItem('ashish-studio-preferences',JSON.stringify({quality:state.quality,motionPaused:state.motionPaused}));}catch { /* Preferences still work in memory. */ }
   },[state.quality,state.motionPaused]);
