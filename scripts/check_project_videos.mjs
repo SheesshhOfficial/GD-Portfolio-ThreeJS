@@ -20,7 +20,7 @@ for (const { id, slug } of projectRoutes) {
   const clip = projectVideos[id];
   const html = readFileSync(join(dist, 'projects', slug, 'index.html'), 'utf8');
   const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
-  const textCase = work.match(new RegExp(`<article id="${slug}">([\\s\\S]*?)</article>`))?.[1] ?? '';
+  const textCase = work.match(new RegExp(`<article id="${slug}"[^>]*>([\\s\\S]*?)</article>`))?.[1] ?? '';
   assert(fallback && textCase, `Missing static case documents for ${slug}`);
   if (!clip) {
     assert(!fallback.includes('/project-clips/') && !textCase.includes('/project-clips/'), `Unexpected clip for ${slug}`);

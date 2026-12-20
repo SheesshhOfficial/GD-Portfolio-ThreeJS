@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { projectRoutes, projectPath, relatedPropHuntProjects } from '../src/data/projectRoutes.ts';
 import { featuredProjects } from '../src/data/featuredProjects.ts';
+import { projectVideoForId } from '../src/data/projectVideos.ts';
 
 const dist = process.argv[2] || 'dist';
 const resume = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
@@ -48,10 +49,20 @@ const work=read('work/index.html');
 assert.equal((work.match(/<article id=/g) || []).length, projectRoutes.length);
 assert(!/<script\b/i.test(work), 'The text index must work without any scripts.');
 assert(work.includes(`href="/${resume}"`));
-const textCases = new Map([...work.matchAll(/<article id="([^"]+)">([\s\S]*?)<\/article>/g)].map(([, slug, article]) => [slug, article]));
+const textCases = new Map([...work.matchAll(/<article id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)].map(([, slug, article]) => [slug, article]));
 for (const { slug } of projectRoutes) {
   assert(textCases.get(slug)?.includes('<h4>Contribution and credits</h4>'), `Missing credits in text case for ${slug}`);
   assert(textCases.get(slug)?.includes(`href="/projects/${slug}/" aria-label="Open interactive case: `), `Missing descriptive case link for ${slug}`);
+}
+
+const expectedDemos = projectRoutes.filter(({ id }) => projectVideoForId(id)).map(({ slug }) => slug);
+const demos = work.match(/<section class="work-demos"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+const links = [...demos.matchAll(/href="#([^"]+)"/g)].map(([, slug]) => slug);
+assert.deepEqual(links, expectedDemos, 'The text index must link exactly the recorded cases, with no placeholder video links.');
+assert.equal(Boolean(expectedDemos.length), work.includes('href="#recorded-demos"'));
+for (const slug of links) assert(textCases.get(slug)?.includes('(MP4)'), `Recorded demo anchor lacks a working video link: ${slug}`);
+for (const section of ['group-1', 'group-2', 'group-3']) {
+  assert(work.includes(`href="#${section}"`) && work.includes(`id="${section}"`), `Missing text index jump target: ${section}`);
 }
 
 const boundaryExamples = {

@@ -84,6 +84,18 @@ if (compare) {
       const path = projectClipPath(clip, extension);
       const bytes = await get(path, type);
       assert.deepEqual(bytes, await readFile('dist' + path), `Live media differs from tracked build: ${path}`);
+      if (extension === 'mp4') {
+        const lastByte = Math.min(1023, bytes.length - 1);
+        const range = await fetch(new URL(path, root), {
+          headers: { Range: `bytes=0-${lastByte}` },
+          signal: AbortSignal.timeout(12000),
+        });
+        assert.equal(new URL(range.url).origin, root.origin, `${path}: unexpected range redirect`);
+        assert.equal(range.status, 206, `${path}: expected a partial response for video playback`);
+        assert.equal(range.headers.get('content-range'), `bytes 0-${lastByte}/${bytes.length}`, `${path}: wrong media range`);
+        assert.deepEqual(Buffer.from(await range.arrayBuffer()), bytes.subarray(0, lastByte + 1), `${path}: range bytes differ`);
+        checked.push(path + ' (range)');
+      }
     }
   }
 }
