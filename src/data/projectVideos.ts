@@ -44,6 +44,13 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 960,
     height: 540,
   },
+  'EX-CLASS-PROJECT': {
+    slug: 'level-experiments',
+    label: 'Level & Interaction: approaching a coin',
+    caption: 'An in-scene Unreal Engine 5.9 camera follows the character toward a coin in the original power-ups level. The local runtime briefly registered a score change from 0 to 1, but coin removal and score persistence were not verified.',
+    width: 768,
+    height: 432,
+  },
   'EX-VP-GESTURE': {
     slug: 'visionplay',
     label: 'VisionPlay: recorded-input demo',
