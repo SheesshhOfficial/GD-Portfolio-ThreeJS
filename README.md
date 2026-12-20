@@ -46,7 +46,7 @@ ffmpeg -ss 2 -i clip.mp4 -frames:v 1 -vf 'scale=min(iw\,680):-2' -c:v libwebp -q
 ```
 
 Register the clip against its exact case in `src/data/projectVideos.ts` with dimensions,
-a plain-language label, and a scope note. Only mark an existing recording slot as
+a plain-language label, a short Gallery description of what is recorded, and a scope note. Only mark an existing recording slot as
 covered if the clip shows what that slot requires. Galleries use lazy stills;
 the interactive case loads the MP4 after the visitor chooses Play. The plain index
 and no-JavaScript case link directly to the file.

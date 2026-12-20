@@ -28,6 +28,7 @@ for (const { id, slug } of projectRoutes) {
   }
   assert.equal(clip.slug, slug, `Name the clip and poster after their route: ${slug}`);
   assert(clip.label.trim() && clip.caption.trim(), `Missing recording label or scope: ${slug}`);
+  assert(clip.shortCaption.trim() && clip.shortCaption.length <= 140, `Missing or too long Gallery recording description: ${slug}`);
   for (const dimension of [clip.width, clip.height]) {
     assert(Number.isInteger(dimension) && dimension > 0 && dimension <= 1280, `Expected bounded media dimensions for ${slug}`);
   }

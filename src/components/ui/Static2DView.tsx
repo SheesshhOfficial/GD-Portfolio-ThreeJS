@@ -20,9 +20,10 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   const clearSearch = () => { setQuery(''); search.current?.focus(); };
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = ALL_EXHIBITS.flatMap(item => {
-    const text = [item.title, item.shortTitle, item.subtitle, item.engine, item.category, ...item.tools].join(' ').toLowerCase();
+    const clip = projectVideoForId(projectForId(item.id)?.id);
+    const text = [item.title, item.shortTitle, item.subtitle, item.engine, item.category, clip?.shortCaption, ...item.tools].join(' ').toLowerCase();
     if (!terms.every(term => text.includes(term))) return [];
-    return [{ item, clip: projectVideoForId(projectForId(item.id)?.id) }];
+    return [{ item, clip }];
   });
   const inDiscipline = ({ item }: (typeof matches)[number], pillar: number) => pillar === 0 || item.pillarId === pillar;
   const recordedCount = matches.filter(match => match.clip && inDiscipline(match, filter)).length;
@@ -127,7 +128,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
                 <div className="gallery-project-info">
                   <p>{item.category}</p>
                   <h3 id={`gallery-title-${item.id}`}>{item.shortTitle}<span aria-hidden="true"><PortfolioIcon /></span></h3>
-                  <p className="gallery-description">{item.subtitle}</p>
+                  <p className="gallery-description">{clip?.shortCaption ?? item.subtitle}</p>
                   <span className="gallery-evidence">{item.badgeLabel}</span>
                 </div>
               </a>;
