@@ -15,16 +15,22 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   const { state, dispatch } = usePortfolio();
   const filter = state.galleryFilter;
   const [query, setQuery] = useState('');
+  const [recordedOnly, setRecordedOnly] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const clearSearch = () => { setQuery(''); search.current?.focus(); };
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = ALL_EXHIBITS.filter(item => {
+  const matches = ALL_EXHIBITS.flatMap(item => {
     const text = [item.title, item.shortTitle, item.subtitle, item.engine, item.category, ...item.tools].join(' ').toLowerCase();
-    return terms.every(term => text.includes(term));
+    if (!terms.every(term => text.includes(term))) return [];
+    return [{ item, clip: projectVideoForId(projectForId(item.id)?.id) }];
   });
-  const visible = matches.filter(item => filter === 0 || item.pillarId === filter);
+  const inDiscipline = ({ item }: (typeof matches)[number], pillar: number) => pillar === 0 || item.pillarId === pillar;
+  const recordedCount = matches.filter(match => match.clip && inDiscipline(match, filter)).length;
+  const eligible = recordedOnly ? matches.filter(match => match.clip) : matches;
+  const visible = eligible.filter(match => inDiscipline(match, filter));
   const reset = () => {
     clearSearch();
+    setRecordedOnly(false);
     dispatch({ type: 'SET_GALLERY_FILTER', payload: 0 });
   };
 
@@ -53,65 +59,83 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           </a>
         ))}
       </nav>
-      <div className="gallery-search">
-        <label htmlFor="portfolio-project-search">Find a project or skill</label>
-        <div>
-          <input ref={search} id="portfolio-project-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. multiplayer, C++, rigging" />
-          {query && <button type="button" onClick={clearSearch}>Clear search</button>}
+      <section className="gallery-index" aria-labelledby="gallery-index-title">
+        <h2 id="gallery-index-title">Project index</h2>
+        <div className="gallery-search">
+          <label htmlFor="portfolio-project-search">Find a project or skill</label>
+          <div>
+            <input ref={search} id="portfolio-project-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. multiplayer, C++, rigging" />
+            {query && <button type="button" onClick={clearSearch}>Clear search</button>}
+          </div>
         </div>
-      </div>
-      <nav className="gallery-filters" aria-label="Filter portfolio work">
-        {categories.map((label, index) => (
-          <button key={label} aria-pressed={filter === index} onClick={() => dispatch({ type: 'SET_GALLERY_FILTER', payload: index })}>
-            {label}<span>{matches.filter(item => index === 0 || item.pillarId === index).length}</span>
-          </button>
-        ))}
-      </nav>
-      <div className="gallery-results-header">
-        <p className="gallery-result-count" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'}</p>
-        <details className="gallery-evidence-guide">
-          <summary>How to read the evidence labels</summary>
-          <ul>
-            <li><strong>Prototype tested:</strong> see the case for the tested version and limits.</li>
-            <li><strong>Source or graphs inspected:</strong> implementation was reviewed; runtime behavior may still be untested.</li>
-            <li><strong>Assets present or evidence needed:</strong> files or study scope are shown without claiming a finished result.</li>
-          </ul>
-        </details>
-      </div>
-      {visible.length === 0 && (
-        <div className="gallery-empty">
-          <h2>No matching projects</h2>
-          <p>Try a different search or reset the filters.</p>
-          <button className="gallery-tour" onClick={reset}>Show all projects</button>
+        <div className="gallery-filter-bar">
+        <nav className="gallery-filters" aria-label="Filter portfolio by discipline">
+          {categories.map((label, index) => (
+            <button key={label} type="button" aria-pressed={filter === index} aria-controls="gallery-project-results" onClick={() => dispatch({ type: 'SET_GALLERY_FILTER', payload: index })}>
+              {label}<span>{eligible.filter(match => inDiscipline(match, index)).length}</span>
+            </button>
+          ))}
+        </nav>
+        <button
+          type="button"
+          className="gallery-recorded-filter"
+          aria-pressed={recordedOnly}
+          aria-controls="gallery-project-results"
+          onClick={() => setRecordedOnly(value => !value)}
+        >
+          <svg className="gallery-recorded-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none">
+            <path d="M5 3.5v9l7-4.5z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
+          </svg>
+          Recorded demos only <span aria-hidden="true">{recordedCount}</span>
+        </button>
         </div>
-      )}
-      <div className="gallery-grid">
-        {visible.map(item => {
-          const clip = projectVideoForId(projectForId(item.id)?.id);
-          return <a
-            className={`gallery-project pillar-${item.pillarId}`}
-            key={item.id}
-            href={projectPath(item.id)}
-            aria-labelledby={`gallery-title-${item.id}`}
-            aria-describedby={clip ? `gallery-media-${item.id}` : undefined}
-            onClick={event => openProject(event, item.id)}
-          >
-            <div className="gallery-art">
-              {clip
-                ? <img className="gallery-video-still" src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" />
-                : <ProjectArtwork id={item.id} />}
-              <span className="art-caption" id={clip ? `gallery-media-${item.id}` : undefined}>{clip ? 'VIDEO IN CASE STUDY' : 'CONCEPT ILLUSTRATION'}</span>
-            </div>
-            <div className="gallery-project-info">
-              <p>{item.category}</p>
-              <h2 id={`gallery-title-${item.id}`}>{item.shortTitle}<span aria-hidden="true"><PortfolioIcon /></span></h2>
-              <p className="gallery-description">{item.subtitle}</p>
-              <span className="gallery-evidence">{item.badgeLabel}</span>
-            </div>
-          </a>;
-        })}
-      </div>
-      <p className="gallery-note">Open a case to see its evidence. Concept illustrations are not gameplay.</p>
+        <div className="gallery-results-header">
+          <p className="gallery-result-count" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'}{recordedOnly ? ' with video' : ''}</p>
+          <details className="gallery-evidence-guide">
+            <summary>How to read the evidence labels</summary>
+            <ul>
+              <li><strong>Prototype tested:</strong> see the case for the tested version and limits.</li>
+              <li><strong>Source or graphs inspected:</strong> implementation was reviewed; runtime behavior may still be untested.</li>
+              <li><strong>Assets present or evidence needed:</strong> files or study scope are shown without claiming a finished result.</li>
+            </ul>
+          </details>
+        </div>
+        <div id="gallery-project-results">
+        {visible.length === 0 && (
+          <div className="gallery-empty">
+            <h3>No matching projects</h3>
+            <p>{recordedOnly ? 'No recorded demos match these filters. Try another discipline or show all projects.' : 'Try a different search or reset the filters.'}</p>
+            <button className="gallery-tour" onClick={reset}>Show all projects</button>
+          </div>
+        )}
+        <div className="gallery-grid">
+          {visible.map(({ item, clip }) => {
+            return <a
+              className={`gallery-project pillar-${item.pillarId}`}
+              key={item.id}
+              href={projectPath(item.id)}
+              aria-labelledby={`gallery-title-${item.id}`}
+              aria-describedby={clip ? `gallery-media-${item.id}` : undefined}
+              onClick={event => openProject(event, item.id)}
+            >
+              <div className="gallery-art">
+                {clip
+                  ? <img className="gallery-video-still" src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" />
+                  : <ProjectArtwork id={item.id} />}
+                <span className={clip ? 'art-caption gallery-video-badge' : 'art-caption'} id={clip ? `gallery-media-${item.id}` : undefined}>{clip ? 'VIDEO IN CASE STUDY' : 'CONCEPT ILLUSTRATION'}</span>
+              </div>
+              <div className="gallery-project-info">
+                <p>{item.category}</p>
+                <h3 id={`gallery-title-${item.id}`}>{item.shortTitle}<span aria-hidden="true"><PortfolioIcon /></span></h3>
+                <p className="gallery-description">{item.subtitle}</p>
+                <span className="gallery-evidence">{item.badgeLabel}</span>
+              </div>
+            </a>;
+          })}
+        </div>
+        </div>
+        <p className="gallery-note">Open a case to see its evidence. Concept illustrations are not gameplay.</p>
+      </section>
       <footer className="gallery-footer">
         <p>For game-development roles or project enquiries.</p>
         <a href={portfolioLinkedIn}>LinkedIn <PortfolioIcon /></a>
