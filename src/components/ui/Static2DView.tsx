@@ -42,9 +42,9 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   return (
     <main id="main-content" tabIndex={-1} className="portfolio-gallery" inert={blocked}>
       <div className="gallery-intro">
-        <p className="eyebrow">THE WORK / ASHISH RANJAN</p>
-        <h1>Game development.<br /><em>Built to be explored.</em></h1>
-        <p>I’m Ashish Ranjan. Explore my Unity and Unreal projects, from multiplayer systems to the technical art behind them.</p>
+        <p className="eyebrow">GAME DEVELOPMENT PORTFOLIO</p>
+        <h1>Ashish Ranjan.<br /><em>Game developer.</em></h1>
+        <p>I build multiplayer gameplay and playable prototypes in Unity and Unreal, with a focus on systems and technical art.</p>
       </div>
       <div className="gallery-intro-actions">
         <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Download game-dev résumé (PDF) <PortfolioIcon direction="down" /></a>
@@ -69,13 +69,6 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           </div>
         </div>
         <div className="gallery-filter-bar">
-          <nav className="gallery-filters" aria-label="Filter portfolio by discipline">
-            {categories.map((label, index) => (
-              <button key={label} type="button" aria-pressed={filter === index} aria-controls="gallery-project-results" onClick={() => dispatch({ type: 'SET_GALLERY_FILTER', payload: index })}>
-                {label}<span>{eligible.filter(match => inDiscipline(match, index)).length}</span>
-              </button>
-            ))}
-          </nav>
           <button
             type="button"
             className="gallery-recorded-filter"
@@ -88,6 +81,13 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
             </svg>
             Recorded demos only <span aria-hidden="true">{recordedCount}</span>
           </button>
+          <nav className="gallery-filters" aria-label="Filter portfolio by discipline">
+            {categories.map((label, index) => (
+              <button key={label} type="button" aria-pressed={filter === index} aria-controls="gallery-project-results" onClick={() => dispatch({ type: 'SET_GALLERY_FILTER', payload: index })}>
+                {label}<span>{eligible.filter(match => inDiscipline(match, index)).length}</span>
+              </button>
+            ))}
+          </nav>
         </div>
         <div className="gallery-results-header">
           <p className="gallery-result-count" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'}{recordedOnly ? ' with video' : ''}</p>

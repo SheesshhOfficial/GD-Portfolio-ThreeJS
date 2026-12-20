@@ -27,7 +27,7 @@
 
 
 /* Browse by discipline and verified recording availability without loading a clip. */
-.gallery-index{margin-top:1.5rem;padding-top:1rem;border-top:1px solid #aab89a}
+.gallery-index{margin-top:1.5rem;padding-top:1rem;border-top:1px solid #aab89a;scroll-margin-block-start:5.25rem}
 .gallery-index>h2{margin:0 0 .8rem;font-size:clamp(1.3rem,2vw,1.6rem);line-height:1.2;color:#30362b}
 .gallery-index .gallery-search{margin-top:0}
 .gallery-filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:1rem 0 .75rem}
@@ -39,4 +39,9 @@
 .gallery-recorded-filter span{margin-left:.15rem;font-variant-numeric:tabular-nums}
 .gallery-recorded-icon{width:1rem;height:1rem;flex:none}
 .gallery-video-badge{color:#fff;background:#000}
-@media(max-width:600px){.gallery-index{margin-top:1.15rem}.gallery-filter-bar .gallery-filters{flex-basis:100%}}
+@media(max-width:600px){
+  .gallery-intro-actions{gap:.45rem}
+  .gallery-intro-actions .gallery-tour{padding-inline:.75rem}
+  .gallery-index{margin-top:1.15rem}
+  .gallery-filter-bar .gallery-filters{flex-basis:100%}
+}
