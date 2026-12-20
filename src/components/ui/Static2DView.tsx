@@ -4,7 +4,7 @@ import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
 import { featuredProjects } from '../../data/featuredProjects';
 import { portfolioEmailLink, portfolioLinkedIn } from '../../data/contact';
-import { projectPath } from '../../data/projectRoutes';
+import { projectForId, projectPath } from '../../data/projectRoutes';
 import { ProjectArtwork } from './ProjectArtwork';
 import { projectClipPath, projectVideoForId } from '../../data/projectVideos';
 import './PortfolioGallery.css';
@@ -87,7 +87,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
       )}
       <div className="gallery-grid">
         {visible.map(item => {
-          const clip = projectVideoForId(item.id);
+          const clip = projectVideoForId(projectForId(item.id)?.id);
           return <a
             className={`gallery-project pillar-${item.pillarId}`}
             key={item.id}
