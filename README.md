@@ -1,8 +1,8 @@
 # Ashish Ranjan · Game-development portfolio
 
-[Open the portfolio](https://gd-portfolio-omega.vercel.app/) or [browse the lightweight gallery](https://gd-portfolio-omega.vercel.app/?view=gallery).
+[Open the portfolio](https://gd-portfolio-omega.vercel.app/), [browse the Gallery](https://gd-portfolio-omega.vercel.app/?view=gallery), or [find recorded demos in the text-only index](https://gd-portfolio-omega.vercel.app/work/#recorded-demos).
 
-The desktop Studio is an optional Three.js scene. The Gallery shows the same cases without loading it. Each case has a direct URL and a readable summary for visitors without JavaScript. Project illustrations are not gameplay captures. Evidence labels distinguish source inspection, identified assets, and documented runtime tests.
+The desktop Studio is an optional Three.js scene. The Gallery shows the same cases without loading it. Each case has a direct URL and a readable summary for visitors without JavaScript. Use **Recorded demos only** in the Gallery to find cases with a video. The text-only index jumps directly to each recorded case. Project illustrations are not gameplay captures. Evidence labels distinguish source inspection, identified assets, and documented runtime tests.
 
 ## Development
 
@@ -56,4 +56,4 @@ viewport, confirm the Network panel shows no MP4 until Play, and use Enter on
 the Play button to start video. Check that native controls work, switching
 cases stops the clip, and the text-only case links to the correct file.
 After deployment, `npm run verify:live -- --compare-dist` verifies the served MP4
-and poster bytes against the build.
+and poster bytes against the build, and checks an HTTP 206 byte range for every MP4.

@@ -68,6 +68,8 @@ for (const section of ['group-1', 'group-2', 'group-3']) {
 const boundaryExamples = {
   'prop-disguise': ['résumé describes his work on the server RPC for disguise changes', 'Individual asset credits remain unverified', 'runtime verification remains pending'],
   'undead-overtime': ['Gameplay and systems work documented in Ashish’s game-development résumé', 'revision a063050', 'does not establish separate-PC LAN', 'temporary prototype assets'],
+  'procedural-dungeons': ['compares locally generated room layouts', 'not a guarantee of unique layouts'],
+  'level-experiments': ['original level', 'score briefly changed from 0 to 1', 'coin removal and score persistence were not verified'],
 };
 for (const [slug, claims] of Object.entries(boundaryExamples)) {
   const directPage = noScript(read(posix.join('projects', slug, 'index.html')));

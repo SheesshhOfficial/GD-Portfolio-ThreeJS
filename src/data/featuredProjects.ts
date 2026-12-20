@@ -11,7 +11,7 @@ export const featuredProjects = [
     id: 'sheeshh-prop-hunt',
     discipline: 'Unreal / Gameplay',
     title: 'Sheeshh Prop Hunt',
-    description: 'Replicated disguise and pivot · Blueprint study',
+    description: 'Cone-to-crate demo · Pivot Blueprint notes',
     glyph: '◇',
     tone: 'cube',
   },
