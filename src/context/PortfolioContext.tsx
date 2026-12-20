@@ -187,14 +187,16 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     const sync=()=>{
       const url=new URL(window.location.href),project=projectForPath(url.pathname);
       send({type:'SYNC_ROUTE',payload:{exhibitId:project?.id||null,viewMode:viewForUrl(url)}});
-      if (!project) requestAnimationFrame(() => {
+      // Restore the launch focus only when leaving a case. Fragment navigation
+      // (including the skip link) must keep its own browser focus target.
+      if (!project && state.activeExhibitId) requestAnimationFrame(() => {
         const target=projectReturnFocus;
         (target?.isConnected ? target : document.getElementById('direct-portfolio-btn'))?.focus();
       });
     };
     window.addEventListener('popstate',sync);
     return()=>window.removeEventListener('popstate',sync);
-  },[]);
+  },[state.activeExhibitId]);
 
   // Sync with OS reduced-motion changes
   useEffect(() => {

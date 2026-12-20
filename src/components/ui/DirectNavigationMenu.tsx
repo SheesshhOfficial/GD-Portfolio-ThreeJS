@@ -31,6 +31,7 @@ export const DirectNavigationMenu: React.FC = () => {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         e.stopPropagation();
         handleClose();
         return;
@@ -126,7 +127,7 @@ export const DirectNavigationMenu: React.FC = () => {
             <div className={styles.recruiterStats}>
               <span className={styles.statPill}><strong>{EXHIBIT_INDEX.length}</strong> Studies &amp; Snapshots</span>
               <span className={styles.statPill}><strong>3</strong> Technical Pillars</span>
-              <span className={styles.statPillHighlight}>Unreal Engine 5.7 / 5.8 &amp; Blender</span>
+              <span className={styles.statPillHighlight}>Unity / Unreal Engine / Blender</span>
             </div>
             <p className={styles.recruiterSummary}>
               Select a study to explore its approach, inspected evidence and contribution boundaries. Project snapshots identify recordings still needed.
@@ -157,16 +158,16 @@ export const DirectNavigationMenu: React.FC = () => {
                   </div>
                   <p className={styles.itemDesc}>{exhibit.summary.slice(0, 140)}...</p>
                   <div className={styles.actionRow}>
-                    <span className={styles.actionHint}>Select to inspect system details &amp; graph flow →</span>
+                    <span className={styles.actionHint}>Open case study →</span>
                   </div>
                 </button>
               ))}
             </div>
           </section>
 
-          {/* Pillar 2: Technical Art Pipelines (Asset Presence Verified) */}
+          {/* Technical art, rigging &amp; animation */}
           <section className={styles.section}>
-            <span className={styles.pillarTag}>Pillar 2: Technical Art Pipelines (Asset Presence Verified)</span>
+            <span className={styles.pillarTag}>Technical art, rigging &amp; animation</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.4rem' }}>
               {pillar2Exhibits.map((exhibit) => (
                 <button
@@ -188,7 +189,7 @@ export const DirectNavigationMenu: React.FC = () => {
                   </div>
                   <p className={styles.itemDesc}>{exhibit.summary.slice(0, 140)}...</p>
                   <div className={styles.actionRow}>
-                    <span className={styles.actionHint}>Select to inspect rig &amp; physics asset checklists →</span>
+                    <span className={styles.actionHint}>Open case study →</span>
                   </div>
                 </button>
               ))}
@@ -197,7 +198,7 @@ export const DirectNavigationMenu: React.FC = () => {
 
           {/* Pillar 3: 3D Asset Pipelines (Evidence Required) */}
           <section className={styles.section}>
-            <span className={styles.pillarTag}>Pillar 3: 3D Art &amp; Texturing Pipelines (Evidence Required)</span>
+            <span className={styles.pillarTag}>3D asset &amp; texturing pipelines</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.4rem' }}>
               {pillar3Exhibits.map((exhibit) => (
                 <button
@@ -220,7 +221,7 @@ export const DirectNavigationMenu: React.FC = () => {
                   <p className={styles.itemDesc}>{exhibit.summary.slice(0, 140)}...</p>
                   <div className={styles.actionRow}>
                     <span className={styles.actionHint} style={{ color: '#fbbf24' }}>
-                      Select to view required submission criteria &amp; checklist →
+                      Open evidence checklist →
                     </span>
                   </div>
                 </button>

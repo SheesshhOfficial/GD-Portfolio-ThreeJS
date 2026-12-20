@@ -77,7 +77,7 @@ const PortfolioApp: React.FC = () => {
 
       {/* Global Top Bar Navigation */}
       <TopBar onPanelOpenChange={setPanelOpen} />
-      <Suspense fallback={null}>{state.tourStep!==null&&<StudioTour/>}</Suspense>
+      <Suspense fallback={null}>{state.tourStep!==null&&<StudioTour blocked={backgroundBlocked} />}</Suspense>
 
       {/* Direct Navigation Drawer Overlay */}
       <Suspense fallback={null}>
@@ -86,7 +86,7 @@ const PortfolioApp: React.FC = () => {
 
       {/* Primary Content Presentation */}
       {state.viewMode === '3d' && state.webglSupported ? (
-        <main id="main-content" style={{ width: '100%', height: '100%', position: 'relative' }}>
+        <main id="main-content" tabIndex={-1} style={{ width: '100%', height: '100%', position: 'relative' }}>
           <div className="studio-background" inert={backgroundBlocked}>
           {/* Skip Intro button during 2.5s cinematic entrance */}
           <CinematicSkipButton />
