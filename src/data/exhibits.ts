@@ -2,6 +2,7 @@ import { ExhibitData, ExhibitIndexItem } from '../types/portfolio';
 import { ADDITIONAL_EXHIBITS } from './additionalExhibits';
 import { UNDEAD_OVERTIME } from './undeadOvertime';
 import { VISION_PLAY } from './visionPlay';
+import { NIPUN_TARANG } from './nipunTarang';
 
 /* =========================================================================
  * PILLAR 1: SHEESHH PROP HUNT GAMEPLAY SYSTEMS (VERIFIED IMPLEMENTATION)
@@ -703,6 +704,7 @@ export const EXHIBIT_EMOTES = EXHIBIT_CUSTOMIZATION;
 
 export const ALL_EXHIBITS: ExhibitData[] = [
   UNDEAD_OVERTIME,
+  NIPUN_TARANG,
   ...ADDITIONAL_EXHIBITS,
   EXHIBIT_TRANSFORM,
   EXHIBIT_DECOY,
@@ -719,6 +721,7 @@ export const ALL_EXHIBITS: ExhibitData[] = [
 
 export const EXHIBITS_MAP: Record<string, ExhibitData> = {
   [UNDEAD_OVERTIME.id]: UNDEAD_OVERTIME,
+  [NIPUN_TARANG.id]: NIPUN_TARANG,
   [VISION_PLAY.id]: VISION_PLAY,
   ...Object.fromEntries(ADDITIONAL_EXHIBITS.map(exhibit=>[exhibit.id,exhibit])),
   'sheeshh-prop-hunt': EXHIBIT_TRANSFORM,
