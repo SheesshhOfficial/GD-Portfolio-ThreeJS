@@ -257,8 +257,8 @@ export const EXHIBIT_AUDIO: ExhibitData = {
     {
       title: 'Step 3: Distance Attenuation Configuration',
       tag: 'Asset Setup',
-      desc: 'Audio playback leverages attenuation asset SA_VOIP to enforce distance-based sound rolloff and spatial orientation.',
-      codeSnippet: 'SA_VOIP.uasset -> InnerRadius = 400.0, FalloffDistance = 2400.0, Spatialization = Binaural',
+      desc: 'The prop’s taunt uses the Taunt attenuation asset on its Spawn Sound at Location node. SA_VOIP is a separate voice-chat asset, not the taunt setting.',
+      codeSnippet: 'BP_propChar → Spawn Sound at Location → /Game/Core/sound/Taunt.Taunt',
     },
     {
       title: 'Step 4: Hunter UVOIPTalker Component Registration',
