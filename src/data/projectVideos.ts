@@ -34,6 +34,14 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 1280,
     height: 472,
   },
+  'EX-ZT-PROJECT': {
+    slug: 'zombie-tomb',
+    label: 'Native locomotion prototype',
+    shortCaption: 'The original player character moves and stops in the prototype blockout.',
+    caption: 'A separate in-engine camera records the original player character moving through a short movement test in the playable blockout. This clip shows locomotion only, not aiming, enemies, combat, or a finished game.',
+    width: 768,
+    height: 432,
+  },
   'EX-PH-TRANSFORM': {
     slug: 'prop-disguise',
     label: 'Prop Hunt: crate and pottery disguises',
