@@ -26,6 +26,14 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 800,
     height: 450,
   },
+  'EX-PG-SESSIONS': {
+    slug: 'multiplayer-lobbies',
+    label: 'Local replication: host and client movement',
+    shortCaption: 'Two local Unreal views show the same dungeon and host movement.',
+    caption: 'Two local Unreal Engine 5.9 instances share the generated dungeon layout. The host moves and the connected client reproduces that motion. This localhost test did not cover lobby menus, Steam, invites, or replication of every piece of furniture.',
+    width: 1280,
+    height: 472,
+  },
   'EX-PH-TRANSFORM': {
     slug: 'prop-disguise',
     label: 'Prop Hunt: crate and pottery disguises',
