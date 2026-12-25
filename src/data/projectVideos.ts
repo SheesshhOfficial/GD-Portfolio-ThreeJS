@@ -42,6 +42,14 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 768,
     height: 432,
   },
+  'EX-PH-CUSTOMIZATION': {
+    slug: 'modular-characters',
+    label: 'Prop Hunt: native wardrobe options',
+    shortCaption: 'Two assembled costumes from the project, shown from an in-engine camera.',
+    caption: 'A native Unreal Engine 5.9 camera compares two assembled looks on the project’s existing Blueprint characters in a fixed reference pose. It does not show gameplay, live outfit changes, or emote replication, and makes no claim about mesh or animation authorship.',
+    width: 960,
+    height: 540,
+  },
   'EX-TA-RAGDOLL': {
     slug: 'physics-ragdoll',
     label: 'Ragdoll: drop and settle',
