@@ -1,7 +1,8 @@
 import type {Plugin,ResolvedConfig} from 'vite';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {projectRoutes,relatedPropHuntProjects} from '../src/data/projectRoutes';
+import {projectForId,projectRoutes,relatedPropHuntProjects} from '../src/data/projectRoutes';
+import {featuredProjects} from '../src/data/featuredProjects';
 import {projectVideoForId} from '../src/data/projectVideos';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
 import { plainContribution, plainProjectVideo, plainWorkPage } from './plainWork';
@@ -41,10 +42,12 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
       const output=resolve(config.root,config.build.outDir);
       const home=readFileSync(resolve(output,'index.html'),'utf8');
       const plainMarker='<!-- PLAIN_PROJECT_CONTENT -->';
-      const selected=['undead-overtime','prop-disguise','procedural-dungeons','ik-retargeting'];
       const projectIndex='<section aria-labelledby="plain-work"><h2 id="plain-work">Selected projects</h2><ul>'+
-        selected.map(slug=>projectRoutes.find(project=>project.slug===slug)).filter(project=>project!==undefined)
-          .map(project=>`<li><a href="/projects/${project.slug}/">${escape(project.title)}</a> · ${escape(EXHIBITS_MAP[project.id].engine)}</li>`).join('')+
+        featuredProjects.map(feature=>{
+          const project=projectForId(feature.id);
+          if(!project)throw new Error(`Missing public route for featured project "${feature.id}"`);
+          return `<li><a href="/projects/${project.slug}/">${escape(project.title)}</a><br /><small>${escape(feature.description)}</small></li>`;
+        }).join('')+
         '</ul></section>';
       writeFileSync(resolve(output,'index.html'),home.replace(plainMarker,projectIndex));
       // Replace the generated metadata block before emitting each distinct project document.

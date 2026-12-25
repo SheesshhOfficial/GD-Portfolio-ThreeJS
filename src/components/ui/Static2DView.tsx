@@ -52,14 +52,17 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
         <button className="gallery-tour" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided studio tour <PortfolioIcon /></button>
         <a className="gallery-tour gallery-contact-link" href={portfolioEmailLink}>Email Ashish <PortfolioIcon /></a>
       </div>
-      <nav className="gallery-featured" aria-label="Featured project starting points">
-        {featuredProjects.map(project => (
-          <a key={project.id} href={projectPath(project.id)} onClick={event => openProject(event, project.id)}>
-            <small>{project.discipline}</small>
-            <strong>{project.title} <span aria-hidden="true"><PortfolioIcon /></span></strong>
-          </a>
-        ))}
-      </nav>
+      <section className="gallery-featured-section" aria-labelledby="gallery-featured-title">
+        <h2 id="gallery-featured-title">Selected work</h2>
+        <nav className="gallery-featured" aria-labelledby="gallery-featured-title">
+          {featuredProjects.map(project => (
+            <a key={project.id} href={projectPath(project.id)} onClick={event => openProject(event, project.id)}>
+              <span className="gallery-featured-copy"><strong>{project.title}</strong><small>{project.discipline} · {projectVideoForId(project.id) ? 'Recorded demo' : 'Case study'}</small></span>
+              <PortfolioIcon />
+            </a>
+          ))}
+        </nav>
+      </section>
       <section className="gallery-index" aria-labelledby="gallery-index-title">
         <h2 id="gallery-index-title">Project index</h2>
         <div className="gallery-search">

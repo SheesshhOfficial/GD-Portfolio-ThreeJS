@@ -10,7 +10,18 @@ const resume = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
 const read = (path) => readFileSync(join(dist, path), 'utf8');
 const noScript = (page) => page.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
 const home = noScript(read('index.html'));
-assert(home.includes('Selected projects'));
+const selected = home.match(/<section aria-labelledby="plain-work">([\s\S]*?)<\/section>/)?.[1] ?? '';
+assert(selected.includes('Selected projects'));
+assert.deepEqual(
+  [...selected.matchAll(/href="([^"]+)"/g)].map(([, path]) => path),
+  featuredProjects.map(({ id }) => projectPath(id)),
+  'The text homepage must present the same featured projects in the same order as Studio.',
+);
+for (const href of ['/work/', '/work/#recorded-demos']) {
+  assert(home.includes(`href="${href}"`), `Missing no-JS shortcut to "${href}".`);
+  assert(read('index.html').split('<noscript>')[0].includes(`href="${href}"`),
+    `Missing startup shortcut to "${href}".`);
+}
 assert(home.includes(`href="/${resume}"`));
 assert.equal(new Set(featuredProjects.map(({ id }) => projectPath(id))).size, featuredProjects.length);
 for (const { id, title } of featuredProjects) {
