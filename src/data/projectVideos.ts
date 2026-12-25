@@ -50,6 +50,14 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 960,
     height: 540,
   },
+  'EX-TA-IKRETARGET': {
+    slug: 'ik-retargeting',
+    label: 'IK retargeting: source jog and baked target',
+    shortCaption: 'The original jog and its baked retarget play side by side.',
+    caption: 'UE 5.9 capture-copy retarget test. The original jog plays on the blue source rig; the silver target plays its baked retarget. The comparison uses technical shading to make the two rigs easy to tell apart. The retarget setup was adjusted only in the capture copy; this does not verify the unchanged project asset, the full chain-mapping workflow, or authorship.',
+    width: 960,
+    height: 540,
+  },
   'EX-TA-RAGDOLL': {
     slug: 'physics-ragdoll',
     label: 'Ragdoll: drop and settle',
