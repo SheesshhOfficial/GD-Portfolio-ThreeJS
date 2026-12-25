@@ -10,6 +10,8 @@ export function ProjectVideo({ clip }: { clip: ProjectVideoData }) {
   const [hasError, setHasError] = useState(false);
   const source = projectClipPath(clip, 'mp4');
   const poster = projectClipPath(clip, 'webp');
+  const playLabel = clip.stereoAudio ? 'Play with stereo audio' : 'Play project video';
+  const playAccessibleLabel = clip.stereoAudio ? 'Play with stereo audio' : 'Play video';
   useLayoutEffect(() => {
     if (loaded) player.current?.focus({ preventScroll: true });
     else if (hasError) playButton.current?.focus({ preventScroll: true });
@@ -36,15 +38,15 @@ export function ProjectVideo({ clip }: { clip: ProjectVideoData }) {
     <div className={styles.videoViewport}>
       {!loaded && <>
         <img src={poster} alt="" width={clip.width} height={clip.height} decoding="async" />
-        <button ref={playButton} type="button" onClick={play} aria-label={`Play video: ${clip.label}`}>
-          <span aria-hidden="true">▶</span> {hasError ? 'Try playing again' : 'Play project video'}
+        <button ref={playButton} type="button" onClick={play} aria-label={`${playAccessibleLabel}: ${clip.label}`}>
+          <span aria-hidden="true">▶</span> {hasError && !clip.stereoAudio ? 'Try playing again' : playLabel}
         </button>
       </>}
       <video ref={player} hidden={!loaded} controls playsInline preload="none"
         width={clip.width} height={clip.height} tabIndex={0} aria-label={clip.label} aria-describedby={projectVideoCaption} onError={fail} />
     </div>
     <figcaption><strong>{clip.label}</strong><span id={projectVideoCaption}>{clip.caption}</span>
-      {hasError && <p role="status">The embedded player could not open this clip. <a href={source}>Open the MP4 directly</a>.</p>}
+      {hasError && <p role="status">The embedded player could not open this clip. <a href={source}>{clip.stereoAudio ? 'Open the MP4 with stereo audio' : 'Open the MP4 directly'}</a>.</p>}
     </figcaption>
   </figure>;
 }

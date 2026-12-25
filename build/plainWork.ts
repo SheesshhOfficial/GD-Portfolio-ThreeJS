@@ -17,7 +17,7 @@ export function plainContribution(
 export function plainProjectVideo(id: string): string {
   const clip = projectVideoForId(id);
   if (!clip) return '';
-  return `<p><a href="${escape(projectClipPath(clip, 'mp4'))}">Watch ${escape(clip.label)} (MP4)</a></p><p>${escape(clip.caption)}</p>`;
+  return `<p><a href="${escape(projectClipPath(clip, 'mp4'))}">Watch ${escape(clip.label)}${clip.stereoAudio ? ' with stereo audio' : ''} (MP4)</a></p><p>${escape(clip.caption)}</p>`;
 }
 
 export function plainWorkPage(): string {

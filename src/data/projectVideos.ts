@@ -15,6 +15,8 @@ export interface ProjectVideo {
   height: number;
   /** Existing recording slots entirely covered by this clip. */
   covers?: readonly string[];
+  /** True when the visitor should explicitly choose to play the stereo recording. */
+  stereoAudio?: boolean;
 }
 
 export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
@@ -65,6 +67,15 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     caption: 'An in-engine host camera shows the original Prop Hunt Hunter in an aiming stance and one brief muzzle flash. This is a firing-effect test only, not evidence of a hit, damage, or a full networked combat sequence.',
     width: 704,
     height: 396,
+  },
+  'EX-PH-AUDIO': {
+    slug: 'spatial-audio',
+    label: 'Spatial taunt: direction and distance',
+    shortCaption: 'An offline stereo test compares left and right, then near and far.',
+    caption: 'Headphones make this isolated Unreal Engine 5.9 test easier to hear. The original taunt was about 6.7 dB louder in the corresponding stereo channel when placed left or right at 7.06 m. Centered at 7.06 m, it was about 31.1 dB louder than at 25.60 m. The labels and meters summarize the measured audio. This is not live gameplay or evidence of cooldowns, voice chat, or in-match behavior.',
+    width: 960,
+    height: 540,
+    stereoAudio: true,
   },
   'EX-PH-LIFECYCLE': {
     slug: 'round-lifecycle',
