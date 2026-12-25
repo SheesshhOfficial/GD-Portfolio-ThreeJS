@@ -52,9 +52,9 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
   },
   'EX-CLASS-PROJECT': {
     slug: 'level-experiments',
-    label: 'Level & Interaction: approaching a coin',
-    shortCaption: 'An in-scene camera follows the character toward a coin.',
-    caption: 'An in-scene Unreal Engine 5.9 camera follows the character toward a coin in the original power-ups level. The local runtime briefly registered a score change from 0 to 1, but coin removal and score persistence were not verified.',
+    label: 'Level & Interaction: two views of a coin approach',
+    shortCaption: 'A wide shot shows the route; a closer curbside take shows the character approach a coin.',
+    caption: 'Two in-scene takes from the original Unreal Engine 5.9 power-ups level show the approach from wide and close curbside angles. One local runtime test briefly registered a score change from 0 to 1, but coin removal and score persistence were not verified.',
     width: 768,
     height: 432,
   },
