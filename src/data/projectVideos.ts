@@ -66,6 +66,14 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 704,
     height: 396,
   },
+  'EX-PH-LIFECYCLE': {
+    slug: 'round-lifecycle',
+    label: 'Local round timer and reset test',
+    shortCaption: 'Two local peers observed the round timer reach zero and reset after the map reloaded.',
+    caption: 'This edit shows native start- and late-round viewpoints, with observed timer values added as text. On one machine, both Prop Hunt peers started at 5:30, reached 0:00, and returned to 5:30 after the game reloaded Map1 and the guest rejoined. No winner screen, kill feed, or complete match sequence was verified.',
+    width: 960,
+    height: 540,
+  },
   'EX-PH-CUSTOMIZATION': {
     slug: 'modular-characters',
     label: 'Prop Hunt: native wardrobe options',
