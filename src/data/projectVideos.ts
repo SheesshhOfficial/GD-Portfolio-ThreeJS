@@ -58,6 +58,14 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 768,
     height: 432,
   },
+  'EX-PH-COMBAT': {
+    slug: 'hunter-combat',
+    label: 'Native Hunter firing effect',
+    shortCaption: 'One firing input triggers the Hunter’s original muzzle flash.',
+    caption: 'An in-engine host camera shows the original Prop Hunt Hunter in an aiming stance and one brief muzzle flash. This is a firing-effect test only, not evidence of a hit, damage, or a full networked combat sequence.',
+    width: 704,
+    height: 396,
+  },
   'EX-PH-CUSTOMIZATION': {
     slug: 'modular-characters',
     label: 'Prop Hunt: native wardrobe options',
