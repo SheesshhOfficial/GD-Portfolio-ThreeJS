@@ -36,6 +36,14 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 1280,
     height: 472,
   },
+  'EX-VR-PROJECT': {
+    slug: 'vr-workspace',
+    label: 'Desktop preview; headset interaction not tested',
+    shortCaption: 'An in-engine desktop view of the supplied Emberlight Harvest environment.',
+    caption: 'Environment: supplied Emberlight Harvest. In a desktop Unreal Engine 5.9 test, the project’s player controller possessed its XR pawn at the original PlayerStart. This footage comes from a separate in-engine scene camera, not the pawn or a headset. Headset and controller interaction were not tested.',
+    width: 960,
+    height: 540,
+  },
   'EX-ZT-PROJECT': {
     slug: 'zombie-tomb',
     label: 'Native locomotion prototype',
