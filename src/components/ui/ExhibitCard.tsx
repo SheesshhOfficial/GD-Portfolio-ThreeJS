@@ -6,7 +6,7 @@ import {projectForId,projectPath,relatedPropHuntProjects} from '../../data/proje
 import {OverviewStoryboardSvg,TransformStoryboardSvg} from '../diagrams/MediaStoryboardDiagrams';
 import {ProjectArtwork} from './ProjectArtwork';
 import {ProjectVideo} from './ProjectVideo';
-import {projectVideoForId} from '../../data/projectVideos';
+import {projectVideoForId,supplementalProjectVideoForId} from '../../data/projectVideos';
 import styles from './ExhibitCard.module.css';
 const InteractiveStudy=lazy(()=>import('../studies/InteractiveStudy'));
 
@@ -40,7 +40,9 @@ export function ExhibitCard(){
  },[exhibit,state.isBreakdownOpen,dispatch]);
  if(!exhibit)return null;
  const related=relatedPropHuntProjects(exhibit.id);
- const clip=projectVideoForId(projectForId(exhibit.id)?.id);
+ const projectId=projectForId(exhibit.id)?.id;
+ const clip=projectVideoForId(projectId);
+ const supplement=supplementalProjectVideoForId(projectId);
  const supportingClip=clip?.placement==='supporting';
  const missingMedia=exhibit.mediaPlaceholders.filter(slot=>!clip?.covers?.includes(slot.id));
  const required=exhibit.evidenceStatus==='EVIDENCE_REQUIRED';
@@ -64,6 +66,7 @@ export function ExhibitCard(){
      <section><p className={styles.eyebrow}>02 / HOW IT IS STRUCTURED</p><h2>{required?'Submission standards':'Technical notes, at your pace.'}</h2><p>Expand a section for the implementation detail and its limits.</p><div className={styles.steps}>{exhibit.steps.map((step,i)=><details key={exhibit.id+'-'+i} open={i===0?true:undefined}><summary><span>{String(i+1).padStart(2,'0')}</span>{step.title}</summary><div><p>{step.desc}</p>{step.codeSnippet&&<pre><code>{step.codeSnippet}</code></pre>}</div></details>)}</div>{(!exhibit.evidenceLinks || exhibit.mediaPlaceholders.length > 0) && <button className={styles.secondary} id={['sheeshh-prop-hunt','EX-PH-TRANSFORM'].includes(exhibit.id)?'inspect-transform-btn':'inspect-architecture-btn'} onClick={()=>dispatch({type:'SET_BREAKDOWN_OPEN',payload:true})}>{required?'Open full submission checklist':'Open architecture diagrams & evidence'} →</button>}</section>
      {exhibit.evidenceLinks && <section><p className={styles.eyebrow}>03 / PROJECT EVIDENCE</p><h2>Explore the evidence.</h2>{exhibit.evidenceIntro && <p>{exhibit.evidenceIntro}</p>}<ul className={styles.evidenceLinks}>{exhibit.evidenceLinks.map(link => <li key={link.href}><a href={link.href}>{link.label} <PortfolioIcon /></a></li>)}</ul></section>}
      {clip&&supportingClip && <section><p className={styles.eyebrow}>SUPPORTING PREVIEW</p><h2>Separate solo prototype: Survival Yard</h2><ProjectVideo key={clip.slug} clip={clip}/></section>}
+     {supplement && <section aria-labelledby="additional-gameplay"><p className={styles.eyebrow}>SUPPLEMENTAL FOOTAGE</p><h2 id="additional-gameplay">More disguise examples</h2><ProjectVideo key={supplement.slug} clip={supplement}/></section>}
      {missingMedia.length>0 && <section><p className={styles.eyebrow}>{exhibit.evidenceLinks?'04':'03'} / SEE IT IN ACTION</p><h2>{clip ? 'Additional footage is pending.' : 'Footage is being prepared.'}</h2><p>{clip ? 'These recordings would verify details beyond the clip above.' : 'These slots describe the recording each study needs. The artwork above is conceptual.'}</p><div className={styles.media}>{missingMedia.map(media=><article key={media.id}><span className={styles.pending}>{required?'Source asset needed':'Recording pending'}</span><h3>{media.label}</h3><p>{media.description}</p>{['PH-OVERVIEW','PH-TRANSFORM'].includes(media.id)&&<details><summary>View capture storyboard</summary>{media.id==='PH-OVERVIEW'?<OverviewStoryboardSvg/>:<TransformStoryboardSvg/>}</details>}</article>)}</div></section>}
     </article>
     <aside className={styles.notes} aria-label="Study evidence and credits"><section><p className={styles.eyebrow}>WHAT IS ESTABLISHED</p><h3>{exhibit.badgeLabel}</h3><p>{exhibit.boundaryDescription}</p>{exhibit.boundaryFormula&&<code>{exhibit.boundaryFormula}</code>}</section><section><p className={styles.eyebrow}>CONTRIBUTION & CREDITS</p><p>{exhibit.authorshipStatus}</p><details><summary>Source and provenance</summary><p>{exhibit.provenanceNote}</p></details></section>{related.length>0 && <section><h3>More from Sheeshh Prop Hunt</h3><ul className={styles.evidenceLinks}>{related.map(project => <li key={project.id}><a href={projectPath(project.id)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();dispatch({type:'SET_ACTIVE_EXHIBIT',payload:project.id});}}>{EXHIBITS_MAP[project.id].shortTitle} <PortfolioIcon /></a></li>)}</ul></section>}</aside>

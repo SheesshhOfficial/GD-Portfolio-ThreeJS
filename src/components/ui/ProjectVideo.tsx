@@ -10,7 +10,7 @@ export function ProjectVideo({ clip }: { clip: ProjectVideoData }) {
   const [hasError, setHasError] = useState(false);
   const source = projectClipPath(clip, 'mp4');
   const poster = projectClipPath(clip, 'webp');
-  const portrait = clip.width < clip.height;
+  const frameAtNativeAspect = clip.nativeFrame || clip.width < clip.height;
   const playLabel = clip.stereoAudio ? 'Play with stereo audio' : 'Play project video';
   const playAccessibleLabel = clip.stereoAudio ? 'Play with stereo audio' : 'Play video';
   useLayoutEffect(() => {
@@ -35,9 +35,9 @@ export function ProjectVideo({ clip }: { clip: ProjectVideoData }) {
     setHasError(true);
   };
 
-  return <figure className={styles.videoFigure}>
-    <div className={portrait ? `${styles.videoViewport} ${styles.portraitViewport}` : styles.videoViewport}
-        style={portrait ? { aspectRatio: `${clip.width} / ${clip.height}` } : undefined}>
+  return <figure className={clip.nativeFrame ? `${styles.videoFigure} ${styles.supplementalFigure}` : styles.videoFigure}>
+    <div className={frameAtNativeAspect ? `${styles.videoViewport} ${styles.portraitViewport}` : styles.videoViewport}
+        style={frameAtNativeAspect ? { aspectRatio: `${clip.width} / ${clip.height}` } : undefined}>
       {!loaded && <>
         <img src={poster} alt="" width={clip.width} height={clip.height} decoding="async" />
         <button ref={playButton} type="button" onClick={play} aria-label={`${playAccessibleLabel}: ${clip.label}`}>

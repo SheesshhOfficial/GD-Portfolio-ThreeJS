@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { projectRoutes } from '../src/data/projectRoutes.ts';
-import { projectClipPath, projectVideos } from '../src/data/projectVideos.ts';
+import { projectClipPath, projectVideos, supplementalProjectVideos } from '../src/data/projectVideos.ts';
 
 const args = process.argv.slice(2);
 const host = args.find(arg => !arg.startsWith('--'));
@@ -79,7 +79,7 @@ const socialResponse = await get(social, /image\/png/i);
 assert.deepEqual(socialResponse, await readFile('public/social-preview.png'),
   'Live sharing image differs from its tracked public copy.');
 if (compare) {
-  for (const clip of Object.values(projectVideos)) {
+  for (const clip of [...Object.values(projectVideos), ...Object.values(supplementalProjectVideos)]) {
     for (const [extension, type] of [['mp4', /^video\/mp4/i], ['webp', /^image\/webp/i]]) {
       const path = projectClipPath(clip, extension);
       const bytes = await get(path, type);

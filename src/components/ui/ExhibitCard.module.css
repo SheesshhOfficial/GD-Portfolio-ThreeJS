@@ -24,5 +24,7 @@
 .videoViewport button span{margin-right:.3rem;}
 .videoViewport video:focus-visible{outline:3px solid #d3e7bf;outline-offset:-4px;}
 .hero .videoFigure figcaption{position:static;width:auto;display:grid;gap:.2rem;padding:.75rem 1rem;border-radius:0;font-size:.875rem;line-height:1.45;}
+.supplementalFigure{display:flex;flex-direction:column;align-items:stretch;width:min(100%,390px);margin:0;}
+.supplementalFigure figcaption{display:grid;gap:.25rem;padding-top:.75rem;font-size:.875rem;line-height:1.55;}
 .videoFigure figcaption p{margin:0;}
 .videoFigure figcaption a{color:inherit;text-decoration:underline;}

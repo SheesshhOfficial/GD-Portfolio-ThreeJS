@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { projectRoutes } from '../src/data/projectRoutes.ts';
-import { projectClipPath, projectVideos } from '../src/data/projectVideos.ts';
+import { projectClipPath, projectVideos, supplementalProjectVideos } from '../src/data/projectVideos.ts';
 
 const dist = process.argv[2] || 'dist';
 const dir = 'portfolio-media/project-clips';
@@ -29,58 +29,65 @@ const legacyMediaPairs = {
 // Only expect actual paired, size-bounded assets in this public directory.
 assert(!homepage.includes('/project-clips/'), 'No media URLs should be in the homepage shell.');
 for (const id of Object.keys(projectVideos)) assert(ids.has(id), `Clip attached to unknown case: ${id}`);
+assert.deepEqual(Object.keys(supplementalProjectVideos), ['EX-PH-TRANSFORM'], 'Unexpected supplemental media placement.');
+const supplemental = supplementalProjectVideos['EX-PH-TRANSFORM'];
+assert(projectVideos['EX-PH-TRANSFORM'] && supplemental?.slug === 'prop-disguise-textured-swaps'
+  && supplemental?.nativeFrame && !supplemental?.assetRevision && !supplemental?.covers?.length,
+  'Supplemental disguise clip must preserve the lead clip and pending evidence.');
 for (const { id, slug } of projectRoutes) {
-  const clip = projectVideos[id];
+  const clips = [projectVideos[id], supplementalProjectVideos[id]].filter(Boolean);
   const html = readFileSync(join(dist, 'projects', slug, 'index.html'), 'utf8');
   const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
   const textCase = work.match(new RegExp(`<article id="${slug}"[^>]*>([\\s\\S]*?)</article>`))?.[1] ?? '';
   assert(fallback && textCase, `Missing static case documents for ${slug}`);
-  if (!clip) {
+  if (clips.length === 0) {
     assert(!fallback.includes('/project-clips/') && !textCase.includes('/project-clips/'), `Unexpected clip for ${slug}`);
     continue;
   }
-  assert.equal(clip.slug, slug, `Name the clip and poster after their route: ${slug}`);
-  assert(clip.label.trim() && clip.caption.trim(), `Missing recording label or scope: ${slug}`);
-  assert(clip.shortCaption.trim() && clip.shortCaption.length <= 140, `Missing or too long Gallery recording description: ${slug}`);
-  for (const dimension of [clip.width, clip.height]) {
-    assert(Number.isInteger(dimension) && dimension > 0 && dimension <= 1280, `Expected bounded media dimensions for ${slug}`);
-  }
-  const video = projectClipPath(clip, 'mp4');
-  for (const staticCase of [fallback, textCase]) {
-    assert(staticCase.includes(`href="${video}"`), `Missing direct clip link for ${slug}`);
-    assert(!/<(?:video|source)\b/i.test(staticCase), `No-script visitors should download media only when they follow a link: ${slug}`);
-  }
-  if (clip.assetRevision) {
-    assert.equal(clip.assetRevision, Object.hasOwn(legacyMediaPairs, slug) ? legacyMediaPairs[slug].revision : undefined,
-      `Only exact known revisions may preserve a legacy pair: ${slug}`);
-  }
-  const versions = clip.assetRevision ? [clip, { ...clip, assetRevision: undefined }] : [clip];
-  for (const version of versions) for (const [extension, budget] of [['mp4', videoBudget], ['webp', posterBudget]]) {
-    const path = projectClipPath(version, extension).slice(1);
-    const asset = readFileSync(join('public', path));
-    assert(asset.length > 12 && asset.length <= budget, `Clip asset exceeds budget or is empty: ${path}`);
-    assert.deepEqual(asset, readFileSync(join(dist, path)), `Published media differs from tracked asset: ${path}`);
-    if (clip.assetRevision && !version.assetRevision) {
-      assert.equal(createHash('sha256').update(asset).digest('hex'), legacyMediaPairs[slug][extension],
-        `Legacy media changed: ${path}`);
+  assert.equal(clips[0].slug, slug, `Name the lead clip and poster after their route: ${slug}`);
+  for (const clip of clips) {
+    assert(clip.label.trim() && clip.caption.trim(), `Missing recording label or scope: ${slug}`);
+    assert(clip.shortCaption.trim() && clip.shortCaption.length <= 140, `Missing or too long Gallery recording description: ${slug}`);
+    for (const dimension of [clip.width, clip.height]) {
+      assert(Number.isInteger(dimension) && dimension > 0 && dimension <= 1280, `Expected bounded media dimensions for ${slug}`);
     }
-    if (extension === 'mp4') {
-      assert.equal(asset.toString('ascii', 4, 8), 'ftyp', `Expected an actual MP4: ${path}`);
-      const atoms = [];
-      for (let offset = 0; offset < asset.length;) {
-        assert(offset + 8 <= asset.length, `Truncated MP4 atom header: ${path}`);
-        const size = asset.readUInt32BE(offset);
-        assert(size >= 8 && offset + size <= asset.length, `Invalid MP4 atom length: ${path}`);
-        atoms.push(asset.toString('ascii', offset + 4, offset + 8));
-        offset += size;
+    const video = projectClipPath(clip, 'mp4');
+    for (const staticCase of [fallback, textCase]) {
+      assert(staticCase.includes(`href="${video}"`), `Missing direct clip link for ${slug}`);
+      assert(!/<(?:video|source)\b/i.test(staticCase), `No-script visitors should download media only when they follow a link: ${slug}`);
+    }
+    if (clip.assetRevision) {
+      assert.equal(clip.assetRevision, Object.hasOwn(legacyMediaPairs, slug) ? legacyMediaPairs[slug].revision : undefined,
+        `Only exact known revisions may preserve a legacy pair: ${slug}`);
+    }
+    const versions = clip.assetRevision ? [clip, { ...clip, assetRevision: undefined }] : [clip];
+    for (const version of versions) for (const [extension, budget] of [['mp4', videoBudget], ['webp', posterBudget]]) {
+      const path = projectClipPath(version, extension).slice(1);
+      const asset = readFileSync(join('public', path));
+      assert(asset.length > 12 && asset.length <= budget, `Clip asset exceeds budget or is empty: ${path}`);
+      assert.deepEqual(asset, readFileSync(join(dist, path)), `Published media differs from tracked asset: ${path}`);
+      if (clip.assetRevision && !version.assetRevision) {
+        assert.equal(createHash('sha256').update(asset).digest('hex'), legacyMediaPairs[slug][extension],
+          `Legacy media changed: ${path}`);
       }
-      assert(atoms.includes('moov') && atoms.indexOf('moov') < atoms.indexOf('mdat'),
-        `Enable fast start for streaming (-movflags +faststart): ${path}`);
-    } else {
-      assert.equal(asset.toString('ascii', 0, 4), 'RIFF', `Invalid WebP container: ${path}`);
-      assert.equal(asset.toString('ascii', 8, 12), 'WEBP', `Expected an actual WebP still: ${path}`);
+      if (extension === 'mp4') {
+        assert.equal(asset.toString('ascii', 4, 8), 'ftyp', `Expected an actual MP4: ${path}`);
+        const atoms = [];
+        for (let offset = 0; offset < asset.length;) {
+          assert(offset + 8 <= asset.length, `Truncated MP4 atom header: ${path}`);
+          const size = asset.readUInt32BE(offset);
+          assert(size >= 8 && offset + size <= asset.length, `Invalid MP4 atom length: ${path}`);
+          atoms.push(asset.toString('ascii', offset + 4, offset + 8));
+          offset += size;
+        }
+        assert(atoms.includes('moov') && atoms.indexOf('moov') < atoms.indexOf('mdat'),
+          `Enable fast start for streaming (-movflags +faststart): ${path}`);
+      } else {
+        assert.equal(asset.toString('ascii', 0, 4), 'RIFF', `Invalid WebP container: ${path}`);
+        assert.equal(asset.toString('ascii', 8, 12), 'WEBP', `Expected an actual WebP still: ${path}`);
+      }
+      paths.add(path.slice(dir.length + 1));
     }
-    paths.add(path.slice(dir.length + 1));
   }
 }
 for (const base of ['public', dist]) {
@@ -88,4 +95,4 @@ for (const base of ['public', dist]) {
   const files = existsSync(folder) ? readdirSync(folder) : [];
   assert.deepEqual(files.sort(), [...paths].sort(), `Unexpected public files in ${folder}`);
 }
-console.log(`Project video checks passed: ${Object.keys(projectVideos).length} active on-demand clips and ${paths.size / 2} total media pairs including preserved earlier URLs.`);
+console.log(`Project video checks passed: ${Object.keys(projectVideos).length + Object.keys(supplementalProjectVideos).length} active on-demand clips and ${paths.size / 2} total media pairs including preserved earlier URLs.`);

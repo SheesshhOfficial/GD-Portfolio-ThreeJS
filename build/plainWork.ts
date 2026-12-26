@@ -1,6 +1,6 @@
 import { projectRoutes } from '../src/data/projectRoutes';
 import { EXHIBITS_MAP } from '../src/data/exhibits';
-import { projectClipPath, projectVideoForId } from '../src/data/projectVideos';
+import { projectClipPath, projectVideoForId, supplementalProjectVideoForId } from '../src/data/projectVideos';
 import { portfolioEmailLink } from '../src/data/contact';
 import type { ExhibitData } from '../src/types/portfolio';
 
@@ -15,9 +15,9 @@ export function plainContribution(
 }
 
 export function plainProjectVideo(id: string): string {
-  const clip = projectVideoForId(id);
-  if (!clip) return '';
-  return `<p><a href="${escape(projectClipPath(clip, 'mp4'))}">Watch ${escape(clip.label)}${clip.stereoAudio ? ' with stereo audio' : ''} (MP4)</a></p><p>${escape(clip.caption)}</p>`;
+  return [projectVideoForId(id), supplementalProjectVideoForId(id)].map(clip => clip
+    ? `<p><a href="${escape(projectClipPath(clip, 'mp4'))}">Watch ${escape(clip.label)}${clip.stereoAudio ? ' with stereo audio' : ''} (MP4)</a></p><p>${escape(clip.caption)}</p>`
+    : '').join('');
 }
 
 export function plainWorkPage(): string {

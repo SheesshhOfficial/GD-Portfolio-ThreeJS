@@ -21,6 +21,8 @@ export interface ProjectVideo {
   placement?: 'supporting';
   /** Serve a new lead pair without invalidating the original public media URLs. */
   assetRevision?: string;
+  /** Preserve this clip's native picture shape and leave a well for controls. */
+  nativeFrame?: true;
 }
 
 export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
@@ -165,6 +167,22 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     height: 630,
   },
 };
+
+export const supplementalProjectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
+  'EX-PH-TRANSFORM': {
+    slug: 'prop-disguise-textured-swaps',
+    label: 'Textured prop swaps',
+    shortCaption: 'Two separate local Unreal takes show a Moroccan vase and an Egyptian sarcophagus.',
+    caption: 'Two separate local Unreal Engine 5.9 gameplay takes show a traffic cone changing into a blue Moroccan vase and an Egyptian sarcophagus. These views show the swaps only; this clip does not verify cross-client behavior or collision.',
+    width: 560,
+    height: 520,
+    nativeFrame: true,
+  },
+};
+
+export function supplementalProjectVideoForId(id: string | null | undefined): ProjectVideo | undefined {
+  return id && Object.hasOwn(supplementalProjectVideos, id) ? supplementalProjectVideos[id as ProjectId] : undefined;
+}
 
 export function projectVideoForId(id: string | null | undefined): ProjectVideo | undefined {
   return id && Object.hasOwn(projectVideos, id) ? projectVideos[id as ProjectId] : undefined;
