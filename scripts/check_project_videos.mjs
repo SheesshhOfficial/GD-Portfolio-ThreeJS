@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { projectRoutes } from '../src/data/projectRoutes.ts';
@@ -37,11 +38,21 @@ for (const { id, slug } of projectRoutes) {
     assert(staticCase.includes(`href="${video}"`), `Missing direct clip link for ${slug}`);
     assert(!/<(?:video|source)\b/i.test(staticCase), `No-script visitors should download media only when they follow a link: ${slug}`);
   }
-  for (const [extension, budget] of [['mp4', videoBudget], ['webp', posterBudget]]) {
-    const path = projectClipPath(clip, extension).slice(1);
+  if (clip.assetRevision) {
+    assert.deepEqual([slug, clip.assetRevision], ['round-lifecycle', 'opening-reset'], 'Only the known Round revision may preserve a legacy pair.');
+  }
+  const versions = clip.assetRevision ? [clip, { ...clip, assetRevision: undefined }] : [clip];
+  for (const version of versions) for (const [extension, budget] of [['mp4', videoBudget], ['webp', posterBudget]]) {
+    const path = projectClipPath(version, extension).slice(1);
     const asset = readFileSync(join('public', path));
     assert(asset.length > 12 && asset.length <= budget, `Clip asset exceeds budget or is empty: ${path}`);
     assert.deepEqual(asset, readFileSync(join(dist, path)), `Published media differs from tracked asset: ${path}`);
+    if (clip.assetRevision && !version.assetRevision) {
+      const expectedHash = extension === 'mp4'
+        ? 'b10096e53e8608c19d88a76c664725d7592bcd1ad564f664d157d5dd31c403bf'
+        : 'fbcf5536e78e1fc19570fa60e7b8a44ef5f15fe8960e851300fab967e0b0efe4';
+      assert.equal(createHash('sha256').update(asset).digest('hex'), expectedHash, `Legacy Round media changed: ${path}`);
+    }
     if (extension === 'mp4') {
       assert.equal(asset.toString('ascii', 4, 8), 'ftyp', `Expected an actual MP4: ${path}`);
       const atoms = [];
@@ -66,4 +77,4 @@ for (const base of ['public', dist]) {
   const files = existsSync(folder) ? readdirSync(folder) : [];
   assert.deepEqual(files.sort(), [...paths].sort(), `Unexpected public files in ${folder}`);
 }
-console.log(`Project video checks passed: ${paths.size / 2} on-demand clips with static links and paired, size-bounded assets.`);
+console.log(`Project video checks passed: ${Object.keys(projectVideos).length} active on-demand clips and ${paths.size / 2} total media pairs including preserved earlier URLs.`);

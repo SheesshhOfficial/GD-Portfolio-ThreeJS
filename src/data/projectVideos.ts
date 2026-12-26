@@ -19,6 +19,8 @@ export interface ProjectVideo {
   stereoAudio?: boolean;
   /** Put supplementary evidence below the existing case hero instead of replacing its art. */
   placement?: 'supporting';
+  /** Serve a new lead pair without invalidating the original public media URLs. */
+  assetRevision?: string;
 }
 
 export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
@@ -98,11 +100,12 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
   },
   'EX-PH-LIFECYCLE': {
     slug: 'round-lifecycle',
-    label: 'Local round timer and reset test',
-    shortCaption: 'Two local peers observed the round timer reach zero and reset after the map reloaded.',
-    caption: 'This edit shows native start- and late-round viewpoints, with observed timer values added as text. On one machine, both Prop Hunt peers started at 5:30, reached 0:00, and returned to 5:30 after the game reloaded Map1 and the guest rejoined. No winner screen, kill feed, or complete match sequence was verified.',
-    width: 960,
-    height: 540,
+    assetRevision: 'opening-reset',
+    label: 'Round opening and timer reset: two local tests',
+    shortCaption: 'Two separate native tests show stock role assignment and an observed timer reset.',
+    caption: 'In one same-machine test, starting a round assigned hunter and prop roles; both timers went from 5:30 to 5:26. In a separate run, both timers reached 0:00, Map1 reloaded, and both reset to 5:30. Timer values come from runtime logs and are added as text, not captured HUD. This edit does not show a full continuous match, a kill feed, or a winner.',
+    width: 560,
+    height: 768,
   },
   'EX-PH-CUSTOMIZATION': {
     slug: 'modular-characters',
@@ -167,5 +170,6 @@ export function projectVideoForId(id: string | null | undefined): ProjectVideo |
 }
 
 export function projectClipPath(clip: ProjectVideo, extension: 'mp4' | 'webp'): string {
-  return `/portfolio-media/project-clips/${clip.slug}.${extension}`;
+  const revision = clip.assetRevision ? `-${clip.assetRevision}` : '';
+  return `/portfolio-media/project-clips/${clip.slug}${revision}.${extension}`;
 }
