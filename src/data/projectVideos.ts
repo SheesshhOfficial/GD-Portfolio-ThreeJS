@@ -152,6 +152,14 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 1120,
     height: 630,
   },
+  'EX-3D-TEXTURING': {
+    slug: 'uv-pbr-texturing',
+    label: 'Folded Fan: source UV layout and base color',
+    shortCaption: 'A Blender comparison of the original shaded prop, its UV layout, and its packed base-color image.',
+    caption: 'Ashish Ranjan’s original Folded Fan prop is shown shaded, beside its 0–1 UV layout (316 mesh-loop UV coordinates) and matching packed 1536 × 1024 base-color image. Roughness 0.50 and metallic 0.00 are material values, not image maps. Normal, roughness and metallic maps, texel density, and engine setup were not verified.',
+    width: 1120,
+    height: 630,
+  },
 };
 
 export function projectVideoForId(id: string | null | undefined): ProjectVideo | undefined {

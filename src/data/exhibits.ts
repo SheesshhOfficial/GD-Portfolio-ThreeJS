@@ -631,7 +631,7 @@ export const EXHIBIT_TEXTURING: ExhibitData = {
   shortId: 'EX-3D-TEXTURING',
   title: 'UV Optimization & PBR Texturing Pipeline',
   shortTitle: 'UV & PBR Texturing',
-  subtitle: 'Evidence Request Card · Texture Maps & UV Layout Pending (Blender to UE5)',
+  subtitle: 'Original Blender UV and base-color preview · Full PBR evidence pending',
   category: '3D Asset Pipelines',
   pillarId: 3,
   evidenceStatus: 'EVIDENCE_REQUIRED',
@@ -640,7 +640,7 @@ export const EXHIBIT_TEXTURING: ExhibitData = {
   engine: 'Blender / PBR Pipeline → Unreal Engine 5',
   tools: ['UV Unwrapping', 'Texel Density', 'PBR Metal/Roughness', 'Texture Packing', 'Unreal Engine 5'],
   summary:
-    'Evidence-request card for authored UV unwrap layouts and PBR texture maps. Requires source texture sets and UV sheets demonstrating uniform texel density, optimal island packing, and non-overlapping UVs.',
+    'Ashish Ranjan’s original Folded Fan is the selected example. The preview shows the shaded source prop, its actual 0–1 UV layout, and its packed base-color image. Broader PBR and UV validation remain pending.',
   mediaPlaceholders: [
     {
       id: '3D-UV-BREAKDOWN',
@@ -690,12 +690,12 @@ export const EXHIBIT_TEXTURING: ExhibitData = {
     'Documented texture resolution and target texel density measurement',
     'Written authorship confirmation by Ashish Ranjan',
   ],
-  boundaryTitle: 'Submission Boundary: No Authored Texture Set Selected',
+  boundaryTitle: 'Source UVs and base color shown; full PBR pipeline pending',
   boundaryDescription:
-    'No authored texture maps or UV layouts have been selected or confirmed by Ashish Ranjan. This card is a formal evidence request. Do not claim uniform texel density, optimized UV packing, ORM channel packing, or custom PBR texturing as completed until source texture files and UV test captures are supplied and verified.',
+    'The clip establishes the Folded Fan’s source UV layout and matching base color. It does not demonstrate UV packing efficiency, a checkerboard texel-density test, normal/roughness/metallic image maps, ORM packing, or engine setup.',
   provenanceNote:
-    'No texture set has been selected for public review. Its origin and contribution credits will need verification first.',
-  authorshipStatus: 'A source example and its credits have not yet been selected.',
+    'The UV edges and packed base-color image shown here are from Ashish Ranjan’s original Folded Fan Blender source.',
+  authorshipStatus: 'Ashish Ranjan is the author of the original Folded Fan prop shown in this preview.',
 };
 
 // Aliases for backward compatibility
