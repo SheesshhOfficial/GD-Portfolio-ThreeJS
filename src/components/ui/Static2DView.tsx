@@ -123,10 +123,10 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
                 onClick={event => openProject(event, item.id)}
               >
                 <div className="gallery-art">
-                  {clip
+                  {clip&&clip.placement!=='supporting'
                     ? <img className="gallery-video-still" src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" />
                     : <ProjectArtwork id={item.id} />}
-                  <span className={clip ? 'art-caption gallery-video-badge' : 'art-caption'} id={clip ? `gallery-media-${item.id}` : undefined}>{clip ? 'VIDEO IN CASE STUDY' : 'CONCEPT ILLUSTRATION'}</span>
+                  <span className={clip ? 'art-caption gallery-video-badge' : 'art-caption'} id={clip ? `gallery-media-${item.id}` : undefined}>{clip?.placement==='supporting' ? 'SUPPORTING VIDEO IN CASE' : clip ? 'VIDEO IN CASE STUDY' : 'CONCEPT ILLUSTRATION'}</span>
                 </div>
                 <div className="gallery-project-info">
                   <p>{item.category}</p>

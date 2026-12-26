@@ -17,9 +17,20 @@ export interface ProjectVideo {
   covers?: readonly string[];
   /** True when the visitor should explicitly choose to play the stereo recording. */
   stereoAudio?: boolean;
+  /** Put supplementary evidence below the existing case hero instead of replacing its art. */
+  placement?: 'supporting';
 }
 
 export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
+  'EX-UO-DEPOT': {
+    slug: 'undead-overtime',
+    label: 'Survival Yard: solo prototype',
+    shortCaption: 'Supporting video: hit feedback and a camera switch in the separate solo prototype.',
+    caption: 'This scripted native Unity capture shows hit feedback and a third-person to first-person camera switch in the original solo Survival Yard graybox. It is not footage of the co-op Depot mission and does not verify full waves, co-op, or mission progression.',
+    width: 960,
+    height: 660,
+    placement: 'supporting',
+  },
   'EX-PG-DUNGEON': {
     slug: 'procedural-dungeons',
     label: 'Procedural Dungeons: same camera, different runs',

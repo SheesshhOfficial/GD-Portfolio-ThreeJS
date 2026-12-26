@@ -27,7 +27,16 @@ export const UNDEAD_OVERTIME: ExhibitData = {
   boundaryDescription: 'The documented native acceptance applies to revision a063050. It does not establish separate-PC LAN, ten-player scale, production visuals or performance. The larger city concept is not part of this delivered prototype.',
   authorshipStatus: 'Gameplay and systems work documented in Ashish’s game-development résumé.',
   provenanceNote: 'The linked repository and acceptance notes distinguish the tested depot baseline from later changes and temporary prototype assets.',
-  mediaPlaceholders: [],
+  mediaPlaceholders: [
+    {
+      id: 'UO-DEPOT-MOTION',
+      label: 'Co-op Depot mission footage',
+      duration: 'Pending',
+      requirement: 'RUNTIME_VERIFIED',
+      description: 'A separate recording of the actual Depot mission is still needed, showing the power objective, wave defense, and team extraction.',
+      whatCaptureProves: 'Documents the Depot mission itself, not the separate Survival Yard prototype.',
+    },
+  ],
   evidenceLinks: [
     { label: 'Read mission logic at the tested revision', href: `${repository}/blob/${testedRevision}/Assets/UndeadOvertime/Core/CoopMissionProgression.cs#L57-L92` },
     { label: 'Read native acceptance notes', href: `${repository}/blob/${evidenceRevision}/Documentation/NATIVE_ACCEPTANCE_A063050.md#automated-acceptance` },
