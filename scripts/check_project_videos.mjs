@@ -13,6 +13,18 @@ const paths = new Set();
 const ids = new Set(projectRoutes.map(route => route.id));
 const videoBudget = 3 * 1024 * 1024;
 const posterBudget = 120 * 1024;
+const legacyMediaPairs = {
+  'round-lifecycle': {
+    revision: 'opening-reset',
+    mp4: 'b10096e53e8608c19d88a76c664725d7592bcd1ad564f664d157d5dd31c403bf',
+    webp: 'fbcf5536e78e1fc19570fa60e7b8a44ef5f15fe8960e851300fab967e0b0efe4',
+  },
+  'multiplayer-lobbies': {
+    revision: 'local-sessions',
+    mp4: 'c846963ca8cf83693c67e036c4b8261397402ad96e7abb24f16ea85ec9b27d95',
+    webp: '9b1072897cd11f9bcb55b057dff3238f57ede87785acceb4dd32a68eb16c7cfb',
+  },
+};
 
 // Only expect actual paired, size-bounded assets in this public directory.
 assert(!homepage.includes('/project-clips/'), 'No media URLs should be in the homepage shell.');
@@ -39,7 +51,8 @@ for (const { id, slug } of projectRoutes) {
     assert(!/<(?:video|source)\b/i.test(staticCase), `No-script visitors should download media only when they follow a link: ${slug}`);
   }
   if (clip.assetRevision) {
-    assert.deepEqual([slug, clip.assetRevision], ['round-lifecycle', 'opening-reset'], 'Only the known Round revision may preserve a legacy pair.');
+    assert.equal(clip.assetRevision, Object.hasOwn(legacyMediaPairs, slug) ? legacyMediaPairs[slug].revision : undefined,
+      `Only exact known revisions may preserve a legacy pair: ${slug}`);
   }
   const versions = clip.assetRevision ? [clip, { ...clip, assetRevision: undefined }] : [clip];
   for (const version of versions) for (const [extension, budget] of [['mp4', videoBudget], ['webp', posterBudget]]) {
@@ -48,10 +61,8 @@ for (const { id, slug } of projectRoutes) {
     assert(asset.length > 12 && asset.length <= budget, `Clip asset exceeds budget or is empty: ${path}`);
     assert.deepEqual(asset, readFileSync(join(dist, path)), `Published media differs from tracked asset: ${path}`);
     if (clip.assetRevision && !version.assetRevision) {
-      const expectedHash = extension === 'mp4'
-        ? 'b10096e53e8608c19d88a76c664725d7592bcd1ad564f664d157d5dd31c403bf'
-        : 'fbcf5536e78e1fc19570fa60e7b8a44ef5f15fe8960e851300fab967e0b0efe4';
-      assert.equal(createHash('sha256').update(asset).digest('hex'), expectedHash, `Legacy Round media changed: ${path}`);
+      assert.equal(createHash('sha256').update(asset).digest('hex'), legacyMediaPairs[slug][extension],
+        `Legacy media changed: ${path}`);
     }
     if (extension === 'mp4') {
       assert.equal(asset.toString('ascii', 4, 8), 'ftyp', `Expected an actual MP4: ${path}`);
