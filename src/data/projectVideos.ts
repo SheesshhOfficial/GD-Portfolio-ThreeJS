@@ -125,6 +125,14 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 1024,
     height: 640,
   },
+  'EX-3D-ASSET-01': {
+    slug: 'hard-surface-modeling',
+    label: 'Telephone Booth: shaded model and export topology',
+    shortCaption: 'Ashish’s Blender telephone booth turns alongside the wireframe of its export mesh.',
+    caption: 'A native Blender turntable compares Ashish Ranjan’s original Telephone Booth model in its four source materials with the wireframe of its export mesh. The source is 2.50 m tall; the mesh has 444 vertices, 744 edges, and 366 faces, including 360 quads. This preview does not verify the full modifier workflow, LODs, or export performance.',
+    width: 1120,
+    height: 630,
+  },
 };
 
 export function projectVideoForId(id: string | null | undefined): ProjectVideo | undefined {

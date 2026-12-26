@@ -559,7 +559,7 @@ export const EXHIBIT_HARD_SURFACE: ExhibitData = {
   shortId: 'EX-3D-ASSET-01',
   title: 'Blender Hard-Surface Asset Pipeline & Topology',
   shortTitle: 'Hard-Surface Modeling',
-  subtitle: 'Evidence Request Card · Asset Selection & Verification Pending (Blender to UE5)',
+  subtitle: 'Original Blender asset preview · Full pipeline evidence pending',
   category: '3D Asset Pipelines',
   pillarId: 3,
   evidenceStatus: 'EVIDENCE_REQUIRED',
@@ -568,7 +568,7 @@ export const EXHIBIT_HARD_SURFACE: ExhibitData = {
   engine: 'Blender 4.x → Unreal Engine 5',
   tools: ['Blender', 'Subdivision Surface', 'Bevel Modifiers', 'FBX Pipeline', 'Unreal Engine 5'],
   summary:
-    'Evidence-request card for an authored hard-surface game asset. Requires an original source .blend model confirmed by Ashish Ranjan, demonstrating clean quad topology, non-destructive bevels, and standardized Unreal export scales.',
+    'Ashish Ranjan’s Telephone Booth is the selected source example. The preview pairs its original Blender materials with the wireframe of the actual export mesh. The full modeling and export workflow remains to be documented.',
   mediaPlaceholders: [
     {
       id: '3D-TURNTABLE-01',
@@ -618,12 +618,12 @@ export const EXHIBIT_HARD_SURFACE: ExhibitData = {
     'Demonstrated export scale (Centimeter units, 1.0 scene scale, Z-Up / -Y Forward)',
     'Written authorship and provenance statement by Ashish Ranjan',
   ],
-  boundaryTitle: 'Submission Boundary: No Authored 3D Asset Selected',
+  boundaryTitle: 'Original mesh documented; full pipeline evidence pending',
   boundaryDescription:
-    'No authored hard-surface asset has been selected or confirmed by Ashish Ranjan for this portfolio pillar. This card serves as a formal evidence request. Do not claim clean topology, non-destructive bevels, non-manifold checks, or standardized FBX export settings as completed until source files and turntable media are supplied and verified.',
+    'The preview shows one source model, its materials, and measured export topology. It does not document the full modifier history, non-manifold checks, standardized FBX settings, LODs, or runtime performance.',
   provenanceNote:
-    'No source model has been selected for public review. Its origin and contribution credits will need verification first.',
-  authorshipStatus: 'A source example and its credits have not yet been selected.',
+    'The preview uses Ashish Ranjan’s original TelephoneBooth.blend; it does not present any other asset or export pipeline as verified.',
+  authorshipStatus: 'Ashish Ranjan is the author of the Telephone Booth source model shown here.',
 };
 
 export const EXHIBIT_TEXTURING: ExhibitData = {
