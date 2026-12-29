@@ -86,7 +86,7 @@ const PortfolioApp: React.FC = () => {
 
       {/* Primary Content Presentation */}
       {state.viewMode === '3d' && state.webglSupported ? (
-        <main id="main-content" tabIndex={-1} style={{ width: '100%', height: '100%', position: 'relative' }}>
+        <main id="main-content" className="arcade-studio" tabIndex={-1} style={{ width: '100%', height: '100%', position: 'relative' }}>
           <div className="studio-background" inert={backgroundBlocked}>
           {/* Skip Intro button during 2.5s cinematic entrance */}
           <CinematicSkipButton />
@@ -108,12 +108,12 @@ const PortfolioApp: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: '#f1f1e8',
-                    color: '#697b57',
+                    background: '#171311',
+                    color: '#f0dec6',
                     fontFamily: 'sans-serif',
                   }}
                 >
-                  Loading 3D observatory studio...
+                  Opening the 3D arcade…
                 </div>
               }
             >

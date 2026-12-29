@@ -1,6 +1,179 @@
-.studio-tour{position:fixed;bottom:30px;left:6%;width:min(540px,88%);z-index:30;padding:22px;background:#f5f5eaf5;border:1px solid #bdc9aa;box-shadow:0 16px 50px #33432920;color:#35412d;border-radius:8px;max-height:calc(100dvh - 108px);overflow:auto;}
-.studio-tour header{display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:1.5px;}.studio-tour button{font:inherit;cursor:pointer;min-height:44px;border:1px solid #b9c7a6;background:#e9eddf;color:#445738;border-radius:4px;padding:9px 12px;font-size:11px;}.studio-tour header button{font-size:24px;background:transparent;width:44px;padding:0;}.studio-tour nav{display:flex;gap:6px;margin:12px 0 22px;}.studio-tour nav button{flex:1;font-size:10px;}.studio-tour nav button[aria-current=step]{background:#536845;color:#fff;border-color:#536845;}.tour-story h2{font-size:30px;letter-spacing:-1px;font-weight:500;line-height:1.2;margin:0 0 12px;}.tour-story p,.tour-fallback{font-size:13px;line-height:1.8;color:#68745d;}.tour-actions{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap;}.tour-actions .tour-open{background:#374b2a;color:white;border-color:#374b2a;}.studio-tour footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #c4cfb6;padding-top:14px;}.studio-tour footer span{font-size:9px;color:#78866a;}.studio-tour button:disabled{opacity:.4;cursor:default;}.studio-tour button:focus-visible{outline:3px solid #7c945e;outline-offset:3px;}.studio-tour button:not(:disabled):hover{filter:brightness(.95);}
-@media(max-width:760px){.studio-tour{bottom:16px;padding:16px;}.tour-story h2{font-size:25px;}.studio-tour footer span{display:none;}.studio-tour nav button{padding:8px 5px;font-size:9px;}}
-.studio-tour header>span,.studio-tour nav button,.studio-tour footer{font-size:11px;color:#4c5f3e;}.studio-tour .tour-story p{font-size:15px;color:#4e6141;}.studio-tour nav button[aria-current=step]{box-shadow:inset 0 -3px #769956;}.studio-tour button:focus-visible{outline:3px solid #647d4f;outline-offset:3px;}
-.studio-tour nav button[aria-current=step]{color:white;}.studio-tour footer span{font-size:11px;color:#506645;}
-.studio-tour .tour-location{font-size:11px;letter-spacing:1px;color:#486333;margin-bottom:14px;}
+.arcade-tour {
+  --tour-ink: #f7ead9;
+  --tour-muted: #cfbdb3;
+  --tour-gold: #e9b979;
+  --tour-line: #774851;
+  position: fixed;
+  z-index: 30;
+  right: clamp(18px, 5vw, 80px);
+  bottom: max(28px, env(safe-area-inset-bottom));
+  width: min(448px, 44vw);
+  max-height: calc(100dvh - 94px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--tour-line);
+  border-radius: 7px;
+  background: #25191f;
+  color: var(--tour-ink);
+  box-shadow: 0 14px 34px #100a1190;
+}
+
+.arcade-tour button,
+.arcade-tour-open {
+  min-height: 44px;
+  border: 1px solid var(--tour-line);
+  border-radius: 4px;
+  background: #322128;
+  color: var(--tour-ink);
+  font: inherit;
+  font-weight: 650;
+  font-size: .78rem;
+  cursor: pointer;
+}
+
+.arcade-tour button[aria-disabled="true"] {
+  color: #b69d95;
+  border-color: #553941;
+  background: transparent;
+  cursor: default;
+}
+
+.arcade-tour button:focus-visible,
+.arcade-tour a:focus-visible { outline: 2px solid #ffd697; outline-offset: 2px; }
+
+.arcade-tour button:not([aria-disabled="true"]):hover { background: #4b2933; }
+
+.arcade-tour-header {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: .72rem;
+}
+
+.arcade-tour-header h2 {
+  margin: 0;
+  color: var(--tour-ink);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.arcade-tour-header p {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--tour-gold);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.arcade-tour-header p > span {
+  width: .35rem;
+  height: .35rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.arcade-tour .arcade-tour-close {
+  width: 44px;
+  padding: 0;
+  background: transparent;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.arcade-tour-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  list-style: none;
+}
+
+.arcade-tour-tabs button {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  width: 100%;
+  height: 100%;
+  padding: .37rem .42rem;
+  font-size: .73rem;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.arcade-tour-tabs button > span { color: var(--tour-gold); font-size: .64rem; }
+.arcade-tour-tabs button[aria-current="step"] {
+  border-color: #a56b69;
+  background: #542b37;
+  box-shadow: inset 0 -2px var(--tour-gold);
+}
+
+.arcade-tour-story { padding-block: 1rem .75rem; }
+.arcade-tour-story .arcade-tour-discipline {
+  color: var(--tour-gold);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.arcade-tour-story h3 {
+  margin: .3rem 0 .45rem;
+  color: var(--tour-ink);
+  font-size: clamp(1.35rem, 2.3vw, 1.78rem);
+  letter-spacing: -.04em;
+  line-height: 1.06;
+}
+
+.arcade-tour-story p, .arcade-tour-fallback {
+  color: var(--tour-muted);
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.arcade-tour-fallback {
+  margin: 0 0 .7rem;
+  font-size: .75rem;
+}
+
+.arcade-tour .arcade-tour-open {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .55rem .85rem;
+  border-color: #f0c68d;
+  background: var(--tour-gold);
+  color: #281911;
+  text-decoration: none;
+}
+
+.arcade-tour .arcade-tour-open:hover { background: #f5ce98; }
+
+.arcade-tour-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: .75rem;
+  padding-top: .72rem;
+  border-top: 1px solid var(--tour-line);
+}
+
+.arcade-tour-footer button { padding: .4rem .7rem; }
+.arcade-tour-footer button > span { margin-inline: .12rem; }
+
+@media (max-width: 760px) {
+  .arcade-tour {
+    right: max(12px, env(safe-area-inset-right));
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto;
+    padding: .65rem .8rem;
+  }
+}
+
+@media (max-height: 540px) {
+  .arcade-tour { max-height: calc(100dvh - 76px); bottom: max(9px, env(safe-area-inset-bottom)); }
+  .arcade-tour-story { padding-block: .65rem; }
+}

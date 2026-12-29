@@ -214,7 +214,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
         <p>For game-development roles or project enquiries.</p>
         <a href={portfolioLinkedIn}>LinkedIn <PortfolioIcon /></a>
         <a href="/work/">Text-only project index <PortfolioIcon /></a>
-        <button type="button" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided studio tour <PortfolioIcon /></button>
+        <button type="button" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided arcade tour <PortfolioIcon /></button>
       </footer>
     </main>
   );

@@ -1,40 +1,111 @@
+import { useEffect, useRef } from 'react';
+import { usePortfolio } from '../../context/PortfolioContext';
+import { featuredProjects } from '../../data/featuredProjects';
+import { projectPath } from '../../data/projectRoutes';
 import { PortfolioIcon } from './PortfolioIcon';
-import {useEffect,useRef} from 'react';
-import {usePortfolio} from '../../context/PortfolioContext';
 import './StudioTour.css';
+
 const chapters = [
-  { label:'Multiplayer', location:'THE TRANSFORMATION BENCH', title:'One disguise, two players.', text:'Start with a cone becoming a crate. Both local Unreal players saw the same disguise, and the allowance dropped from ten to nine.', id:'EX-PH-TRANSFORM', action:'Open Prop Hunt', pillar:1 },
-  { label:'Client work', location:'THE GAMEPLAY CONSOLE', title:'Two games, one learning project.', text:'See how Flying Math and Shabd Machine turn arithmetic and Marathi word-building into playable interactions. The public case uses a schematic, not client gameplay.', id:'EX-NT-LEARNING', action:'Open NIPUN Tarang', pillar:1 },
-  { label:'3D craft', location:'THE TECHNICAL ART WALL', title:'From silhouette to wireframe.', text:'Finish with the original Telephone Booth model: a Blender turntable that shows both the shaped asset and its export topology.', id:'EX-3D-ASSET-01', action:'Open Telephone Booth', pillar:3 },
-];
-export default function StudioTour({ blocked = false }: { blocked?: boolean }){
-  const {state,dispatch}=usePortfolio();
-  const panel=useRef<HTMLDivElement>(null);
-  useEffect(()=>{
-    const original=document.activeElement as HTMLElement|null;
-    panel.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    return()=>{requestAnimationFrame(()=>{if(document.activeElement===document.body&&original?.isConnected)original.focus();});};
-  },[]);
-  useEffect(()=>{
-    if(blocked)return;
-    const close=(e:KeyboardEvent)=>{
-      if(e.key!=='Escape'||e.defaultPrevented)return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      dispatch({type:'SET_TOUR_STEP',payload:null});
+  {
+    project: featuredProjects[0],
+    title: 'One disguise, two players.',
+    text: 'Watch a cone become a crate. Both local Unreal players saw the same disguise, and the allowance dropped from ten to nine.',
+  },
+  {
+    project: featuredProjects[1],
+    title: 'Two games for learning in Marathi.',
+    text: 'Flying Math and Shabd Machine turn arithmetic and word-building into play. This public case uses a schematic, not client footage.',
+  },
+  {
+    project: featuredProjects[2],
+    title: 'Keep the depot running together.',
+    text: 'Restore power, survive the waves, and reach extraction. The case separates the co-op test notes from the related solo Survival Yard footage.',
+  },
+] as const;
+
+export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
+  const { state, dispatch } = usePortfolio();
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(true);
+
+  useEffect(() => {
+    const current = document.activeElement;
+    const original = current instanceof HTMLElement && current !== document.body && current !== document.documentElement ? current : null;
+    closeButton.current?.focus();
+    return () => {
+      if (!restoreFocus.current) return;
+      requestAnimationFrame(() => {
+        if (document.activeElement !== document.body) return;
+        if (original?.isConnected && original.getClientRects().length > 0) {
+          original.focus();
+        } else {
+          document.getElementById('arcade-start-tour')?.focus();
+        }
+      });
     };
-    window.addEventListener('keydown',close);
-    return()=>window.removeEventListener('keydown',close);
-  },[blocked,dispatch]);
-  if(state.tourStep===null)return null;
-  const step=state.tourStep,chapter=chapters[step];
-  const gallery=()=>{dispatch({type:'SET_GALLERY_FILTER',payload:chapter.pillar});dispatch({type:'SET_VIEW_MODE',payload:'2d'});};
-  return <section className="studio-tour" ref={panel} role="region" aria-label="Guided studio tour" inert={blocked}>
-    <header><span>THE STUDIO TOUR / {step+1} OF 3</span><button aria-label="Exit studio tour" onClick={()=>dispatch({type:'SET_TOUR_STEP',payload:null})}>×</button></header>
-    <nav aria-label="Tour chapters">{chapters.map((item,index)=><button key={item.label} aria-current={index===step?'step':undefined} onClick={()=>dispatch({type:'SET_TOUR_STEP',payload:index})}>{item.label}</button>)}</nav>
-    <div className="tour-story" aria-live="polite"><p className="tour-location">STUDIO LOCATION / {chapter.location}</p><h2>{chapter.title}</h2><p>{chapter.text}</p></div>
-    {!state.webglSupported&&<p className="tour-fallback">You’re using the lightweight tour. Every study is available below.</p>}
-    <div className="tour-actions"><button className="tour-open" onClick={()=>chapter.id?dispatch({type:'SET_ACTIVE_EXHIBIT',payload:chapter.id}):gallery()}>{chapter.action} <PortfolioIcon /></button>{chapter.id&&<button onClick={gallery}>Browse this discipline</button>}</div>
-    <footer><button disabled={step===0} onClick={()=>dispatch({type:'SET_TOUR_STEP',payload:step-1})}>← Previous</button><span>No autoplay. Explore at your pace.</span><button disabled={step===2} onClick={()=>dispatch({type:'SET_TOUR_STEP',payload:step+1})}>Next →</button></footer>
-  </section>;
+  }, []);
+
+  useEffect(() => {
+    if (blocked) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dispatch({ type: 'SET_TOUR_STEP', payload: null });
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [blocked, dispatch]);
+
+  if (state.tourStep === null) return null;
+  const step = state.tourStep;
+  const chapter = chapters[step];
+  const move = (index: number) => {
+    if (index >= 0 && index < chapters.length && index !== step) {
+      dispatch({ type: 'SET_TOUR_STEP', payload: index });
+    }
+  };
+
+  return (
+    <section className="studio-tour arcade-tour" aria-labelledby="arcade-tour-heading" inert={blocked}>
+      <header className="arcade-tour-header">
+        <h2 id="arcade-tour-heading">Cabinet tour</h2>
+        <p><span aria-hidden="true" /> {step + 1} of {chapters.length}</p>
+        <button
+          ref={closeButton}
+          className="arcade-tour-close"
+          type="button"
+          aria-label="Exit cabinet tour"
+          onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: null })}
+        >×</button>
+      </header>
+      <nav aria-label="Tour cabinets">
+        <ol className="arcade-tour-tabs">
+          {chapters.map(({ project }, index) => (
+            <li key={project.id}>
+              <button type="button" aria-current={index === step ? 'step' : undefined} onClick={() => move(index)}>
+                <span aria-hidden="true">0{index + 1}</span>{project.title}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className="arcade-tour-story" aria-live="polite" aria-atomic="true">
+        <p className="arcade-tour-discipline">{chapter.project.discipline}</p>
+        <h3>{chapter.title}</h3>
+        <p>{chapter.text}</p>
+      </div>
+      {!state.webglSupported && <p className="arcade-tour-fallback">The 3D room isn’t available on this device. You can still open each project.</p>}
+      <a className="arcade-tour-open" href={projectPath(chapter.project.id)} onClick={event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        restoreFocus.current = false;
+        dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: chapter.project.id });
+      }}>Open {chapter.project.title} <PortfolioIcon /></a>
+      <footer className="arcade-tour-footer">
+        <button type="button" aria-disabled={step === 0} onClick={() => move(step - 1)}><span aria-hidden="true">←</span> Previous</button>
+        <button type="button" aria-disabled={step === chapters.length - 1} onClick={() => move(step + 1)}>Next <span aria-hidden="true">→</span></button>
+      </footer>
+    </section>
+  );
 }

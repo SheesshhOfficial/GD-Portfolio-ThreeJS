@@ -21,7 +21,7 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
   }, [onPanelOpenChange]);
 
   return (
-    <header className={styles.topBar} role="banner">
+    <header className={styles.topBar} data-theme={state.viewMode === '3d' && state.webglSupported ? 'arcade' : undefined} role="banner">
       <div className={styles.brand}>
         <span className={styles.name}>ashish<span style={{color:'#81916b'}}>.</span></span>
         <span className={styles.divider} aria-hidden="true">|</span>
@@ -69,14 +69,14 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
               ? 'View: 2D (3D Unavailable)'
               : state.viewMode === '3d'
               ? 'Gallery view'
-              : 'Studio view'}
+              : 'Arcade view'}
           </span>
           <span className={styles.btnLabelShort}>
             {!state.webglSupported
               ? '2D Only'
               : state.viewMode === '3d'
               ? 'Gallery'
-              : 'Studio'}
+              : 'Arcade'}
           </span>
         </button>
 
