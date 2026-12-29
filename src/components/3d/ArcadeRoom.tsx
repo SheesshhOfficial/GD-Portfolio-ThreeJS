@@ -10,9 +10,9 @@ function station(id: string, name: string, position: Vec3, yaw: number) {
 }
 
 export const ARCADE_STATIONS = [
-  station('EX-PH-TRANSFORM', 'Prop Hunt', [-3.7, 0, -2.5], .4),
-  station('EX-NT-LEARNING', 'NIPUN Tarang', [.8, 0, -4.05], 0),
-  station('EX-UO-DEPOT', 'Undead Overtime', [4.05, 0, -1.6], -.45),
+  station('EX-PH-TRANSFORM', 'Prop Hunt', [-4.35, 0, -3.65], .62),
+  station('EX-NT-LEARNING', 'NIPUN Tarang', [4.88, 0, 2.25], -1.02),
+  station('EX-UO-DEPOT', 'Undead Overtime', [3.3, 0, -4.15], -.40),
 ];
 
 const room = {
@@ -204,6 +204,18 @@ function leftWindow() {
   });
 }
 
+function ZoneMat({ at, yaw, size, tone, trim }: { at: Vec3; yaw: number; size: [number, number]; tone: string; trim: string }) {
+  const [w, d] = size;
+  return <group position={at} rotation={[0, yaw, 0]}>
+    <mesh position={[0, .005, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={size} /><meshStandardMaterial color={tone} roughness={1} />
+    </mesh>
+    {[-1,1].map(side => <mesh key={side} position={[0, .007, side * (d * .5 - .083)]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[w - .10, .038]} /><meshStandardMaterial color={trim} roughness={1} />
+    </mesh>)}
+  </group>;
+}
+
 function Architecture() {
   const [textures, setTextures] = useState<[CanvasTexture | null, CanvasTexture | null]>([null, null]);
   useEffect(() => {
@@ -254,19 +266,29 @@ function Architecture() {
     ))}
     <Block position={[-5.96, 1.42, .325]} size={[.48, .08, 3.57]} color={room.walnut} />
 
-    {/* The rear cabinet sits in its own built-in rather than against a showroom rail. */}
-    <Block position={[.8, 2.56, -5.19]} size={[3.28, 2.57, .12]} color="#d0d2b4" />
-    <Block position={[.8, 3.83, -5.093]} size={[3.52, .11, .19]} color={room.oak} />
-    {[-.91, 2.51].map(x => <Block key={x} position={[x, 2.5, -5.08]} size={[.11, 2.65, .2]} color={room.oak} />)}
-    <Block position={[.8, 3.42, -5.013]} size={[1.43, .16, .25]} color={room.walnut} />
-    <mesh position={[.8, 3.419, -4.884]}><planeGeometry args={[1.29,.047]} /><meshBasicMaterial color="#f9edc8" toneMapped={false} /></mesh>
-    <Block position={[-4.46, 3.09, -5.096]} size={[1.16, .67, .17]} color="#aab092" />
-    {[-4.87,-4.68,-4.49,-4.3,-4.11].map(x => (
-      <Block key={x} position={[x, 3.09, -4.98]} size={[.052, .51, .066]} color={room.oak} />
+    {/* Prop Hunt: oak battens and a small crate-toned corner mat. */}
+    <Block position={[-4.3, 2.25, -5.12]} size={[2.42, 2.1, .075]} color="#d9c4a0" />
+    {[-5.33,-5.04,-4.75,-4.46,-4.17,-3.88,-3.59,-3.3].map((x, i) => (
+      <Block key={x} position={[x, 2.25, -5.06]} size={[.085, 1.93, .065]} color={i % 2 ? '#c19f73' : '#a9895c'} />
     ))}
-    <Block position={[5.34, 3.08, -4.63]} size={[.72, .16, .16]} color={room.walnut} />
-    <mesh position={[5.34, 3.068, -4.54]}><planeGeometry args={[.61,.052]} /><meshBasicMaterial color="#f8e8c0" toneMapped={false} /></mesh>
-    <Block position={[5.34, 3.15, -4.98]} size={[.065, .068, .70]} color={room.walnut} />
+    <Block position={[-4.31, 3.29, -5.011]} size={[2.55, .104, .19]} color={room.oak} />
+
+    {/* Undead Overtime: workshop-green rear alcove with a warm practical light. */}
+    <Block position={[3.25, 2.56, -5.19]} size={[3.0, 2.57, .12]} color="#c1c7a8" />
+    <Block position={[3.25, 3.83, -5.093]} size={[3.24, .11, .19]} color={room.oak} />
+    {[1.68, 4.82].map(x => <Block key={x} position={[x, 2.5, -5.08]} size={[.105, 2.65, .2]} color={room.oak} />)}
+    <Block position={[3.25, 3.42, -5.013]} size={[1.43, .16, .25]} color={room.walnut} />
+    <mesh position={[3.25, 3.419, -4.884]}><planeGeometry args={[1.29,.047]} /><meshBasicMaterial color="#f9edc8" toneMapped={false} /></mesh>
+
+    {/* NIPUN Tarang: lighter pinboard fabric and timber picture rail above the near-right cabinet. */}
+    <Block position={[5.985, 2.77, 2.15]} size={[.072, 1.68, 2.36]} color="#d8dab8" />
+    {[.98, 3.32].map(z => <Block key={z} position={[5.923, 2.77, z]} size={[.11, 1.77, .075]} color={room.oak} />)}
+    {[1.9, 3.64].map(y => <Block key={y} position={[5.923, y, 2.15]} size={[.11, .075, 2.36]} color={room.oak} />)}
+    {Array.from({length:5},(_,i) => <Block key={i} position={[5.942, 3.16, 1.47 + i * .29]} size={[.028, .29, .19]} color={i%2 ? '#bac399' : '#e6dbb0'} />)}
+
+    <ZoneMat at={[-4.17, 0, -3.42]} yaw={.30} size={[2.52, 2.24]} tone="#a2835b" trim="#c09f76" />
+    <ZoneMat at={[3.20, 0, -3.78]} yaw={-.08} size={[2.71, 2.4]} tone="#828c6b" trim="#a1a788" />
+    <ZoneMat at={[4.55, 0, 2.47]} yaw={-.47} size={[2.22, 2.24]} tone="#b0ad7a" trim="#d0c493" />
   </>;
 }
 

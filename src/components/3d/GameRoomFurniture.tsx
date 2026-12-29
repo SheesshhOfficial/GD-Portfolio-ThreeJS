@@ -1,14 +1,16 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  BoxGeometry, Color, CylinderGeometry, Euler, InstancedMesh, Matrix4, MeshStandardMaterial,
+  Box3, BoxGeometry, Color, CylinderGeometry, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   Quaternion, SphereGeometry, TorusGeometry, Vector3,
 } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 type Vec = [number, number, number];
 type Shape = 'block' | 'soft' | 'round' | 'ball' | 'headband';
 type Finish = 'matte' | 'satin' | 'glass';
-type Batch = { shape: Shape; finish: Finish; cast: boolean; pieces: { matrix: Matrix4; tint: Color }[] };
+type AssetKey = 'crt' | 'speaker' | 'plant';
+type Batch = { shape: Shape; finish: Finish; cast: boolean; fallback?: AssetKey; pieces: { matrix: Matrix4; tint: Color }[] };
 
 const geometries = {
   block: new BoxGeometry(1, 1, 1),
@@ -34,8 +36,12 @@ const linen = '#e7d8b3';
 const parchment = '#cbb58f';
 const rust = '#9f6652';
 
+const consolePosition: Vec = [-5.03, 0, 1.76];
+const consoleRotation = 1.08;
+const plantPosition: Vec = [-5.45, 0, -.46];
+
 const batchMap = new Map<string, Batch>();
-const furniture = (center: Vec, facing = 0) => {
+const furniture = (center: Vec, facing = 0, fallback?: AssetKey) => {
   const rotation = new Matrix4().makeRotationY(facing);
   rotation.setPosition(...center);
   return (shape: Shape, pos: Vec, size: Vec, tint: string, options?: { rotation?: Vec; cast?: boolean; finish?: Finish }) => {
@@ -43,10 +49,10 @@ const furniture = (center: Vec, facing = 0) => {
     const local = new Matrix4().compose(new Vector3(...pos), q, new Vector3(...size));
     const finish = options?.finish ?? 'matte';
     const cast = options?.cast ?? false;
-    const key = `${shape}/${finish}/${cast}`;
+    const key = `${shape}/${finish}/${cast}/${fallback ?? "native"}`;
     let batch = batchMap.get(key);
     if (!batch) {
-      batch = { shape, finish, cast, pieces: [] };
+      batch = { shape, finish, cast, fallback, pieces: [] };
       batchMap.set(key, batch);
     }
     batch.pieces.push({ matrix: new Matrix4().multiplyMatrices(rotation, local), tint: new Color(tint) });
@@ -113,7 +119,7 @@ function buildFurniture() {
   pad([-4.01, .453, 2.48], -.20, '#a4765b');
   pad([-4.26, .454, 2.35], .35, '#bda57a');
 
-  const console = furniture([-5.03, 0, 1.76], 1.08);
+  const console = furniture(consolePosition, consoleRotation);
   for (const x of [-.91, .91]) for (const z of [-.22, .22]) {
     console('block', [x, .08, z], [.11, .16, .115], walnut, { cast: true });
   }
@@ -132,15 +138,16 @@ function buildFurniture() {
   console('soft', [.28, .615, .075], [.345, .111, .24], dark, { cast: true });
   console('block', [.277, .622, .199], [.12, .013, .014], '#736e5e');
   console('round', [.399, .616, .201], [.01, .01, .01], '#c28c57', { rotation: [Math.PI / 2, 0, 0] });
-  console('soft', [-.34, .975, -.039], [1.01, .78, .58], '#4d4940', { cast: true });
-  console('soft', [-.339, .959, .248], [.96, .722, .079], '#afa28d');
-  console('soft', [-.365, .973, .293], [.802, .567, .06], '#222524');
-  console('soft', [-.365, .971, .326], [.746, .501, .033], '#344340', { finish: 'glass' });
+  const crtFallback = furniture(consolePosition, consoleRotation, 'crt');
+  crtFallback('soft', [-.34, .975, -.039], [1.01, .78, .58], '#4d4940', { cast: true });
+  crtFallback('soft', [-.339, .959, .248], [.96, .722, .079], '#afa28d');
+  crtFallback('soft', [-.365, .973, .293], [.802, .567, .06], '#222524');
+  crtFallback('soft', [-.365, .971, .326], [.746, .501, .033], '#344340', { finish: 'glass' });
   for (let i = 0; i < 4; i++) {
-    console('block', [-.29, .89 + i * .049, .348], [.41 - i * .065, .016, .005], i === 1 ? '#857c60' : '#566559');
+    crtFallback('block', [-.29, .89 + i * .049, .348], [.41 - i * .065, .016, .005], i === 1 ? '#857c60' : '#566559');
   }
-  console('round', [.088, .697, .299], [.025, .021, .025], '#745f4b', { rotation: [Math.PI / 2, 0, 0] });
-  console('block', [-.38, .659, .325], [.238, .028, .004], '#776e5b');
+  crtFallback('round', [.088, .697, .299], [.025, .021, .025], '#745f4b', { rotation: [Math.PI / 2, 0, 0] });
+  crtFallback('block', [-.38, .659, .325], [.238, .028, .004], '#776e5b');
 
   const lamp = furniture([-5.27, 0, 3.05]);
   lamp('round', [0, .048, 0], [.213, .07, .213], '#706352', { cast: true, finish: 'satin' });
@@ -150,7 +157,7 @@ function buildFurniture() {
   lamp('round', [0, 1.385, 0], [.228, .022, .228], '#e8bc82', { finish: 'glass' });
   lamp('round', [.078, 1.28, .095], [.009, .23, .009], '#91806a');
 
-  const desk = furniture([4.52, 0, 1.99], -.18);
+  const desk = furniture([5.08, 0, -.38], -Math.PI / 2);
   desk('soft', [0, .735, 0], [2.13, .095, .79], oak, { cast: true });
   desk('block', [0, .67, -.14], [1.97, .13, .41], oakEnd);
   for (const x of [-.91, .91]) for (const z of [-.28, .28]) {
@@ -180,14 +187,14 @@ function buildFurniture() {
   desk('headband', [-.81, .994, -.156], [.121, .128, .121], dark, { finish: 'satin' });
   for (const x of [-.932, -.688]) desk('soft', [x, .978, -.152], [.056, .121, .099], '#433d35');
 
-  const chair = furniture([4.23, 0, 2.86], 2.87);
+  const chair = furniture([4.10, 0, -.20], 1.38);
   for (const x of [-.229, .229]) for (const z of [-.222, .215]) chair('block', [x, .238, z], [.054, .47, .051], walnut, { cast: true });
   chair('soft', [0, .472, 0], [.59, .114, .55], '#73564b', { cast: true });
   chair('soft', [0, .52, .004], [.549, .068, .502], '#9b715d');
   for (const x of [-.226, .226]) chair('block', [x, .693, -.198], [.047, .45, .051], walnut, { cast: true, rotation: [.07, 0, 0] });
   chair('soft', [0, .826, -.209], [.527, .23, .085], oakEnd, { cast: true, rotation: [.08, 0, 0] });
 
-  const shelf = furniture([4.63, 0, -4.55]);
+  const shelf = furniture([5.31, 0, -2.88], -Math.PI / 2);
   shelf('block', [0, .88, -.175], [1.76, 1.66, .062], '#73563f', { cast: true });
   for (const x of [-.895, .895]) shelf('block', [x, .89, -.003], [.09, 1.77, .43], oakEnd, { cast: true });
   for (const y of [.14, .56, .98, 1.38, 1.77]) shelf('block', [0, y, 0], [1.88, .081, .437], oak, { cast: true });
@@ -216,7 +223,7 @@ function buildFurniture() {
   shelf('block', [-.50, 1.887, .159], [.238, .046, .009], '#6c8680');
   for (const x of [-.73, -.30]) shelf('round', [x, 1.889, .163], [.036, .025, .036], '#978a75', { rotation: [Math.PI / 2, 0, 0] });
 
-  const plant = furniture([5.46, 0, 3.02], .4);
+  const plant = furniture(plantPosition, .4, 'plant');
   plant('round', [0, .165, 0], [.212, .29, .212], '#a06b54', { cast: true });
   plant('round', [0, .303, 0], [.226, .075, .226], '#b2775b');
   plant('round', [0, .348, 0], [.189, .02, .189], '#4b3c2c');
@@ -251,9 +258,101 @@ function FurnitureBatch({ batch }: { batch: Batch }) {
   />;
 }
 
-/** Static original furnishings, with the center aisle reserved for cabinet interaction. */
+const assetPaths: Record<AssetKey, string> = {
+  crt: '/arcade-props/televisionVintage.glb',
+  speaker: '/arcade-props/speakerSmall.glb',
+  plant: '/arcade-props/pottedPlant.glb',
+};
+const assetTints: Record<AssetKey, Record<string, string>> = {
+  crt: { wood: '#8b634c', metalMedium: '#b8a58a', metalDark: '#49463d', metal: '#55645f' },
+  speaker: { wood: '#946e50', metalMedium: '#4b4b40' },
+  plant: { wood: '#9b644e', woodDark: '#463c2d', plant: '#71835b' },
+};
+
+function releaseProp(scene: Group) {
+  const geometries = new Set<Mesh['geometry']>();
+  const materials = new Set<MeshStandardMaterial>();
+  scene.traverse(object => {
+    if (!(object instanceof Mesh)) return;
+    geometries.add(object.geometry);
+    (Array.isArray(object.material) ? object.material : [object.material]).forEach(material => materials.add(material));
+  });
+  geometries.forEach(geometry => geometry.dispose());
+  materials.forEach(material => material.dispose());
+}
+
+function useDownloadedProps() {
+  const [models, setModels] = useState<Partial<Record<AssetKey, Group>>>({});
+  useEffect(() => {
+    const loader = new GLTFLoader();
+    const owned: Group[] = [];
+    let active = true;
+    (Object.keys(assetPaths) as AssetKey[]).forEach(key => {
+      void loader.loadAsync(assetPaths[key]).then(({ scene }) => {
+        if (!active) {
+          releaseProp(scene);
+          return;
+        }
+        scene.traverse(object => {
+          if (!(object instanceof Mesh)) return;
+          object.castShadow = true;
+          object.receiveShadow = true;
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(material => {
+            const tint = assetTints[key][material.name];
+            if (tint && material instanceof MeshStandardMaterial) material.color.set(tint);
+          });
+        });
+        owned.push(scene);
+        setModels(old => ({ ...old, [key]: scene }));
+      }).catch(() => {
+        // Furniture has native substitutes; a missing prop never removes the room.
+      });
+    });
+    return () => {
+      active = false;
+      owned.forEach(releaseProp);
+    };
+  }, []);
+  return models;
+}
+
+function ImportedProp({ source, position, extent, floorBound = false }: {
+  source: Group;
+  position: Vec;
+  extent: number;
+  floorBound?: boolean;
+}) {
+  const centered = useMemo(() => {
+    const original = source.clone(true);
+    const bounds = new Box3().setFromObject(original);
+    const size = bounds.getSize(new Vector3());
+    const center = bounds.getCenter(new Vector3());
+    const holder = new Group();
+    const placement = new Group();
+    placement.position.set(-center.x, -bounds.min.y, floorBound ? -center.z : -bounds.max.z);
+    placement.add(original);
+    const measure = floorBound ? size.y : size.x;
+    holder.scale.setScalar(extent / Math.max(measure, .001));
+    holder.add(placement);
+    return holder;
+  }, [source, extent, floorBound]);
+  return <primitive object={centered} position={position} dispose={null} />;
+}
+
+/** Static furnishings and three small, same-origin CC0 props, only loaded in the Studio view. */
 export function GameRoomFurniture() {
+  const models = useDownloadedProps();
   return <group name="Game room furniture">
-    {batches.map(batch => <FurnitureBatch key={`${batch.shape}/${batch.finish}/${batch.cast}`} batch={batch} />)}
+    {batches.filter(batch => !batch.fallback || !models[batch.fallback]).map(batch =>
+      <FurnitureBatch key={`${batch.shape}/${batch.finish}/${batch.cast}/${batch.fallback ?? "native"}`} batch={batch} />)}
+    <group position={consolePosition} rotation={[0, consoleRotation, 0]}>
+      {models.crt && <ImportedProp source={models.crt} position={[-.33, .562, .321]} extent={1.02} />}
+      {models.speaker && <>
+        <ImportedProp source={models.speaker} position={[-.971, .562, .270]} extent={.193} />
+        <ImportedProp source={models.speaker} position={[.781, .562, .283]} extent={.211} />
+      </>}
+    </group>
+    {models.plant && <ImportedProp source={models.plant} position={plantPosition} extent={.78} floorBound />}
   </group>;
 }
