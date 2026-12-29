@@ -39,12 +39,12 @@ export function StudioScene({ economy = false }: { economy?: boolean }) {
   }, [activeIndex, size.width, size.height, paused, state.isEntranceActive, invalidate]);
   useEffect(() => () => { document.body.style.cursor = ''; }, []);
 
-  const open = (index: number) => {
+  const inspectCabinet = (index: number) => {
     const station = ARCADE_STATIONS[index];
     if (!station) return;
     document.body.style.cursor = '';
     dispatch({ type: 'COMPLETE_ENTRANCE' });
-    dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: station.id });
+    dispatch({ type: 'SET_TOUR_STEP', payload: index });
   };
 
   useFrame((_, delta) => {
@@ -136,11 +136,11 @@ export function StudioScene({ economy = false }: { economy?: boolean }) {
       shadow-normalBias={.02} />
     <directionalLight position={[7, 3, 4]} intensity={.52} color="#dee8d9" />
     <GameRoomFurniture />
-    <ArcadeRoom activeIndex={activeIndex} onSelect={index => { if (allowCabinets) open(index); }} />
+    <ArcadeRoom activeIndex={activeIndex} onSelect={index => { if (allowCabinets) inspectCabinet(index); }} />
     {!mobile && ready && allowCabinets && ARCADE_STATIONS.map((station, index) =>
       <Html key={station.id} position={[station.lookAt[0] + Math.sin(station.yaw)*.38, .48, station.lookAt[2] + Math.cos(station.yaw)*.38]} center zIndexRange={[5,0]}>
-        <button className="arcade-hotspot" type="button" onClick={() => open(index)} aria-label={`Open ${station.name} cabinet`}>
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg> Open case
+        <button className="arcade-hotspot" type="button" onClick={() => inspectCabinet(index)} aria-label={`Inspect ${station.name} cabinet`}>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg> Inspect cabinet
         </button>
       </Html>)}
   </>;
