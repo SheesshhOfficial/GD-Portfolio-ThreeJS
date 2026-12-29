@@ -10,7 +10,8 @@ for(const project of projectRoutes){
   assert.ok(html.includes(`property="og:title" content="${project.title.replaceAll('&','&amp;')} — Ashish Ranjan"`));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(html.includes('application/ld+json'));
-  assert.ok(html.includes('/assets/index-'),'nested pages must use root asset addresses');
+  assert.ok(html.includes('href="/favicon.svg"'));
+  assert.ok(!html.includes('/assets/index-'),'case pages must render without the app bundle');
   if(status.publicOriginConfigured)assert.ok(html.includes('rel="canonical"'));
   if(status.publicOriginConfigured)assert.ok(html.includes(`/projects/${project.slug}/" />`),'project canonical must name its own path');
   if(status.searchIndexing)assert.ok(html.includes('name="robots" content="index,follow"'));

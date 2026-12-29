@@ -43,28 +43,48 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   return (
     <main id="main-content" tabIndex={-1} className="portfolio-gallery" inert={blocked}>
       <div className="gallery-intro">
-        <p className="eyebrow">GAME DEVELOPMENT PORTFOLIO</p>
-        <h1>Ashish Ranjan.<br /><em>Game developer.</em></h1>
-        <p>I build multiplayer gameplay and playable prototypes in Unity and Unreal, with a focus on systems and technical art.</p>
+        <p className="eyebrow">GAMEPLAY PORTFOLIO</p>
+        <h1>Ashish Ranjan.<br /><em>Gameplay programmer.</em></h1>
+        <p>I build gameplay systems in Unity and Unreal. See two Marathi learning games, a tested local multiplayer mechanic, and how the systems work.</p>
       </div>
       <div className="gallery-intro-actions">
-        <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Download game-dev résumé (PDF) <PortfolioIcon direction="down" /></a>
-        <button className="gallery-tour" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided studio tour <PortfolioIcon /></button>
+        <a className="gallery-tour gallery-primary-link" href="/portfolio-media/project-clips/prop-disguise.mp4">Watch Prop Hunt demo <PortfolioIcon /></a>
+        <a className="gallery-tour" href="#selected-work">Selected work <PortfolioIcon direction="down" /></a>
+        <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Résumé (PDF) <PortfolioIcon direction="down" /></a>
         <a className="gallery-tour gallery-contact-link" href={portfolioEmailLink}>Email Ashish <PortfolioIcon /></a>
       </div>
-      <section className="gallery-featured-section" aria-labelledby="gallery-featured-title">
-        <h2 id="gallery-featured-title">Selected work</h2>
+      <section id="selected-work" className="gallery-featured-section" aria-labelledby="gallery-featured-title">
+        <div className="gallery-featured-heading">
+          <h2 id="gallery-featured-title">Selected work</h2>
+          <a href="#project-index">Browse project index <PortfolioIcon direction="down" /></a>
+        </div>
         <nav className="gallery-featured" aria-labelledby="gallery-featured-title">
-          {featuredProjects.map(project => (
-            <a key={project.id} href={projectPath(project.id)} onClick={event => openProject(event, project.id)}>
-              <span className="gallery-featured-copy"><strong>{project.title}</strong><small>{project.discipline} · {projectVideoForId(project.id) ? 'Recorded demo' : 'Case study'}</small></span>
-              <PortfolioIcon />
-            </a>
-          ))}
+          {featuredProjects.map(project => {
+            const clip = projectVideoForId(project.id);
+            const supporting = clip?.placement === 'supporting';
+            const mediaLabel = supporting ? 'Systems schematic' : clip ? 'In-engine still' : 'Learning schematic';
+            const caseLabel = supporting ? 'Read case & test notes' : clip ? 'Open demo & case study' : 'Read case study';
+            return (
+              <a key={project.id} href={projectPath(project.id)} onClick={event => openProject(event, project.id)}>
+                <div className="gallery-featured-art">
+                  {clip && !supporting
+                    ? <img src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} decoding="async" />
+                    : <ProjectArtwork id={project.id} />}
+                  <span className="gallery-featured-media-type">{mediaLabel}</span>
+                </div>
+                <div className="gallery-featured-copy">
+                  <small>{project.discipline}</small>
+                  <strong>{project.title}</strong>
+                  <p>{project.description}</p>
+                  <span className="gallery-featured-cta">{caseLabel} <PortfolioIcon /></span>
+                </div>
+              </a>
+            );
+          })}
         </nav>
       </section>
-      <section className="gallery-index" aria-labelledby="gallery-index-title">
-        <h2 id="gallery-index-title">Project index</h2>
+      <section id="project-index" className="gallery-index" aria-labelledby="gallery-index-title">
+        <h2 id="gallery-index-title">Project archive</h2>
         <div className="gallery-search">
           <label htmlFor="portfolio-project-search">Find a project or skill</label>
           <div>
@@ -126,7 +146,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
                   {clip&&clip.placement!=='supporting'
                     ? <img className="gallery-video-still" src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" />
                     : <ProjectArtwork id={item.id} />}
-                  <span className={clip ? 'art-caption gallery-video-badge' : 'art-caption'} id={clip ? `gallery-media-${item.id}` : undefined}>{clip?.placement==='supporting' ? 'SUPPORTING VIDEO IN CASE' : clip ? 'VIDEO IN CASE STUDY' : 'CONCEPT ILLUSTRATION'}</span>
+                  <span className={clip ? 'art-caption gallery-video-badge' : 'art-caption'} id={clip ? `gallery-media-${item.id}` : undefined}>{clip?.placement==='supporting' ? 'SUPPORTING VIDEO IN CASE' : clip ? 'VIDEO IN CASE STUDY' : item.id === 'EX-NT-LEARNING' ? 'CLIENT CASE · SCHEMATIC' : 'CONCEPT ILLUSTRATION'}</span>
                 </div>
                 <div className="gallery-project-info">
                   <p>{item.category}</p>
@@ -144,6 +164,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
         <p>For game-development roles or project enquiries.</p>
         <a href={portfolioLinkedIn}>LinkedIn <PortfolioIcon /></a>
         <a href="/work/">Text-only project index <PortfolioIcon /></a>
+        <button type="button" onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: 0 })}>Take the guided studio tour <PortfolioIcon /></button>
       </footer>
     </main>
   );

@@ -16,8 +16,47 @@
 .gallery-search{margin-top:1.1rem;max-width:42rem}.gallery-search label{display:block;margin-bottom:.45rem;font-size:.9rem;font-weight:600;color:#384a30}.gallery-search>div{display:flex;flex-wrap:wrap;gap:.5rem}.gallery-search input{flex:1;min-width:min(100%,12rem);background:#fafaf2;border:1px solid #889875;border-radius:4px;color:#30362b;font:inherit;font-size:1rem;min-height:44px;padding:.65rem .8rem}.gallery-search button{background:#e6ecda;border:1px solid #aab89a;border-radius:4px;color:#34432c;min-height:44px;font:inherit;padding:.6rem .85rem;cursor:pointer}.gallery-search :focus-visible,.gallery-filters button:focus-visible{outline:2px solid #516840;outline-offset:3px}.gallery-filters{margin:1rem 0 .75rem}.gallery-result-count{color:#526148;font-size:.875rem;margin:0 0 .9rem}.gallery-empty{border:1px solid #aab89a;border-radius:4px;padding:1.1rem 1.35rem;margin-bottom:1rem}.gallery-empty h3{font-size:1.15rem}.gallery-empty p{margin:.5rem 0 1rem}.gallery-empty .gallery-tour{margin:0}
 @media(prefers-reduced-motion:reduce){.gallery-project,.gallery-project:hover,.gallery-project:active{transform:none;transition:none}}
 
-.gallery-featured-section{margin:1.15rem 0 1.35rem;max-width:62rem}.gallery-featured-section h2{color:#30362b;font-size:1.1rem;line-height:1.25;margin:0 0 .5rem}.gallery-featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gallery-featured a{display:flex;flex-direction:column;justify-content:center;gap:.2rem;min-height:62px;padding:.55rem .8rem;background:#f8f8f0;border:1px solid #aab89a;border-radius:4px;color:#324829;text-decoration:none}.gallery-featured a:hover{background:#e7ecdd}.gallery-featured a:focus-visible{outline:2px solid #516840;outline-offset:3px}.gallery-featured small{font-size:.68rem;color:#526148}.gallery-featured strong{font-size:.875rem;line-height:1.25}.gallery-featured strong span{padding-left:.2rem}
-@media(max-width:600px){.gallery-featured-section{margin:.9rem 0 1rem}.gallery-featured{grid-template-columns:1fr;gap:6px}.gallery-featured a{flex-direction:row;justify-content:space-between;align-items:center;gap:.5rem;min-height:44px}.gallery-intro h1{margin:.6rem 0}.portfolio-gallery{padding-top:87px}}
+/* Evidence-first landing; the archive and optional studio tour remain separate. */
+.portfolio-gallery{padding-top:108px}
+.gallery-intro{max-width:690px}
+.gallery-intro h1{margin:12px 0}
+.gallery-intro h1 em{color:#566846}
+.gallery-intro-actions{margin-top:1rem;gap:.5rem}
+.gallery-intro-actions .gallery-tour{gap:.4rem;border-radius:3px}
+.gallery-intro-actions .gallery-primary-link{background:#34432c;border-color:#34432c;color:#fff;font-weight:650}
+.gallery-intro-actions .gallery-primary-link:hover{background:#435636}
+.gallery-featured-section{margin:1.25rem 0 1.35rem;scroll-margin-block-start:6rem}
+.gallery-featured-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:1rem}
+.gallery-featured-heading h2{color:#30362b;font-size:clamp(1.3rem,2vw,1.6rem);line-height:1.25;margin:0}
+.gallery-featured-heading>a{display:inline-flex;gap:.4rem;align-items:center;min-height:44px;color:#354b2d;text-underline-offset:.2em;font-size:.88rem}
+.gallery-featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,22px);margin-top:.25rem}
+.gallery-featured>a{display:flex;flex-direction:column;min-width:0;background:#f8f8f0;border:1px solid #aab89a;border-radius:4px;color:#30362b;text-decoration:none}
+.gallery-featured>a:hover{background:#e8eddd;border-color:#71845d}
+.gallery-featured a:focus-visible,.gallery-featured-heading>a:focus-visible{outline:2px solid #516840;outline-offset:3px}
+.gallery-featured-art{position:relative;display:grid;overflow:hidden;border-radius:3px 3px 0 0;aspect-ratio:2 / 1;background:#222d24}
+.gallery-featured-art>img,.gallery-featured-art>.project-artwork{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gallery-featured-media-type{position:absolute;right:.5rem;bottom:.5rem;max-width:calc(100% - 1rem);background:#172319;color:#fff;border-radius:2px;padding:.3rem .45rem;font-size:.68rem;line-height:1.15}
+.gallery-featured-copy{display:flex;flex:1;flex-direction:column;gap:.3rem;min-width:0;padding:.85rem 1rem}
+.gallery-featured-copy small{font-size:.76rem;color:#526148;line-height:1.3}
+.gallery-featured-copy strong{font-size:clamp(1rem,1.7vw,1.2rem);line-height:1.2}
+.gallery-featured-copy p{margin:0;color:#4c5944;font-size:.86rem;line-height:1.45}
+.gallery-featured-cta{display:flex;align-items:center;gap:.35rem;margin-top:auto;padding-top:.4rem;font-size:.8rem;font-weight:650;color:#354b2d}
+.gallery-footer button{display:inline-flex;align-items:center;gap:.3rem;min-height:44px;padding:0;background:transparent;border:0;color:#354b2d;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.gallery-footer button:focus-visible{outline:2px solid #516840;outline-offset:3px}
+@media(max-width:720px){
+  .portfolio-gallery{padding-top:83px}
+  .gallery-intro h1{margin:.55rem 0}
+  .gallery-featured-section{margin-top:1rem}
+  .gallery-featured{grid-template-columns:1fr;gap:.6rem}
+  .gallery-featured>a{display:grid;grid-template-columns:minmax(6.5rem,34%) minmax(0,1fr)}
+  .gallery-featured-art{aspect-ratio:auto;min-height:7.5rem;border-radius:3px 0 0 3px}
+  .gallery-featured-copy{padding:.6rem .65rem}
+  .gallery-featured-media-type{font-size:.61rem}
+}
+@media(max-width:380px){
+  .gallery-intro-actions .gallery-tour{font-size:.78rem;padding-inline:.55rem}
+  .gallery-featured-copy strong{font-size:.98rem}
+}
 
 .gallery-intro-actions .gallery-contact-link{background:transparent}.gallery-footer{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.5rem;border-top:1px solid #b0b8a5;padding-top:.5rem;margin-top:1.5rem;font-size:.9rem;color:#46563d}.gallery-footer a{display:inline-flex;align-items:center;gap:.3rem;min-height:44px;color:#354b2d;text-underline-offset:.2em}.gallery-footer a:focus-visible{outline:2px solid #516840;outline-offset:3px}
 
@@ -45,7 +84,3 @@
   .gallery-index{margin-top:1.15rem}
   .gallery-filter-bar .gallery-filters{flex-basis:100%}
 }
-
-.gallery-featured a { flex-direction:row; justify-content:space-between; align-items:center; gap:.65rem; }
-.gallery-featured-copy { display:flex; flex-direction:column; gap:.2rem; min-width:0; }
-.gallery-featured-copy small { font-size:.75rem; line-height:1.3; }

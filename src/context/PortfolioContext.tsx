@@ -24,13 +24,10 @@ function checkInitialReducedMotion(): boolean {
   return false;
 }
 
-// In narrow or short windows, start with the readable project list. An explicit
-// Studio link always gets the immersive view when WebGL is available.
+// Start with the portfolio evidence on every device. The immersive scene
+// stays available when explicitly requested, and the app checks WebGL then.
 function viewForUrl(url: URL): PortfolioState['viewMode'] {
-  const requested = url.searchParams.get('view');
-  if (requested === 'studio') return '3d';
-  if (requested === 'gallery' || projectForPath(url.pathname)) return '2d';
-  return window.matchMedia('(max-width: 760px), (max-height: 540px)').matches || checkInitialReducedMotion() ? '2d' : '3d';
+  return url.searchParams.get('view') === 'studio' ? '3d' : '2d';
 }
 
 const initialState: PortfolioState = {
@@ -69,8 +66,10 @@ export function getStationForExhibit(exhibitId: string | null): CameraFocus {
 
 function portfolioReducer(state: PortfolioState, action: PortfolioAction): PortfolioState {
   switch (action.type) {
-    case 'SET_TOUR_STEP':
-      return {...state,tourStep:action.payload===null?null:Math.max(0,Math.min(2,action.payload)),activeExhibitId:null,isBreakdownOpen:false,isDirectMenuOpen:false,isEntranceActive:false,viewMode:state.webglSupported?'3d':'2d',cameraFocus:action.payload===0?'systems-console':action.payload===1?'technical-art':'center'};
+    case 'SET_TOUR_STEP': {
+      const step=action.payload===null?null:Math.max(0,Math.min(2,action.payload));
+      return {...state,tourStep:step,activeExhibitId:null,isBreakdownOpen:false,isDirectMenuOpen:false,isEntranceActive:false,viewMode:state.webglSupported?'3d':'2d',cameraFocus:step===0?'transformation-bench':step===1?'systems-console':step===2?'technical-art':'center'};
+    }
     case 'SET_GALLERY_FILTER': return {...state,galleryFilter:action.payload};
     case 'SYNC_ROUTE': return {...state,activeExhibitId:action.payload.exhibitId,viewMode:state.webglSupported?action.payload.viewMode:'2d',cameraFocus:getStationForExhibit(action.payload.exhibitId),tourStep:null,isBreakdownOpen:false,isDirectMenuOpen:false};
     case 'SET_QUALITY':
@@ -187,7 +186,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     url.searchParams.set('view',state.viewMode==='2d'?'gallery':'studio');
     window.history.replaceState(window.history.state,'',url);
     const project=projectForId(state.activeExhibitId);
-    document.title=project?`${project.title} — Ashish Ranjan`:'Ashish Ranjan — Game Development & Technical Art Portfolio';
+    document.title=project?`${project.title} — Ashish Ranjan`:'Ashish Ranjan — Gameplay Programmer | Unity & Unreal';
   },[state.viewMode,state.activeExhibitId]);
   useEffect(()=>{
     const sync=()=>{

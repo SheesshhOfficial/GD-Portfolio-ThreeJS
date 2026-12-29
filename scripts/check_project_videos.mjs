@@ -27,7 +27,8 @@ const legacyMediaPairs = {
 };
 
 // Only expect actual paired, size-bounded assets in this public directory.
-assert(!homepage.includes('/project-clips/'), 'No media URLs should be in the homepage shell.');
+const homepageShell = homepage.replace(/<noscript>[\s\S]*?<\/noscript>/gi, '');
+assert(!homepageShell.includes('/project-clips/'), 'No project media should load in the homepage shell.');
 for (const id of Object.keys(projectVideos)) assert(ids.has(id), `Clip attached to unknown case: ${id}`);
 assert.deepEqual(Object.keys(supplementalProjectVideos), ['EX-PH-TRANSFORM'], 'Unexpected supplemental media placement.');
 const supplemental = supplementalProjectVideos['EX-PH-TRANSFORM'];
@@ -37,7 +38,7 @@ assert(projectVideos['EX-PH-TRANSFORM'] && supplemental?.slug === 'prop-disguise
 for (const { id, slug } of projectRoutes) {
   const clips = [projectVideos[id], supplementalProjectVideos[id]].filter(Boolean);
   const html = readFileSync(join(dist, 'projects', slug, 'index.html'), 'utf8');
-  const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
+  const fallback = html.match(/<article aria-labelledby="case-title">([\s\S]*?)<\/article>/)?.[1] ?? '';
   const textCase = work.match(new RegExp(`<article id="${slug}"[^>]*>([\\s\\S]*?)</article>`))?.[1] ?? '';
   assert(fallback && textCase, `Missing static case documents for ${slug}`);
   if (clips.length === 0) {

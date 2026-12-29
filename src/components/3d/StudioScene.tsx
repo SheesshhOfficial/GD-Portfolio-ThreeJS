@@ -143,7 +143,7 @@ export function StudioScene({economy=false}: {economy?: boolean}) {
         <Html position={[-1.75,1.1,2]} center zIndexRange={[5,0]}><button className="scene-hotspot" id="hotspot-btn-systems" onClick={()=>open('EX-PH-COMBAT')} aria-label="Explore gameplay systems"><span>+</span><small>GAMEPLAY SYSTEMS</small></button></Html>
         <Html position={[.3,2.3,-1.8]} center zIndexRange={[5,0]}><button className="scene-hotspot" id="hotspot-btn-art" onClick={()=>open('EX-TA-IKRETARGET')} aria-label="Explore technical art"><span>+</span><small>TECHNICAL ART</small></button></Html>
       </>}
-      {state.tourStep!==null&&state.cameraFocus!=='center'&&<Html position={state.cameraFocus==='technical-art'?[.3,2.95,-1.8]:[-1.55,2.4,1.5]} center zIndexRange={[5,0]}><div className="scene-location" role="status"><span className={settled?'':'is-moving'}/>{settled?'You’re at':'Moving to'} {state.cameraFocus==='technical-art'?'the technical art wall':'the gameplay console'}</div></Html>}
+      {state.tourStep!==null&&state.cameraFocus!=='center'&&<Html position={state.cameraFocus==='technical-art'?[.3,2.95,-1.8]:state.cameraFocus==='transformation-bench'?[.5,2.55,0]:[-1.55,2.4,1.5]} center zIndexRange={[5,0]}><div className="scene-location" role="status"><span className={settled?'':'is-moving'}/>{settled?'You’re at':'Moving to'} {state.cameraFocus==='technical-art'?'the technical art wall':state.cameraFocus==='transformation-bench'?'the transformation bench':'the gameplay console'}</div></Html>}
     </group>
   </>;
 }

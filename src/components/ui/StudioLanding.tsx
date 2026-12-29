@@ -20,7 +20,7 @@ export function StudioLanding() {
     <div className="studio-editorial" hidden={hidden}>
       <section className="studio-intro" aria-labelledby="studio-headline">
         <p className="eyebrow"><span /> THE INTERACTIVE PORTFOLIO</p>
-        <h1 id="studio-headline">Ashish Ranjan.<br /><em>Game developer.</em></h1>
+        <h1 id="studio-headline">Ashish Ranjan.<br /><em>Gameplay programmer.</em></h1>
         <p className="studio-description">I build multiplayer gameplay and playable prototypes in Unity and Unreal, with a focus on how systems behave and how they feel.</p>
         <button className="studio-primary" onClick={() => dispatch({type:'SET_VIEW_MODE',payload:'2d'})}>Browse all projects <span aria-hidden="true"><PortfolioIcon /></span></button>
         <div className="studio-secondary-actions">
@@ -36,13 +36,13 @@ export function StudioLanding() {
           {featuredProjects.map(project => (
             <a key={project.id} href={projectPath(project.id)} onClick={event => open(event, project.id)}>
               <span className={`project-glyph glyph-${project.tone}`} aria-hidden="true">{project.glyph}</span>
-              <span className="selected-copy"><small>{projectVideoForId(project.id) ? 'Recorded demo' : 'Case study'}</small><strong>{project.title}</strong><span>{project.description}</span></span>
+              <span className="selected-copy"><small>{projectVideoForId(project.id)?.placement === 'supporting' ? 'Case + supporting clip' : projectVideoForId(project.id) ? 'Recorded demo' : 'Client case · schematic'}</small><strong>{project.title}</strong><span>{project.description}</span></span>
               <span className="project-arrow" aria-hidden="true"><PortfolioIcon /></span>
             </a>
           ))}
         </div>
       </section>
-      <footer className="studio-footer"><span>ASHISH RANJAN / GAME DEVELOPER</span><span>Built around curiosity. Made to be explored.</span></footer>
+      <footer className="studio-footer"><span>ASHISH RANJAN / GAMEPLAY PROGRAMMER</span><span>Built around curiosity. Made to be explored.</span></footer>
     </div>
   );
 }

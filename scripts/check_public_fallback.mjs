@@ -30,7 +30,8 @@ for (const { id, title } of featuredProjects) {
 }
 
 for (const { id, slug } of projectRoutes) {
-  const page = noScript(read(posix.join('projects', slug, 'index.html')));
+  const page = read(posix.join('projects', slug, 'index.html'));
+  assert(!page.includes('type="module"'), `Case page should not need the React shell: ${slug}`);
   assert(page.includes('Project overview'), `Missing summary for ${slug}`);
   assert(page.includes('Evidence and scope'), `Missing evidence boundary for ${slug}`);
   assert(page.includes('<h2>Contribution and credits</h2>'), `Missing contribution and credits for ${slug}`);
@@ -59,11 +60,18 @@ assertNoDossier(dist);
 const work=read('work/index.html');
 assert.equal((work.match(/<article id=/g) || []).length, projectRoutes.length);
 assert(!/<script\b/i.test(work), 'The text index must work without any scripts.');
+for (const page of [home, work]) {
+  const proof = page.match(/<figure class="plain-proof">([\s\S]*?)<\/figure>/)?.[1] ?? '';
+  assert(proof.includes('src="/portfolio-media/project-clips/prop-disguise.webp"'));
+  assert(proof.includes('href="/portfolio-media/project-clips/prop-disguise.mp4"'));
+  assert(page.indexOf('Watch the disguise demo') < page.indexOf('Selected projects'));
+  assert(!/<video\b/i.test(page));
+}
 assert(work.includes(`href="/${resume}"`));
 const textCases = new Map([...work.matchAll(/<article id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)].map(([, slug, article]) => [slug, article]));
 for (const { slug } of projectRoutes) {
   assert(textCases.get(slug)?.includes('<h4>Contribution and credits</h4>'), `Missing credits in text case for ${slug}`);
-  assert(textCases.get(slug)?.includes(`href="/projects/${slug}/" aria-label="Open interactive case: `), `Missing descriptive case link for ${slug}`);
+  assert(textCases.get(slug)?.includes(`href="/projects/${slug}/" aria-label="Open case study: `), `Missing descriptive case link for ${slug}`);
 }
 
 const expectedDemos = projectRoutes.filter(({ id }) => projectVideoForId(id)).map(({ slug }) => slug);
@@ -77,14 +85,14 @@ for (const section of ['group-1', 'group-2', 'group-3']) {
 }
 
 const boundaryExamples = {
-  'prop-disguise': ['résumé describes his work on the server RPC for disguise changes', 'Individual asset credits remain unverified', 'runtime verification remains pending'],
-  'undead-overtime': ['Gameplay and systems work documented in Ashish’s game-development résumé', 'revision a063050', 'does not establish separate-PC LAN', 'temporary prototype assets'],
+  'prop-disguise': ['the same cone-to-crate swap', 'Mesh-specific offsets are present in the Blueprint', 'Credits for the environment, prop meshes and audio are not documented here'],
+  'undead-overtime': ['Ashish’s documented gameplay work covers host-owned mission progression', 'revision a063050', 'does not establish separate-PC LAN', 'temporary prototype assets'],
   'nipun-tarang': ['Flying Math', 'Shabd Machine', 'Ashish Ranjan contributed Unity gameplay programming', 'Client source, artwork, recordings, and builds are not included'],
-  'procedural-dungeons': ['compares locally generated room layouts', 'not a guarantee of unique layouts'],
+  'procedural-dungeons': ['42 room transforms in one layout and 43 in another', 'does not certify overlap-free layouts'],
   'level-experiments': ['original level', 'score briefly changed from 0 to 1', 'coin removal and score persistence were not verified'],
 };
 for (const [slug, claims] of Object.entries(boundaryExamples)) {
-  const directPage = noScript(read(posix.join('projects', slug, 'index.html')));
+  const directPage = read(posix.join('projects', slug, 'index.html'));
   for (const claim of claims) {
     assert(directPage.includes(claim), `Missing scope or credit boundary in no-JS ${slug}: ${claim}`);
     assert(textCases.get(slug).includes(claim), `Missing scope or credit boundary in text index ${slug}: ${claim}`);

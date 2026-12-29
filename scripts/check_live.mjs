@@ -42,8 +42,8 @@ async function get(path, type) {
   }
 }
 const home = (await get('/', /text\/html/i)).toString('utf8');
-assert(home.includes('Ashish Ranjan — Game Development &amp; Technical Art Portfolio') ||
-       home.includes('Ashish Ranjan — Game Development & Technical Art Portfolio'));
+assert(home.includes('Ashish Ranjan — Gameplay Programmer | Unity &amp; Unreal') ||
+       home.includes('Ashish Ranjan — Gameplay Programmer | Unity & Unreal'));
 const asset = home.match(/<script type="module"[^>]+src="(\/assets\/[^"]+\.js)"/)?.[1];
 assert(asset, 'Missing JavaScript entry URL.');
 if (compare) {
@@ -60,12 +60,12 @@ for (let i = 0; i < projectRoutes.length; i += 4) {
     assert(html.includes('Project overview'), `${slug}: missing static project overview`);
     if (compare) {
       const local = await readFile(`dist/projects/${slug}/index.html`, 'utf8');
-      assert.equal(noScript(html), noScript(local), `${slug}: live fallback differs from this local build`);
+      assert.equal(html.split('<body>')[1], local.split('<body>')[1], `${slug}: live case content differs from this local build`);
     }
   }));
 }
 const textIndex = (await get('/work/', /text\/html/i)).toString('utf8');
-assert(textIndex.includes('<title>Project index — Ashish Ranjan</title>'));
+assert(textIndex.includes('<title>Gameplay programming work — Ashish Ranjan</title>'));
 assert(!/<script\b/i.test(textIndex), 'Text index unexpectedly returned an app shell.');
 assert.equal((textIndex.match(/<article id=/g) || []).length, projectRoutes.length);
 if (compare) assert.equal(textIndex, await readFile('dist/work/index.html', 'utf8'), 'Live text index differs from this local build.');

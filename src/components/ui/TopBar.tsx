@@ -25,7 +25,7 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
       <div className={styles.brand}>
         <span className={styles.name}>ashish<span style={{color:'#81916b'}}>.</span></span>
         <span className={styles.divider} aria-hidden="true">|</span>
-        <span className={styles.title}>GAME DEVELOPER & TECHNICAL ARTIST</span>
+        <span className={styles.title}>GAMEPLAY PROGRAMMER</span>
       </div>
 
       <nav className={styles.controls} aria-label="Portfolio View Controls" inert={!!state.activeExhibitId || state.isDirectMenuOpen || !!panel}>
