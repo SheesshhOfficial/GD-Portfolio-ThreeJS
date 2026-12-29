@@ -1,3 +1,3 @@
-.arcade-hotspot{display:flex;align-items:center;gap:.5rem;justify-content:center;min-height:44px;padding:.3rem .75rem;border:1px solid #b59476;border-radius:6px;background:#231917f5;color:#fff4de;font:600 .72rem system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 5px 16px #0006}
-.arcade-hotspot svg{color:#eac097}
-.arcade-hotspot:hover,.arcade-hotspot:focus-visible{background:#432b25;border-color:#ffd5a9;outline:2px solid #ffd5a9;outline-offset:3px}
+.arcade-hotspot{display:flex;align-items:center;gap:.5rem;justify-content:center;min-height:44px;padding:.3rem .75rem;border:1px solid #9ba88b;border-radius:6px;background:#f4f3e8f5;color:#34442b;font:600 .72rem system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 5px 16px #36442828}
+.arcade-hotspot svg{color:#546747}
+.arcade-hotspot:hover,.arcade-hotspot:focus-visible{background:#e2e9d3;border-color:#657950;outline:2px solid #657950;outline-offset:3px}

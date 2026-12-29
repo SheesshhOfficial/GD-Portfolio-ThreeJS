@@ -182,9 +182,3 @@
 
 @media(max-width:640px){.controls .button{justify-content:center;white-space:nowrap;}.controls .directButton svg{display:none;}}
 @media(max-width:370px){.controls .button{padding-inline:5px;font-size:11px;}}
-
-.topBar[data-theme="arcade"]{background:#1b1513ee;border-bottom:1px solid #bb926c47;}
-.topBar[data-theme="arcade"] .name{color:#fff0db;}
-.topBar[data-theme="arcade"] .title,.topBar[data-theme="arcade"] .button{color:#e1c8b3;}
-.topBar[data-theme="arcade"] .directButton{color:#f7dfc6;background:#3a2922;}
-.topBar[data-theme="arcade"] .button:hover,.topBar[data-theme="arcade"] .button:focus-visible{color:#fff1df;background:#4c3329;outline-color:#f0c294;}

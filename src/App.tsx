@@ -108,8 +108,8 @@ const PortfolioApp: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: '#171311',
-                    color: '#f0dec6',
+                    background: '#f1f1e8',
+                    color: '#506045',
                     fontFamily: 'sans-serif',
                   }}
                 >

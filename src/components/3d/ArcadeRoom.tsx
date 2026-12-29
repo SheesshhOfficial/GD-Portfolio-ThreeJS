@@ -3,16 +3,27 @@ import { CanvasTexture, ExtrudeGeometry, Shape, SRGBColorSpace } from 'three';
 
 type Vec3 = [number, number, number];
 
+const screenOffset = .612;
+function station(id: string, name: string, position: Vec3, yaw: number) {
+  const lookAt: Vec3 = [position[0] + screenOffset * Math.sin(yaw), 1.52, position[2] + screenOffset * Math.cos(yaw)];
+  return { id, name, position, lookAt, yaw };
+}
+
 export const ARCADE_STATIONS = [
-  { id: 'EX-PH-TRANSFORM', name: 'Prop Hunt', position: [-3.15, 0, -.8], lookAt: [-3.15, 1.52, -.188] },
-  { id: 'EX-NT-LEARNING', name: 'NIPUN Tarang', position: [0, 0, -.8], lookAt: [0, 1.52, -.188] },
-  { id: 'EX-UO-DEPOT', name: 'Undead Overtime', position: [3.15, 0, -.8], lookAt: [3.15, 1.52, -.188] },
-] satisfies { id: string; name: string; position: Vec3; lookAt: Vec3 }[];
+  station('EX-PH-TRANSFORM', 'Prop Hunt', [-3.7, 0, -2.5], .4),
+  station('EX-NT-LEARNING', 'NIPUN Tarang', [.8, 0, -4.05], 0),
+  station('EX-UO-DEPOT', 'Undead Overtime', [4.05, 0, -1.6], -.45),
+];
+
+const room = {
+  cream: '#e8dfca', plasterEdge: '#d5c8ab', fabric: '#a4a988', olive: '#727d58',
+  oliveLine: '#919976', oak: '#b3966b', walnut: '#816446', walnutShadow: '#61492f',
+};
 
 const designs = [
-  { body: '#493424', nose: '#67482e', paper: '#e5bb7d', ink: '#251a14', bezel: '#36261c', label: 'PROP HUNT', category: 'REPLICATED DISGUISE', controls: ['#ab7450', '#caa05e', '#674133'] },
-  { body: '#364442', nose: '#4c5e54', paper: '#cfbea0', ink: '#222b28', bezel: '#26332f', label: 'NIPUN TARANG', category: 'MARATHI LEARNING GAMES', controls: ['#a5a477', '#bfaa76', '#775e58'] },
-  { body: '#493133', nose: '#643b40', paper: '#dbad9b', ink: '#2a1b1d', bezel: '#392528', label: 'UNDEAD OVERTIME', category: 'CO-OP SYSTEMS SCHEMATIC', controls: ['#a95c58', '#c18d71', '#775864'] },
+  { body: '#9b7349', nose: '#9a794f', paper: '#ead0a5', ink: '#251a14', bezel: '#36261c', label: 'PROP HUNT', category: 'REPLICATED DISGUISE', controls: ['#ab7450', '#caa05e', '#674133'] },
+  { body: '#838e63', nose: '#9da987', paper: '#e7dec2', ink: '#222b28', bezel: '#26332f', label: 'NIPUN TARANG', category: 'MARATHI LEARNING GAMES', controls: ['#a5a477', '#bfaa76', '#775e58'] },
+  { body: '#6b765d', nose: '#837960', paper: '#e1ccac', ink: '#2a1b1d', bezel: '#392528', label: 'UNDEAD OVERTIME', category: 'CO-OP SYSTEMS SCHEMATIC', controls: ['#a95c58', '#c18d71', '#775864'] },
 ];
 
 const outline = new Shape();
@@ -123,11 +134,19 @@ function Cabinet({ index, active, onSelect }: { index: number; active: boolean; 
     return () => { textures.forEach(t => t?.dispose()); };
   }, [index]);
 
-  return <group position={ARCADE_STATIONS[index].position} onClick={(event) => { event.stopPropagation(); onSelect(index); }}>
+  return <group position={ARCADE_STATIONS[index].position} rotation={[0, ARCADE_STATIONS[index].yaw, 0]} onClick={(event) => { event.stopPropagation(); onSelect(index); }}>
     <mesh geometry={sideShell} castShadow><meshStandardMaterial color={d.body} roughness={.76} /></mesh>
-    <Block position={[0, .1, -.025]} size={[1.82, .14, 1.24]} color="#211d1b" />
-    <Block position={[0, .48, .558]} size={[1.52, .59, .061]} color="#302724" />
+    <Block position={[0, .1, -.025]} size={[1.82, .14, 1.24]} color={room.walnutShadow} />
+    <Block position={[0, .48, .558]} size={[1.52, .59, .061]} color={room.walnut} />
     <Block position={[0, .48, .594]} size={[1.36, .46, .024]} color={d.nose} />
+    {/* A simple material inlay makes the visible cabinet sides identifiable as separate builds. */}
+    {[-.887, .887].map(x => <group key={x}>
+      {index === 0 ? <>
+        <Block position={[x, .61, -.058]} size={[.01, .79, .67]} color="#ac8758" />
+        {[-.23, .1].map(z => <Block key={z} position={[x * 1.01, .61, z]} size={[.012, .69, .026]} color="#b99767" />)}
+      </> : index === 1 ? <Block position={[x, 1.25, .19]} size={[.012, 1.26, .07]} color="#b4bc92" />
+      : [0,1,2].map(vent => <Block key={vent} position={[x, 1.43 + vent * .15, -.025]} size={[.014, .045, .55]} color="#4f5b45" />)}
+    </group>)}
     <Block position={[0, .51, .614]} size={[.35, .20, .027]} color="#241f1d" metalness={.35} />
     <Block position={[-.066, .55, .633]} size={[.017, .064, .01]} color="#a38970" metalness={.45} />
     <Block position={[.07, .55, .633]} size={[.017, .064, .01]} color="#a38970" metalness={.45} />
@@ -141,55 +160,119 @@ function Cabinet({ index, active, onSelect }: { index: number; active: boolean; 
       <planeGeometry args={[1.56, .248]} />
       <meshBasicMaterial map={maps?.[0] ?? null} color={maps?.[0] ? '#ffffff' : d.paper} toneMapped={false} />
     </mesh>
-    <Block position={[0, 1.111, .603]} size={[1.71, .16, .40]} color="#251e1d" />
+    <Block position={[0, 1.111, .603]} size={[1.71, .16, .40]} color={room.walnutShadow} />
     <Block position={[0, 1.194, .605]} size={[1.55, .028, .32]} color={d.nose} />
     <mesh position={[-.47, 1.24, .60]}><cylinderGeometry args={[.025, .025, .083, 10]} /><meshStandardMaterial color="#a59077" metalness={.6} roughness={.37} /></mesh>
     <mesh position={[-.47, 1.32, .60]}><sphereGeometry args={[.064, 12, 8]} /><meshStandardMaterial color={d.controls[0]} roughness={.35} /></mesh>
     {d.controls.map((color, i) => <mesh key={color} position={[.21 + i * .16, 1.217, i === 1 ? .56 : .64]}><cylinderGeometry args={[.045, .05, .035, 12]} /><meshStandardMaterial color={color} roughness={.48} /></mesh>)}
-    <mesh position={[0, .207, .62]}><planeGeometry args={[1.3, .017]} /><meshBasicMaterial color={active ? d.paper : '#625345'} toneMapped={false} /></mesh>
+    <mesh position={[0, .207, .62]}><planeGeometry args={[1.3, .017]} /><meshBasicMaterial color={active ? d.paper : room.walnutShadow} toneMapped={false} /></mesh>
     {[-.755, .755].map(x => <Block key={x} position={[x, 1.535, .616]} size={[.016, .51, .015]} color={d.nose} />)}
   </group>;
 }
 
-export function ArcadeRoom({ activeIndex, onSelect }: { activeIndex: number; onSelect: (index: number) => void }) {
-  const [wallGlow, setWallGlow] = useState<CanvasTexture | null>(null);
-  useEffect(() => {
-    const texture = decal(128, 128, c => {
-      const glow = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-      glow.addColorStop(0, 'rgba(249,179,108,.24)');
-      glow.addColorStop(.38, 'rgba(224,145,95,.12)');
-      glow.addColorStop(1, 'rgba(202,128,85,0)');
-      c.fillStyle = glow; c.fillRect(0, 0, 128, 128);
-    });
-    setWallGlow(texture);
-    return () => texture?.dispose();
-  }, []);
+function timberFloor() {
+  return decal(1024, 896, c => {
+    const row = 31;
+    const colors = ['#bea379', '#c1a980', '#b59870', '#c6ac82', '#b99d77', '#c4aa83'];
+    c.fillStyle = '#9b805e'; c.fillRect(0, 0, 1024, 896);
+    for (let j = 0; j < 30; j++) {
+      for (let i = -1; i < 6; i++) {
+        const start = i * 227 + (j * 73 % 227);
+        c.fillStyle = colors[((i + 1) * 11 + j * 13 + i * j) % colors.length];
+        c.fillRect(start + 1, j * row + 1, 226, row - 1);
+        c.strokeStyle = 'rgba(115,83,47,.12)'; c.lineWidth = 1;
+        for (let slot = 0; slot < 4; slot++) {
+          const y = j * row + 6 + slot * 6;
+          path(c, [[start + 9, y], [start + 64, y + (j % 3 - 1) * 2], [start + 167, y - 1], [start + 218, y]]); c.stroke();
+        }
+      }
+    }
+  });
+}
 
+function leftWindow() {
+  return decal(512, 320, c => {
+    const sky = c.createLinearGradient(0, 0, 0, 320);
+    sky.addColorStop(0, '#d7e2d1'); sky.addColorStop(.65, '#eeebd2'); sky.addColorStop(1, '#d0d1ab');
+    c.fillStyle = sky; c.fillRect(0, 0, 512, 320);
+    const hills: {color:string; points:[number,number][]}[] = [
+      {color:'#c6d1af', points:[[0,213],[71,170],[139,189],[205,175],[269,197],[331,156],[406,171],[512,152],[512,320],[0,320]]},
+      {color:'#a7ba94', points:[[0,218],[101,221],[173,242],[272,214],[345,216],[424,186],[512,194],[512,320],[0,320]]},
+      {color:'#8ca57b', points:[[0,284],[71,267],[136,276],[222,250],[319,266],[405,240],[512,224],[512,320],[0,320]]},
+    ];
+    hills.forEach(({color,points}) => { c.fillStyle = color; path(c, points, true); c.fill(); });
+  });
+}
+
+function Architecture() {
+  const [textures, setTextures] = useState<[CanvasTexture | null, CanvasTexture | null]>([null, null]);
+  useEffect(() => {
+    const maps: [CanvasTexture | null, CanvasTexture | null] = [timberFloor(), leftWindow()];
+    setTextures(maps);
+    return () => maps.forEach(t => t?.dispose());
+  }, []);
+  const [floor, window] = textures;
   return <>
-    <Block position={[0, -.1, 7]} size={[36, .2, 28]} color="#393130" />
-    <Block position={[0, 3.5, -3.5]} size={[36, 7, .23]} color="#342b2d" />
-    <Block position={[0, .23, -3.34]} size={[36, .27, .14]} color="#443733" />
-    <Block position={[0, 2.52, -3.36]} size={[36, .08, .09]} color="#554043" />
-    <Block position={[0, 3.94, -3.36]} size={[36, .08, .09]} color="#4e3d40" />
-    <Block position={[0, 4.3, -2.1]} size={[24, .1, .22]} color="#40383a" />
-    {Array.from({ length: 26 }, (_, i) => <Block key={i} position={[-17.5 + i * 1.4, 3.26, -3.37]} size={[.023, 1.35, .045]} color="#49383b" />)}
-    <mesh position={[0, .008, .1]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[9.4, 3.02]} /><meshStandardMaterial color="#4d3436" roughness={1} />
+    {/* Open-front room shell. Low platform edge stays visible to give the room real thickness. */}
+    <Block position={[0, -.19, -.25]} size={[12.72, .34, 11.6]} color={room.walnut} />
+    <mesh position={[0, -.017, -.25]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[12.69, 11.56]} />
+      <meshStandardMaterial map={floor} color={floor ? '#ffffff' : room.oak} roughness={.92} />
     </mesh>
-    {[-1.34, 1.55].map(z => <mesh key={z} position={[0, .012, z]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[9.25, .034]} /><meshBasicMaterial color="#755550" />
-    </mesh>)}
-    {ARCADE_STATIONS.map((station, index) => <group key={station.id}>
-      {wallGlow && <mesh position={[station.position[0], 3.02, -3.296]}>
-        <planeGeometry args={[4, 2.9]} />
-        <meshBasicMaterial map={wallGlow} transparent depthWrite={false} toneMapped={false} />
-      </mesh>}
-      <Block position={[station.position[0], .027, -.77]} size={[2.19, .051, 1.65]} color="#292325" />
-      <Block position={[station.position[0], 4.13, -2.04]} size={[.6, .26, .32]} color="#252123" />
-      <mesh position={[station.position[0], 4.077, -1.876]}>
-        <planeGeometry args={[.46, .052]} /><meshBasicMaterial color={designs[index].paper} toneMapped={false} />
-      </mesh>
-      <Cabinet index={index} active={index === activeIndex} onSelect={onSelect} />
-    </group>)}
+    <Block position={[0, 2.13, -5.46]} size={[12.48, 4.25, .28]} color={room.cream} />
+    <Block position={[0, 4.235, -5.28]} size={[12.58, .14, .37]} color={room.plasterEdge} />
+    <Block position={[0, .55, -5.28]} size={[12.35, 1.10, .13]} color={room.fabric} />
+    <Block position={[0, 1.125, -5.17]} size={[12.31, .085, .16]} color={room.olive} />
+    <Block position={[0, .10, -5.15]} size={[12.32, .19, .15]} color={room.walnut} />
+    {[-5.6,-4.45,-3.3,-2.15,-1,.15,1.3,2.45,3.6,4.75,5.9].map(x => (
+      <Block key={x} position={[x, .64, -5.196]} size={[.035, .82, .055]} color={room.oliveLine}/>
+    ))}
+
+    {/* Sidewalls delineate room zones. Window bay replaces a solid middle segment on left. */}
+    <Block position={[-6.15, 2.08, -3.35]} size={[.22, 4.15, 4.14]} color={room.cream} />
+    <Block position={[-6.15, 2.08, 2.78]} size={[.22, 4.15, 1.62]} color={room.cream} />
+    <Block position={[-6.15, .72, .325]} size={[.22, 1.43, 3.29]} color={room.cream} />
+    <Block position={[-6.15, 3.80, .325]} size={[.22, .71, 3.29]} color={room.cream} />
+    <Block position={[-6.005, .55, -.9]} size={[.105, 1.1, 8.96]} color={room.fabric}/>
+    <Block position={[-5.965, 1.125, -.9]} size={[.145, .085, 8.96]} color={room.olive} />
+    <Block position={[-5.97, .106, -.9]} size={[.135, .19, 8.96]} color={room.walnut} />
+    <Block position={[-6.15, 4.235, -.9]} size={[.32, .13, 9]} color={room.plasterEdge}/>
+    <Block position={[6.15, 2.08, -.9]} size={[.22, 4.15, 9.0]} color={room.cream} />
+    <Block position={[6.005, .55, -.9]} size={[.105, 1.1, 8.96]} color={room.fabric}/>
+    <Block position={[5.965, 1.125, -.9]} size={[.145, .085, 8.96]} color={room.olive} />
+    <Block position={[5.97, .106, -.9]} size={[.135, .19, 8.96]} color={room.walnut} />
+    <Block position={[6.15, 4.235, -.9]} size={[.32, .13, 9]} color={room.plasterEdge}/>
+    <mesh position={[-6.196, 2.45, .325]} rotation={[0, Math.PI / 2, 0]}>
+      <planeGeometry args={[3.29, 2.04]} />
+      <meshBasicMaterial map={window} color={window ? '#ffffff' : '#dce1c5'} toneMapped={false} />
+    </mesh>
+    {[1.43, 2.46, 3.47].map(y => (
+      <Block key={y} position={[-6.08, y, .325]} size={[.28, y === 1.43 ? .12 : .088, 3.44]} color={room.oak} />
+    ))}
+    {[-1.32, -.23, .87, 1.97].map(z => (
+      <Block key={z} position={[-6.08, 2.45, z]} size={[.26, 2.10, .083]} color={room.oak} />
+    ))}
+    <Block position={[-5.96, 1.42, .325]} size={[.48, .08, 3.57]} color={room.walnut} />
+
+    {/* The rear cabinet sits in its own built-in rather than against a showroom rail. */}
+    <Block position={[.8, 2.56, -5.19]} size={[3.28, 2.57, .12]} color="#d0d2b4" />
+    <Block position={[.8, 3.83, -5.093]} size={[3.52, .11, .19]} color={room.oak} />
+    {[-.91, 2.51].map(x => <Block key={x} position={[x, 2.5, -5.08]} size={[.11, 2.65, .2]} color={room.oak} />)}
+    <Block position={[.8, 3.42, -5.013]} size={[1.43, .16, .25]} color={room.walnut} />
+    <mesh position={[.8, 3.419, -4.884]}><planeGeometry args={[1.29,.047]} /><meshBasicMaterial color="#f9edc8" toneMapped={false} /></mesh>
+    <Block position={[-4.46, 3.09, -5.096]} size={[1.16, .67, .17]} color="#aab092" />
+    {[-4.87,-4.68,-4.49,-4.3,-4.11].map(x => (
+      <Block key={x} position={[x, 3.09, -4.98]} size={[.052, .51, .066]} color={room.oak} />
+    ))}
+    <Block position={[5.34, 3.08, -4.63]} size={[.72, .16, .16]} color={room.walnut} />
+    <mesh position={[5.34, 3.068, -4.54]}><planeGeometry args={[.61,.052]} /><meshBasicMaterial color="#f8e8c0" toneMapped={false} /></mesh>
+    <Block position={[5.34, 3.15, -4.98]} size={[.065, .068, .70]} color={room.walnut} />
+  </>;
+}
+
+export function ArcadeRoom({ activeIndex, onSelect }: { activeIndex: number; onSelect: (index: number) => void }) {
+  return <>
+    <Architecture />
+    {ARCADE_STATIONS.map((item, i) => <Cabinet key={item.id} index={i} active={i === activeIndex} onSelect={onSelect} />)}
   </>;
 }
