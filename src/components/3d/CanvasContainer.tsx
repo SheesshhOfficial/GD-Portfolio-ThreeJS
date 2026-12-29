@@ -16,7 +16,7 @@ export const CanvasContainer: React.FC = () => {
     <div id="studio-renderer" className={styles.canvasWrapper} role="region" aria-label="Interactive 3D arcade" inert={!!state.activeExhibitId||state.tourStep!==null}>
       <Canvas
         shadows={economy?false:'soft'}
-        frameloop={!visible ? 'never' : state.motionPaused || state.isReducedMotion ? 'demand' : 'always'}
+        frameloop={visible ? 'demand' : 'never'}
         camera={{ position: [-3.5, 2.6, 13], fov: 42, near: 0.1, far: 100 }}
         dpr={economy ? 1 : [1, 1.5]}
         gl={{

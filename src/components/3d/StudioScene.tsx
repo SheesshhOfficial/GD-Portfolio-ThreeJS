@@ -114,6 +114,9 @@ export function StudioScene({ economy = false }: { economy?: boolean }) {
       }
     }
     camera.lookAt(look.current);
+    // Static furnishings need no redraw once the camera settles. A tour move
+    // schedules its own next frame; React and resize invalidate on updates.
+    if (!paused && (bridge.current.duration > 0 || (state.isEntranceActive && elapsed.current <= .5))) invalidate();
     const nextReady = camera.position.distanceTo(target.current) < .28 &&
       look.current.distanceTo(aim.current) < .18 && !state.isEntranceActive;
     if (nextReady !== readyRef.current) {
