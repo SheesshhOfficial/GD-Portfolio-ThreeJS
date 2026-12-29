@@ -1,6 +1,6 @@
 import { PortfolioIcon } from './PortfolioIcon';
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
-import {usePortfolio,projectTrigger} from '../../context/PortfolioContext';
+import {usePortfolio,projectHistoryDepth,projectTrigger} from '../../context/PortfolioContext';
 import {ALL_EXHIBITS,EXHIBITS_MAP} from '../../data/exhibits';
 import {projectForId,projectPath,relatedPropHuntProjects} from '../../data/projectRoutes';
 import {OverviewStoryboardSvg,TransformStoryboardSvg} from '../diagrams/MediaStoryboardDiagrams';
@@ -15,7 +15,7 @@ export function ExhibitCard(){
  const card=useRef<HTMLDivElement>(null),close=useRef<HTMLButtonElement>(null),origin=useRef<HTMLElement|null>(null);
  const [demoOpen,setDemoOpen]=useState(false),[shareStatus,setShareStatus]=useState('');
  const exhibit=state.activeExhibitId?EXHIBITS_MAP[state.activeExhibitId]:null;
- const handleClose=()=>{dispatch({type:'SET_ACTIVE_EXHIBIT',payload:null});requestAnimationFrame(()=>{const target=projectTrigger()||origin.current;(target?.isConnected&&target!==document.body?target:document.getElementById('direct-portfolio-btn'))?.focus();});};
+ const handleClose=()=>{const returnsThroughHistory=projectHistoryDepth()>0;dispatch({type:'SET_ACTIVE_EXHIBIT',payload:null});if(returnsThroughHistory)return;requestAnimationFrame(()=>{const target=projectTrigger()||origin.current;(target?.isConnected&&target!==document.body?target:document.getElementById('direct-portfolio-btn'))?.focus();});};
  useEffect(()=>{
   if(!exhibit)return;
   setDemoOpen(false);setShareStatus('');

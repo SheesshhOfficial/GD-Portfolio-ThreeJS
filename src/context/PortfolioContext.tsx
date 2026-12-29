@@ -12,9 +12,13 @@ const preferences=savedPreferences();
 let projectReturnFocus:HTMLElement|null=null;
 export function projectTrigger(){return projectReturnFocus;}
 
-function projectHistoryDepth(): number {
+export function projectHistoryDepth(): number {
   const depth = window.history.state?.portfolioProjectDepth;
   return Number.isSafeInteger(depth) && depth > 0 ? depth : 0;
+}
+
+function stationForTourStep(step: number | null): CameraFocus {
+  return step===0?'transformation-bench':step===1?'systems-console':step===2?'technical-art':'center';
 }
 
 function checkInitialReducedMotion(): boolean {
@@ -68,10 +72,16 @@ function portfolioReducer(state: PortfolioState, action: PortfolioAction): Portf
   switch (action.type) {
     case 'SET_TOUR_STEP': {
       const step=action.payload===null?null:Math.max(0,Math.min(2,action.payload));
-      return {...state,tourStep:step,activeExhibitId:null,isBreakdownOpen:false,isDirectMenuOpen:false,isEntranceActive:false,viewMode:state.webglSupported?'3d':'2d',cameraFocus:step===0?'transformation-bench':step===1?'systems-console':step===2?'technical-art':'center'};
+      return {...state,tourStep:step,activeExhibitId:null,isBreakdownOpen:false,isDirectMenuOpen:false,isEntranceActive:false,viewMode:state.webglSupported?'3d':'2d',cameraFocus:stationForTourStep(step)};
     }
     case 'SET_GALLERY_FILTER': return {...state,galleryFilter:action.payload};
-    case 'SYNC_ROUTE': return {...state,activeExhibitId:action.payload.exhibitId,viewMode:state.webglSupported?action.payload.viewMode:'2d',cameraFocus:getStationForExhibit(action.payload.exhibitId),tourStep:null,isBreakdownOpen:false,isDirectMenuOpen:false};
+    case 'SYNC_ROUTE': {
+      const {exhibitId,viewMode,resumeTourStep}=action.payload;
+      return {...state,activeExhibitId:exhibitId,viewMode:state.webglSupported?viewMode:'2d',
+        cameraFocus:resumeTourStep===null?getStationForExhibit(exhibitId):stationForTourStep(resumeTourStep),
+        tourStep:resumeTourStep,isEntranceActive:resumeTourStep===null?state.isEntranceActive:false,
+        isBreakdownOpen:false,isDirectMenuOpen:false};
+    }
     case 'SET_QUALITY':
       return { ...state, quality: action.payload };
     case 'SET_MOTION_PAUSED':
@@ -156,6 +166,9 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       // Set a fresh return target only on the first case, not as users browse
       // related studies. A drawer item disappears, so return to its trigger.
       if(action.payload&&!currentProject){
+        // Save the tour position on its own history entry. Going back from a
+        // case (even after following Related cases) can resume the cabinet.
+        window.history.replaceState({...window.history.state,portfolioTourReturn:state.tourStep},'',window.location.href);
         const origin=document.activeElement;
         projectReturnFocus=state.isDirectMenuOpen
           ? document.getElementById('direct-portfolio-btn')
@@ -177,7 +190,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       }
     }
     send(action);
-  },[state.viewMode,state.isDirectMenuOpen]);
+  },[state.viewMode,state.isDirectMenuOpen,state.tourStep]);
   useEffect(()=>{
     try {window.localStorage.setItem('ashish-studio-preferences',JSON.stringify({quality:state.quality,motionPaused:state.motionPaused}));}catch { /* Preferences still work in memory. */ }
   },[state.quality,state.motionPaused]);
@@ -191,10 +204,14 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   useEffect(()=>{
     const sync=()=>{
       const url=new URL(window.location.href),project=projectForPath(url.pathname);
-      send({type:'SYNC_ROUTE',payload:{exhibitId:project?.id||null,viewMode:viewForUrl(url)}});
+      const savedStep=window.history.state?.portfolioTourReturn;
+      const resumeTourStep=!project && state.activeExhibitId && Number.isInteger(savedStep) && savedStep>=0 && savedStep<=2
+        ? savedStep as number : null;
+      send({type:'SYNC_ROUTE',payload:{exhibitId:project?.id||null,viewMode:viewForUrl(url),resumeTourStep}});
       // Restore the launch focus only when leaving a case. Fragment navigation
       // (including the skip link) must keep its own browser focus target.
-      if (!project && state.activeExhibitId) requestAnimationFrame(() => {
+      // A resumed tour focuses its own close button on mount.
+      if (!project && state.activeExhibitId && resumeTourStep===null) requestAnimationFrame(() => {
         const target=projectReturnFocus;
         (target?.isConnected ? target : document.getElementById('direct-portfolio-btn'))?.focus();
       });

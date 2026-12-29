@@ -20,7 +20,7 @@ export interface PortfolioState {
 export type PortfolioAction =
   | { type: 'SET_TOUR_STEP'; payload: number | null }
   | { type: 'SET_GALLERY_FILTER'; payload: number }
-  | { type: 'SYNC_ROUTE'; payload: {exhibitId:string|null;viewMode:ViewMode} }
+  | { type: 'SYNC_ROUTE'; payload: {exhibitId:string|null;viewMode:ViewMode;resumeTourStep:number|null} }
   | { type: 'SET_QUALITY'; payload: QualityMode }
   | { type: 'SET_MOTION_PAUSED'; payload: boolean }
   | { type: 'SET_VIEW_MODE'; payload: ViewMode }
