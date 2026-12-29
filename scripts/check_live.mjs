@@ -16,6 +16,13 @@ const checked = [];
 const escape = (value) => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const compare = args.includes('--compare-dist');
 const noScript = html => html.match(/<noscript>([\s\S]*?)<\/noscript>/i)?.[1];
+const shareTags = html => [...html.matchAll(/<meta (?:property="og:(?:url|image[^"]*)"|name="twitter:image[^"]*") content="([^"]+)"/g)]
+  .map(([, value]) => {
+    if (!value.startsWith('https://')) return value;
+    const url = new URL(value);
+    return url.pathname + url.search;
+  });
+
 
 async function get(path, type) {
   const url = new URL(path, root);
@@ -60,6 +67,8 @@ for (let i = 0; i < projectRoutes.length; i += 4) {
     assert(html.includes('Project overview'), `${slug}: missing static project overview`);
     if (compare) {
       const local = await readFile(`dist/projects/${slug}/index.html`, 'utf8');
+
+      assert.deepEqual(shareTags(html), shareTags(local), `${slug}: live sharing tags differ from this local build`);
       assert.equal(html.split('<body>')[1], local.split('<body>')[1], `${slug}: live case content differs from this local build`);
     }
   }));

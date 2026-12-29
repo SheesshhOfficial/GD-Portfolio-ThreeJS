@@ -11,22 +11,30 @@ const publicSiteOrigin='https://gd-portfolio-omega.vercel.app';
 const homeTitle='Ashish Ranjan — Gameplay Programmer | Unity & Unreal';
 const homeDescription='Selected gameplay programming work by Ashish Ranjan: Unity learning games, Unreal multiplayer mechanics, and tested prototypes.';
 const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
-function metadata(title:string,description:string,path:string,origin:string,indexing:boolean){
-  const url=origin?`${origin}${path}`:'';
-  const image=`${origin || publicSiteOrigin}/social-preview.png?v=2`;
+type ShareImage = { path:string; width:number; height:number; type:string; alt:string };
+const portfolioShareImage: ShareImage = {
+  path:'/social-preview.png?v=2',width:1200,height:630,type:'image/png',
+  alt:'Ashish Ranjan gameplay programming portfolio with an olive cube sculpture',
+};
+function metadata(title:string,description:string,path:string,origin:string,indexing:boolean,share=portfolioShareImage){
+  const publicOrigin=origin || publicSiteOrigin;
+  const url=escape(`${publicOrigin}${path}`);
+  const image=escape(`${publicOrigin}${share.path}`);
   return `<meta name="robots" content="${indexing?'index,follow':'noindex,follow'}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ashish Ranjan · Interactive Portfolio" />
     <meta property="og:title" content="${escape(title)}" />
     <meta property="og:description" content="${escape(description)}" />
     <meta property="og:image" content="${image}" />
-    <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Ashish Ranjan — gameplay programming portfolio, illustrated with an olive cube sculpture" />
+    <meta property="og:image:type" content="${share.type}" />
+    <meta property="og:image:width" content="${share.width}" /><meta property="og:image:height" content="${share.height}" />
+    <meta property="og:image:alt" content="${escape(share.alt)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escape(title)}" />
     <meta name="twitter:description" content="${escape(description)}" />
     <meta name="twitter:image" content="${image}" />
-    ${url?`<meta property="og:url" content="${url}" /><link rel="canonical" href="${url}" />`:''}
+    <meta name="twitter:image:alt" content="${escape(share.alt)}" />
+    <meta property="og:url" content="${url}" /><link rel="canonical" href="${url}" />
     <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,...(url?{url}:{}),about:{'@type':'Person',name:'Ashish Ranjan',jobTitle:'Gameplay Programmer',sameAs:['https://github.com/SheesshhOfficial','https://www.linkedin.com/in/sheesshh/']}}).replace(/</g,'\\u003c')}</script>`;
 }
 const selectedBreakdowns: ReadonlySet<string> = new Set(['EX-PH-TRANSFORM', 'EX-UO-DEPOT', 'EX-NT-LEARNING']);
@@ -64,6 +72,11 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
         const related=relatedPropHuntProjects(project.id);
         const relatedList=related.length ? `<nav aria-label="More from Sheeshh Prop Hunt"><h2>More from Sheeshh Prop Hunt</h2><ul>${related.map(route=>`<li><a href="/projects/${route.slug}/">${escape(EXHIBITS_MAP[route.id].shortTitle ?? route.title)}</a></li>`).join('')}</ul></nav>` : '';
         const clip=projectVideoForId(project.id);
+        // Keep supporting clips and narrow recordings out of landscape share cards.
+        // Case previews use existing published in-engine frames, not new screenshot claims.
+        const share=clip && clip.placement!=='supporting' && clip.width/clip.height>=1.5
+          ? {path:projectClipPath(clip,'webp'),width:clip.width,height:clip.height,type:'image/webp',alt:`Recording still: ${clip.label}`}
+          : portfolioShareImage;
         const recordings=[clip,supplementalProjectVideoForId(project.id)].map(item=>item?renderRecording(item):'').join('');
         const breakdown=selectedBreakdowns.has(project.id) && exhibit.steps.length
           ? `<section class="implementation" aria-labelledby="case-implementation"><h2 id="case-implementation" tabindex="-1">Technical breakdown</h2>
@@ -85,7 +98,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           <meta name="theme-color" content="#f1f1e8">
           <link rel="icon" href="/favicon.svg"><title>${escape(title)}</title>
           <meta name="description" content="${escape(description)}">
-          ${metadata(title,description,`/projects/${project.slug}/`,origin,indexing)}
+          ${metadata(title,description,`/projects/${project.slug}/`,origin,indexing,share)}
           <style>
           :root{background:#f1f1e8;color:#283124;font:100%/1.6 system-ui,sans-serif}
           body{margin:0}main{max-width:51rem;margin:auto;padding:1rem clamp(1rem,5vw,3.5rem) 3rem}
@@ -119,7 +132,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
       const workDir=resolve(output,'work');mkdirSync(workDir,{recursive:true});writeFileSync(resolve(workDir,'index.html'),plainWorkPage());
       writeFileSync(resolve(output,'robots.txt'),`User-agent: *\nAllow: /\n${indexing?`Sitemap: ${origin}/sitemap.xml\n`:''}`);
       if(indexing)writeFileSync(resolve(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/',...projectRoutes.map(project=>`/projects/${project.slug}/`)].map(path=>`<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>`);
-      writeFileSync(resolve(output,'launch-status.json'),JSON.stringify({publicOriginConfigured:!!origin,searchIndexing:indexing,projectPages:projectRoutes.length,physicalPhoneTest:'pending'},null,2));
+      writeFileSync(resolve(output,'launch-status.json'),JSON.stringify({publicOriginConfigured:!!origin,canonicalOrigin:origin || publicSiteOrigin,searchIndexing:indexing,projectPages:projectRoutes.length,physicalPhoneTest:'pending'},null,2));
     },
   };
 }

@@ -1,19 +1,33 @@
 import {readFileSync,existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {projectRoutes} from '../src/data/projectRoutes.ts';
+import {projectClipPath,projectVideoForId} from '../src/data/projectVideos.ts';
 const output=process.argv[2]||'dist';
 const status=JSON.parse(readFileSync(`${output}/launch-status.json`,'utf8'));
 for(const project of projectRoutes){
   const html=readFileSync(`${output}/projects/${project.slug}/index.html`,'utf8');
   assert.ok(html.includes(`<title>${project.title.replaceAll('&','&amp;')} — Ashish Ranjan</title>`));
-  assert.match(html,/property="og:image" content="https:\/\/[^"]+\/social-preview\.png\?v=2"/);
+  const clip=projectVideoForId(project.id);
+  const hasCasePreview=clip && clip.placement!=='supporting' && clip.width/clip.height>=1.5;
+  const preview=hasCasePreview ? projectClipPath(clip,'webp') : '/social-preview.png?v=2';
+  const previewUrl=status.canonicalOrigin+preview;
+  assert.ok(html.includes(`property="og:image" content="${previewUrl}"`));
+  assert.ok(html.includes(`name="twitter:image" content="${previewUrl}"`));
+  if(hasCasePreview){
+    const asset=readFileSync(output+preview);
+    assert.equal(asset.subarray(8,12).toString(),'WEBP');
+    assert.ok(html.includes(`property="og:image:width" content="${clip.width}"`));
+    assert.ok(html.includes(`property="og:image:height" content="${clip.height}"`));
+  }
+  assert.ok(html.includes('property="og:image:alt"'));
+  assert.ok(html.includes('name="twitter:image:alt"'));
   assert.ok(html.includes(`property="og:title" content="${project.title.replaceAll('&','&amp;')} — Ashish Ranjan"`));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(html.includes('application/ld+json'));
   assert.ok(html.includes('href="/favicon.svg"'));
   assert.ok(!html.includes('/assets/index-'),'case pages must render without the app bundle');
-  if(status.publicOriginConfigured)assert.ok(html.includes('rel="canonical"'));
-  if(status.publicOriginConfigured)assert.ok(html.includes(`/projects/${project.slug}/" />`),'project canonical must name its own path');
+  assert.ok(html.includes(`rel="canonical" href="${status.canonicalOrigin}/projects/${project.slug}/"`));
+  assert.ok(html.includes(`property="og:url" content="${status.canonicalOrigin}/projects/${project.slug}/"`));
   if(status.searchIndexing)assert.ok(html.includes('name="robots" content="index,follow"'));
   else assert.ok(html.includes('name="robots" content="noindex,follow"'));
 }
