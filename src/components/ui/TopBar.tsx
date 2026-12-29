@@ -31,7 +31,9 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
       <nav className={styles.controls} aria-label="Portfolio View Controls" inert={!!state.activeExhibitId || state.isDirectMenuOpen || !!panel}>
         <button className={`${styles.button} ${styles.aboutButton}`} onClick={event=>openPanel('about',event.currentTarget)} aria-haspopup="dialog">About</button>
         <button className={`${styles.button} ${styles.servicesButton}`} onClick={event=>openPanel('services',event.currentTarget)} aria-haspopup="dialog">Services</button>
-        <button className={styles.button} onClick={event=>openPanel('settings',event.currentTarget)} aria-label="Studio settings" aria-haspopup="dialog"><span aria-hidden="true">☷</span><span className={styles.btnLabel}>Settings</span></button>
+        <button className={styles.button} onClick={event=>openPanel('settings',event.currentTarget)} aria-label="Studio settings" aria-haspopup="dialog"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M4 7h8m4 0h4M4 12h3m4 0h9M4 17h11m4 0h1"/><circle cx="14" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>
+        </svg><span className={styles.btnLabel}>Settings</span></button>
         {/* Direct Navigation Button */}
         <button
           id="direct-portfolio-btn"
@@ -62,9 +64,6 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
           title={!state.webglSupported ? '3D Studio unavailable (WebGL 2.0 unsupported in this environment)' : `Switch to ${state.viewMode === '3d' ? '2D Gallery' : '3D Studio'} view`}
           aria-label={!state.webglSupported ? '3D Studio unavailable: WebGL 2.0 is not supported in this browser' : `Switch to ${state.viewMode === '3d' ? '2D Gallery' : '3D Studio'} view`}
         >
-          <span className={styles.icon} aria-hidden="true">
-            {state.webglSupported && state.viewMode === '3d' ? '◈' : '☷'}
-          </span>
           <span className={styles.btnLabel}>
             {!state.webglSupported
               ? 'View: 2D (3D Unavailable)'
@@ -77,7 +76,7 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
               ? '2D Only'
               : state.viewMode === '3d'
               ? 'Gallery'
-              : '3D'}
+              : 'Studio'}
           </span>
         </button>
 
