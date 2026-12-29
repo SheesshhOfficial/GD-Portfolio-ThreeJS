@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { projectRoutes, projectPath, relatedPropHuntProjects } from '../src/data/projectRoutes.ts';
 import { featuredProjects } from '../src/data/featuredProjects.ts';
-import { projectVideoForId } from '../src/data/projectVideos.ts';
+import { projectClipPath, projectVideoForId, supplementalProjectVideoForId } from '../src/data/projectVideos.ts';
 
 const dist = process.argv[2] || 'dist';
 const resume = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
@@ -37,6 +37,21 @@ for (const { id, slug } of projectRoutes) {
   assert(page.includes('<h2>Contribution and credits</h2>'), `Missing contribution and credits for ${slug}`);
   assert(page.includes('href="/"'), `Missing return link for ${slug}`);
   assert(page.includes(`href="/${resume}"`), `Missing résumé link for ${slug}`);
+  const recordings = [projectVideoForId(id), supplementalProjectVideoForId(id)].filter(Boolean);
+  assert.equal([...page.matchAll(/<video controls playsinline preload="none"/g)].length, recordings.length, `Recording playback must be opt-in: ${slug}`);
+  assert(!/<video[^>]*autoplay/i.test(page), `Unexpected autoplay: ${slug}`);
+  for (const clip of recordings) {
+    const mp4 = projectClipPath(clip, 'mp4');
+    assert(page.includes(`<source src="${mp4}" type="video/mp4">`));
+    assert(page.includes(`<a href="${mp4}">`), `Missing direct media fallback: ${slug}`);
+  }
+  const selected = ['EX-PH-TRANSFORM','EX-UO-DEPOT','EX-NT-LEARNING'].includes(id);
+  assert.equal(page.includes('id="case-implementation"'), selected, `Unexpected technical breakdown: ${slug}`);
+  assert(page.includes('href="#case-scope"') && page.includes('id="case-scope"'));
+  if (id === 'EX-UO-DEPOT') {
+    assert(page.includes('>Related recording</h2>') && !page.includes('>Recorded evidence</h2>'));
+    assert(page.indexOf('id="case-scope"') < page.indexOf('id="case-recording"'));
+  }
   const related = relatedPropHuntProjects(id);
   const relatedNav = page.match(/<nav aria-label="More from Sheeshh Prop Hunt">([\s\S]*?)<\/nav>/)?.[1];
   assert.equal(Boolean(relatedNav), Boolean(related.length), `Wrong related navigation for ${slug}`);

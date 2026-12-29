@@ -55,7 +55,11 @@ for (const { id, slug } of projectRoutes) {
     const video = projectClipPath(clip, 'mp4');
     for (const staticCase of [fallback, textCase]) {
       assert(staticCase.includes(`href="${video}"`), `Missing direct clip link for ${slug}`);
-      assert(!/<(?:video|source)\b/i.test(staticCase), `No-script visitors should download media only when they follow a link: ${slug}`);
+    }
+    assert(!/<(?:video|source)\b/i.test(textCase), `The text index must be link-only: ${slug}`);
+    assert(fallback.includes(`<source src="${video}" type="video/mp4">`), `Expected inline native player for ${slug}`);
+    for (const [player] of fallback.matchAll(/<video\b[^>]*>/gi)) {
+      assert(player.includes('preload="none"') && !player.includes('autoplay'), `Playback must be opt-in: ${slug}`);
     }
     if (clip.assetRevision) {
       assert.equal(clip.assetRevision, Object.hasOwn(legacyMediaPairs, slug) ? legacyMediaPairs[slug].revision : undefined,

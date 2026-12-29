@@ -1,13 +1,22 @@
 import { PortfolioIcon } from './PortfolioIcon';
 import { useRef, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
 import { featuredProjects } from '../../data/featuredProjects';
 import { portfolioEmailLink, portfolioLinkedIn } from '../../data/contact';
 import { projectForId, projectPath } from '../../data/projectRoutes';
 import { ProjectArtwork } from './ProjectArtwork';
+import { ProjectVideo, type ProjectVideoHandle } from './ProjectVideo';
 import { projectClipPath, projectVideoForId } from '../../data/projectVideos';
 import './PortfolioGallery.css';
+
+const featuredDemoId = 'EX-PH-TRANSFORM';
+const featuredDemo = projectVideoForId(featuredDemoId);
+
+function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
 
 const categories = ['All work', 'Gameplay systems', 'Technical art', '3D pipeline'];
 
@@ -16,6 +25,23 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   const filter = state.galleryFilter;
   const [query, setQuery] = useState('');
   const [recordedOnly, setRecordedOnly] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const demoLink = useRef<HTMLAnchorElement>(null);
+  const demoSection = useRef<HTMLElement>(null);
+  const demoPlayer = useRef<ProjectVideoHandle>(null);
+  const closeDemo = () => {
+    setDemoOpen(false);
+    demoLink.current?.focus();
+  };
+  const watchDemo = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    // Mount only on request and call play within the original click gesture.
+    if (!demoOpen) flushSync(() => setDemoOpen(true));
+    demoSection.current?.scrollIntoView({ block: 'start' });
+    demoPlayer.current?.playOrFocus();
+  };
+
   const search = useRef<HTMLInputElement>(null);
   const clearSearch = () => { setQuery(''); search.current?.focus(); };
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -36,8 +62,13 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   };
 
   const openProject = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!isPlainClick(event)) return;
     event.preventDefault();
+    if (demoSection.current?.contains(event.currentTarget)) {
+      // Keep the trigger in the DOM when the case closes and restores focus.
+      demoLink.current?.focus({ preventScroll: true });
+    }
+    setDemoOpen(false);
     dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: id });
   };
   return (
@@ -48,11 +79,30 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
         <p>I build gameplay systems in Unity and Unreal. See two Marathi learning games, a tested local multiplayer mechanic, and how the systems work.</p>
       </div>
       <div className="gallery-intro-actions">
-        <a className="gallery-tour gallery-primary-link" href="/portfolio-media/project-clips/prop-disguise.mp4">Watch Prop Hunt demo <PortfolioIcon /></a>
+        {featuredDemo && <a className="gallery-tour gallery-primary-link" ref={demoLink} href={projectClipPath(featuredDemo, 'mp4')}
+          aria-expanded={demoOpen} aria-controls={demoOpen ? 'featured-demo' : undefined} onClick={watchDemo}>Watch Prop Hunt demo <PortfolioIcon /></a>}
         <a className="gallery-tour" href="#selected-work">Selected work <PortfolioIcon direction="down" /></a>
         <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Résumé (PDF) <PortfolioIcon direction="down" /></a>
         <a className="gallery-tour gallery-contact-link" href={portfolioEmailLink}>Email Ashish <PortfolioIcon /></a>
       </div>
+      {featuredDemo && demoOpen && !blocked && (
+        <section ref={demoSection} id="featured-demo" className="gallery-proof" aria-labelledby="featured-demo-title" onKeyDown={event => {
+          if (event.key !== 'Escape' || document.fullscreenElement) return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeDemo();
+        }}>
+          <div className="gallery-proof-heading">
+            <h2 id="featured-demo-title">Prop Hunt demo</h2>
+            <button type="button" onClick={closeDemo}>Close demo</button>
+          </div>
+          <ProjectVideo clip={featuredDemo} ref={demoPlayer} />
+          <nav className="gallery-proof-links" aria-label="Prop Hunt demo links">
+            <a href={projectPath(featuredDemoId)} onClick={event => openProject(event, featuredDemoId)}>Read the full case study <PortfolioIcon /></a>
+            <a href={projectClipPath(featuredDemo, 'mp4')}>Open MP4 directly <PortfolioIcon /></a>
+          </nav>
+        </section>
+      )}
       <section id="selected-work" className="gallery-featured-section" aria-labelledby="gallery-featured-title">
         <div className="gallery-featured-heading">
           <h2 id="gallery-featured-title">Selected work</h2>

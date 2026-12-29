@@ -2,10 +2,10 @@ import type {Plugin,ResolvedConfig} from 'vite';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {projectRoutes,relatedPropHuntProjects} from '../src/data/projectRoutes';
-import {projectClipPath,projectVideoForId} from '../src/data/projectVideos';
+import {projectClipPath,projectVideoForId,supplementalProjectVideoForId,type ProjectVideo} from '../src/data/projectVideos';
 import {portfolioEmailLink} from '../src/data/contact';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
-import { plainContribution, plainFeaturedProjects, plainFeaturedProof, plainProjectVideo, plainWorkPage } from './plainWork';
+import { plainContribution, plainFeaturedProjects, plainFeaturedProof, plainWorkPage } from './plainWork';
 
 const publicSiteOrigin='https://gd-portfolio-omega.vercel.app';
 const homeTitle='Ashish Ranjan — Gameplay Programmer | Unity & Unreal';
@@ -29,6 +29,17 @@ function metadata(title:string,description:string,path:string,origin:string,inde
     ${url?`<meta property="og:url" content="${url}" /><link rel="canonical" href="${url}" />`:''}
     <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,...(url?{url}:{}),about:{'@type':'Person',name:'Ashish Ranjan',jobTitle:'Gameplay Programmer',sameAs:['https://github.com/SheesshhOfficial','https://www.linkedin.com/in/sheesshh/']}}).replace(/</g,'\\u003c')}</script>`;
 }
+const selectedBreakdowns: ReadonlySet<string> = new Set(['EX-PH-TRANSFORM', 'EX-UO-DEPOT', 'EX-NT-LEARNING']);
+const renderRecording = (clip: ProjectVideo) => {
+  const mp4=escape(projectClipPath(clip,'mp4'));
+  return `<figure class="case-recording" style="--recording-width:${Math.round(480 * clip.width / clip.height)}px">
+    <figcaption><strong>${escape(clip.label)}</strong><p>${escape(clip.caption)}</p></figcaption>
+    <video controls playsinline preload="none" width="${clip.width}" height="${clip.height}" poster="${escape(projectClipPath(clip,'webp'))}" aria-label="${escape(clip.label)}">
+      <source src="${mp4}" type="video/mp4">
+    </video>
+    <a href="${mp4}">Open ${escape(clip.label)} (MP4)</a>
+  </figure>`;
+};
 export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
   let config:ResolvedConfig;
   const origin=rawOrigin.trim().replace(/\/$/,'');
@@ -53,7 +64,19 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
         const related=relatedPropHuntProjects(project.id);
         const relatedList=related.length ? `<nav aria-label="More from Sheeshh Prop Hunt"><h2>More from Sheeshh Prop Hunt</h2><ul>${related.map(route=>`<li><a href="/projects/${route.slug}/">${escape(EXHIBITS_MAP[route.id].shortTitle ?? route.title)}</a></li>`).join('')}</ul></nav>` : '';
         const clip=projectVideoForId(project.id);
-        const poster=clip ? `<img class="case-poster" src="${escape(projectClipPath(clip, 'webp'))}" width="${clip.width}" height="${clip.height}" alt="${escape(clip.label)} still">` : '';
+        const recordings=[clip,supplementalProjectVideoForId(project.id)].map(item=>item?renderRecording(item):'').join('');
+        const breakdown=selectedBreakdowns.has(project.id) && exhibit.steps.length
+          ? `<section class="implementation" aria-labelledby="case-implementation"><h2 id="case-implementation" tabindex="-1">Technical breakdown</h2>
+            <ol>${exhibit.steps.slice(0,3).map(step=>`<li><h3>${escape(step.title.replace(/^Step \d+: /,''))}</h3><p>${escape(step.desc)}</p></li>`).join('')}</ol></section>`
+          : '';
+        const depotAcceptance=project.id==='EX-UO-DEPOT' ? exhibit.evidenceLinks?.find(link=>link.label==='Read native acceptance notes') : undefined;
+        const quickLinks=[
+          ...(depotAcceptance ? [`<a href="${escape(depotAcceptance.href)}">Co-op test results</a>`] : []),
+          ...(clip?.placement==='supporting' ? [] : recordings ? ['<a href="#case-recording">Watch the recording</a>'] : []),
+          ...(breakdown ? ['<a href="#case-implementation">Technical breakdown</a>'] : []),
+          '<a href="#case-scope">Evidence and scope</a>',
+          ...(clip?.placement==='supporting' ? ['<a href="#case-recording">Related recording</a>'] : []),
+        ];
         const chapterTitle=related.length ? ' · Sheeshh Prop Hunt' : '';
         const title=`${project.title} — Ashish Ranjan`;
         const projectHeading=`<h1>${escape(project.title)}</h1><p class="subtitle">${escape(exhibit.subtitle)}</p>`;
@@ -73,16 +96,23 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           .label{font-size:.82rem;font-weight:650;color:#4c5d43}.subtitle{font-size:1.08rem;color:#4c5d43}
           h2{font-size:1.25rem;margin:1.55rem 0 .4rem}p{margin:.25rem 0 .7rem}ul{padding-left:1.2rem}
           .watch{background:#fafaf4;border:1px solid #aeb9a2;padding:1rem;border-radius:.4rem;margin-top:1.4rem}
-          .watch h2{margin:.2rem 0 .5rem}.case-poster{display:block;width:min(100%,48rem);height:auto;border-radius:.3rem}
+          .watch h2{margin:.2rem 0 .5rem}.case-recording{margin:1rem 0 0}.case-recording+.case-recording{border-top:1px solid #aeb9a2;padding-top:1rem}
+          .case-recording video{display:block;width:min(100%,var(--recording-width));max-width:100%;height:auto;background:#161912;border-radius:.3rem}
+          .case-recording figcaption{max-width:62ch}.case-recording figcaption p{margin:.35rem 0 .7rem}
+          .case-jumps{display:flex;flex-wrap:wrap;gap:0 1rem;margin-top:.6rem}.case-jumps a{display:inline-flex;align-items:center;min-height:44px}
+          .implementation ol{padding-inline-start:1.45rem}.implementation h3{font-size:1.02rem;margin:.7rem 0 .15rem}
           .skip:not(:focus){position:absolute;clip:rect(0,0,0,0)}.skip:focus{display:inline-block;margin:1rem}
           </style></head><body><a class="skip" href="#case-title">Skip to project</a><main>
           <nav class="shortcuts" aria-label="Portfolio links"><a href="/">Back to portfolio</a><a href="/work/">All projects</a><a href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf">Résumé (PDF)</a><a href="${escape(portfolioEmailLink)}">Email Ashish</a></nav>
           <article aria-labelledby="case-title">
           <header><p class="label">${escape(exhibit.engine)} · ${escape(exhibit.badgeLabel)}${chapterTitle}</p>${projectHeading.replace('<h1>', '<h1 id="case-title" tabindex="-1">')}</header>
           <h2>Project overview</h2><p>${escape(exhibit.summary)}</p>
+          <nav class="case-jumps" aria-label="On this page">${quickLinks.join('')}</nav>
           ${plainContribution(exhibit,'h2')}
-          ${clip?`<section class="watch" aria-labelledby="case-recording"><h2 id="case-recording">Recorded evidence</h2>${poster}${plainProjectVideo(project.id)}</section>`:''}
-          <h2>Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceIntro?`<p>${escape(exhibit.evidenceIntro)}</p>`:''}${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}
+          ${recordings && clip?.placement!=='supporting' ? `<section class="watch" aria-labelledby="case-recording"><h2 id="case-recording" tabindex="-1">Recorded evidence</h2>${recordings}</section>` : ''}
+          ${breakdown}
+          <h2 id="case-scope" tabindex="-1">Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceIntro?`<p>${escape(exhibit.evidenceIntro)}</p>`:''}${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}
+          ${recordings && clip?.placement==='supporting' ? `<section class="watch" aria-labelledby="case-recording"><h2 id="case-recording" tabindex="-1">Related recording</h2>${recordings}</section>` : ''}
           ${relatedList}</article></main></body></html>`;
         const directory=resolve(output,'projects',project.slug);mkdirSync(directory,{recursive:true});writeFileSync(resolve(directory,'index.html'),page);
       }

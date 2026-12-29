@@ -1,8 +1,12 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { projectClipPath, type ProjectVideo as ProjectVideoData } from '../../data/projectVideos';
 import styles from './ExhibitCard.module.css';
 
-export function ProjectVideo({ clip }: { clip: ProjectVideoData }) {
+export interface ProjectVideoHandle {
+  playOrFocus: () => void;
+}
+
+export function ProjectVideo({ clip, ref }: { clip: ProjectVideoData; ref?: Ref<ProjectVideoHandle> }) {
   const projectVideoCaption = useId();
   const player = useRef<HTMLVideoElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
@@ -30,6 +34,13 @@ export function ProjectVideo({ clip }: { clip: ProjectVideoData }) {
       // If playing is disallowed, native controls remain available.
     });
   };
+  useImperativeHandle(ref, () => ({
+    playOrFocus: () => {
+      if (loaded) player.current?.focus({ preventScroll: true });
+      else play();
+    },
+  }), [loaded, source]);
+
   const fail = () => {
     setLoaded(false);
     setHasError(true);

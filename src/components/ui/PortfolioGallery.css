@@ -84,3 +84,15 @@
   .gallery-index{margin-top:1.15rem}
   .gallery-filter-bar .gallery-filters{flex-basis:100%}
 }
+
+/* Show the playable proof in place without requesting video on arrival. */
+.gallery-proof{box-sizing:border-box;max-width:48rem;margin:1rem 0 1.5rem;padding:clamp(.75rem,2vw,1.25rem);border:1px solid #aab89a;border-radius:4px;background:#f8f8f0;scroll-margin-block-start:5rem}
+.gallery-proof-heading,.gallery-proof-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.2rem .75rem}
+.gallery-proof-heading h2{font-size:clamp(1.15rem,3vw,1.5rem);margin:0}
+.gallery-proof-heading button,.gallery-proof-links a{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;color:#354b2d;font:inherit;font-size:.875rem}
+.gallery-proof-heading button{padding:.4rem .6rem;background:transparent;border:1px solid #aab89a;border-radius:4px;cursor:pointer}
+.gallery-proof-heading button:hover{background:#e8eddd}
+.gallery-proof-links a{text-underline-offset:.2em}
+.gallery-proof :focus-visible{outline:2px solid #516840;outline-offset:3px}
+.gallery-proof figure{margin:.6rem 0 .25rem}
+.gallery-proof figcaption{display:grid;gap:.3rem;padding:.55rem 0;color:#46563d;font-size:.86rem;line-height:1.55}
