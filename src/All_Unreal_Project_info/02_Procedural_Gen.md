@@ -1,23 +1,28 @@
-> Current survey: 2026-10-11. Ashish confirms the included project folders are his workspaces. File presence and source inspection do not establish individual asset authorship, successful runtime, release status or commercial delivery. Older narrative below is retained as reference; current-inventory.json and 08_Current_Survey.md take precedence.
+> Current survey: 2026-10-11. Ashish confirms the included project folders are his workspaces. File presence and source inspection do not establish individual asset authorship, successful runtime, release status or commercial delivery. This is an archival source note. The [source survey](08_Current_Survey.md) records the October inspection; the current portfolio cases below distinguish that inspection from later runtime tests.
 
-# Procedural_Gen — Procedural Dungeon Generator with Steam Multiplayer
+# Procedural_Gen: Dungeon Generation and Local Multiplayer
 
 **Engine:** Unreal Engine 5.8
 **Path:** `G:\Unreal Projects\Procedural_Gen\`
 **Project File:** `Procedural_Gen.uproject`
 **Disk Size:** ~17.2 GB
 **Module Type:** Runtime C++ Module (`LoadingPhase: PreDefault`)
-**Status:** Active development — significant C++ authorship
+**Evidence status:** Unreal workspace confirmed by Ashish; source inspected. Individual code contributions and third-party asset credits are not documented here.
 
 ---
 
 ## Project Summary
 
-A procedural dungeon generation game with Steam multiplayer lobby support, built on UE 5.8. Features a C++ room-based generation algorithm that spawns diverse dungeon rooms from a template library, handles collision trials, and caps open doorways. Includes a full Steam session management subsystem and a server browser with lobby codes.
+The Unreal Engine 5.8 source contains a C++ room generator, a session subsystem with Steam-related code, and server-browser widgets. Code inspection does not establish a successful Steam session.
+
+### Current evidence
+
+- [Procedural Dungeon Generation](https://gd-portfolio-omega.vercel.app/projects/procedural-dungeons/): three recorded local layouts. Separate same-PC host and guest checks matched 42 room transforms in one layout and 43 in another. These checks do not establish overlap-free layouts or generation performance.
+- [Local Multiplayer & Direct-IP Rejoin](https://gd-portfolio-omega.vercel.app/projects/multiplayer-lobbies/): one same-PC test showed host movement on the guest; another showed the guest leave and rejoin by Direct IP. Steam discovery, matchmaking, and separate-PC play were not verified.
 
 ---
 
-## C++ Source File Tree (42 Files)
+## Selected C++ Source Files
 
 ```
 Source/
@@ -57,18 +62,18 @@ Source/
 
 The dungeon generator spawns a starter room and then iteratively places rooms at open exit points using a **multi-candidate trial placement algorithm**:
 
-1. Shuffle all 10 room classes into a randomized trial list
+1. Shuffle the configured room-class pool into a randomized trial list; its size is not fixed
 2. Try each candidate at the current exit via `SpawnRoomAtExit(ExitPoint, CandidateClass, bCheckCollision=true)`
 3. If no collision: keep the room, collect its exits, continue
 4. If collision: `RemoveOverlappingRooms()` destroys it and tries the next candidate
-5. If all 10 candidates fail: try the `CapRoomClass` (5m x 5m dead-end room)
-6. If the cap also fails: leave the exit blank (consumed/obstructed)
-7. When `RoomAmount <= 0`: cap all remaining open exits
+5. If all candidates fail: try the resolved close-wall fallback with collision checking disabled
+6. If no fallback can be placed, the opening can remain uncapped
+7. When expansion ends, attempt to cap the remaining open exits
 
 **Key properties:**
 ```cpp
 TSubclassOf<ARB_Dungeon001> StarterRoom;
-TArray<TSubclassOf<ARoomBase>> RoomsToBeSpawned;  // 10 diverse room types
+TArray<TSubclassOf<ARoomBase>> RoomsToBeSpawned;  // Configurable room-class pool
 TSubclassOf<ARoomBase> CloseWall;                  // Wall sealer
 TSubclassOf<ARoomBase> CapRoomClass;               // 5x5m dead-end cap
 TSubclassOf<ARoomBase> EndRoom;                    // Legacy alias
@@ -116,9 +121,9 @@ All dungeon rooms inherit from this. Key design:
 
 ## Core System: Multiplayer Sessions Subsystem
 
-### UMultiplayerSessionsSubsystem — Steam Lobby Manager
+### UMultiplayerSessionsSubsystem — Session Code
 
-A persistent `UGameInstanceSubsystem` (lives for the entire game session) managing all Steam lobby operations.
+The inspected `UGameInstanceSubsystem` exposes session operations and Steam-related helpers. The signatures below are an archival source listing, not runtime test results.
 
 **Blueprint-callable interface:**
 ```cpp
@@ -132,8 +137,8 @@ FString GetActiveSteamUsername() const;
 bool IsSteamActive() const;
 int64 GetCurrentSteamLobbyID() const;
 FString GetCurrentLobbyCode() const;
-void JoinLobbyByCode(const FString& InCode);          // 5-char room code or direct IP fallback
-static FString GenerateLobbyCode();                    // Random 6-char alphanumeric
+void JoinLobbyByCode(const FString& InCode);          // Lobby code or direct IP fallback
+static FString GenerateLobbyCode();                    // Generates a lobby code
 void LeaveLobby();
 ```
 
@@ -163,7 +168,7 @@ int32 SearchResultIndex;
 - **OnlineSubsystem:** Steam
 - **Session features:** Create, Find, Join, Destroy, Leave, Direct IP, Room Codes
 - **Steam API features:** Friends overlay, Invite overlay, Persona name, Lobby ID
-- **Lobby codes:** Random 6-char codes embedded as Steam lobby metadata, searchable across all public lobbies
+- **Lobby codes:** Metadata and filtering code are present. Code length and discoverability are not established by the recorded tests.
 - **Fallback:** Direct IP connection (`"IP:Port"` string format)
 
 ---
@@ -185,4 +190,4 @@ int32 SearchResultIndex;
 - Wall height: **400 cm** total (300cm ceiling clearance)
 - Room footprints range from **8m x 6m** to **14m x 10m**
 - Materials: `MI_Wall` and `MI_Floor` with auto UV tiling per room size
-- The generator uses multi-candidate trial placement to maximize variety while avoiding spatial overlap
+- The generator uses multi-candidate trial placement to vary layouts and reject overlapping ordinary candidates; fallback caps do not run that same check
