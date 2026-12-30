@@ -14,3 +14,8 @@
 .media-file{display:inline-flex;align-items:center;min-height:44px;margin-top:.15rem;font-size:.85rem;font-weight:670}
 
 .block:focus-visible,.media-feature:focus-visible{outline:3px solid var(--lime);outline-offset:4px}.media-feature{scroll-margin-top:1rem}
+/* The compact text links still need a comfortable hit area on touch screens. */
+@media(pointer:coarse),(max-width:760px){
+  .bar nav a,.actions a,.jump a,.footer a{display:inline-flex;align-items:center;min-height:44px}
+  .bar nav,.actions,.jump{row-gap:0}
+}
