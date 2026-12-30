@@ -1,4 +1,4 @@
-import { projectForId, projectRoutes } from '../src/data/projectRoutes';
+import { projectForId, projectRoutes, propHuntGamePath } from '../src/data/projectRoutes';
 import { featuredProjects } from '../src/data/featuredProjects';
 import { EXHIBITS_MAP } from '../src/data/exhibits';
 import { projectClipPath, projectVideoForId, supplementalProjectVideoForId } from '../src/data/projectVideos';
@@ -36,7 +36,7 @@ export function plainFeaturedProof(): string {
   return `<figure class="plain-proof">
     <img src="${escape(projectClipPath(clip, 'webp'))}" width="${clip.width}" height="${clip.height}" alt="Wooden crate disguise in the Unreal Engine test scene">
     <figcaption><p><strong>Prop Hunt · Replicated disguises</strong><br>Watch a cone become a crate. In the same-PC test, both players saw the same disguise.</p>
-    <a href="${escape(projectClipPath(clip, 'mp4'))}">Watch the disguise demo (MP4)</a></figcaption>
+    <p><a href="${propHuntGamePath}">Explore the full Prop Hunt game</a><br><a href="${escape(projectClipPath(clip, 'mp4'))}">Watch the disguise demo (MP4)</a></p></figcaption>
   </figure>`;
 }
 

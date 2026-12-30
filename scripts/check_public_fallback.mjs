@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { projectRoutes, projectPath, relatedPropHuntProjects } from '../src/data/projectRoutes.ts';
+import { projectRoutes, projectPath, propHuntGamePath, relatedPropHuntProjects } from '../src/data/projectRoutes.ts';
 import { featuredProjects } from '../src/data/featuredProjects.ts';
 import { projectClipPath, projectVideoForId, supplementalProjectVideoForId } from '../src/data/projectVideos.ts';
 
@@ -79,6 +79,7 @@ for (const page of [home, work]) {
   const proof = page.match(/<figure class="plain-proof">([\s\S]*?)<\/figure>/)?.[1] ?? '';
   assert(proof.includes('src="/portfolio-media/project-clips/prop-disguise.webp"'));
   assert(proof.includes('href="/portfolio-media/project-clips/prop-disguise.mp4"'));
+  assert(proof.includes(`href="${propHuntGamePath}">Explore the full Prop Hunt game</a>`));
   assert(page.indexOf('Watch the disguise demo') < page.indexOf('Selected projects'));
   assert(!/<video\b/i.test(page));
 }
