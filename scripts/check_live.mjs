@@ -79,6 +79,12 @@ assert(!/<script\b/i.test(textIndex), 'Text index unexpectedly returned an app s
 assert.equal((textIndex.match(/<article id=/g) || []).length, projectRoutes.length);
 if (compare) assert.equal(textIndex, await readFile('dist/work/index.html', 'utf8'), 'Live text index differs from this local build.');
 
+const propHunt = (await get('/games/prop-hunt/', /text\/html/i)).toString('utf8');
+assert(propHunt.includes('<title>Prop Hunt | Game Showcase by Ashish Ranjan</title>'));
+assert(propHunt.includes('How a round plays') && propHunt.includes('/projects/prop-disguise/'));
+await get('/games/prop-hunt/showcase.css', /text\/css/i);
+await get('/games/prop-hunt/prop-hunt-trailer.mp4', /^video\/mp4/i);
+
 const pdf = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
 const pdfResponse = await get('/' + pdf, /application\/pdf/i);
 assert.deepEqual(pdfResponse, await readFile('public/' + pdf),

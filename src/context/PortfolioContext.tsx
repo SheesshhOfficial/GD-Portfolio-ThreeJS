@@ -34,18 +34,21 @@ function viewForUrl(url: URL): PortfolioState['viewMode'] {
   return url.searchParams.get('view') === 'studio' ? '3d' : '2d';
 }
 
+const resumePropHuntCabinet = window.location.pathname === '/' &&
+  viewForUrl(new URL(window.location.href)) === '3d' && window.history.state?.portfolioGameReturn === true;
+
 const initialState: PortfolioState = {
   viewMode: viewForUrl(new URL(window.location.href)),
   activeExhibitId: projectForPath(window.location.pathname)?.id || null,
   isDirectMenuOpen: false,
   isReducedMotion: checkInitialReducedMotion(),
   webglSupported: true,
-  cameraFocus: getStationForExhibit(projectForPath(window.location.pathname)?.id||null),
-  isEntranceActive: !checkInitialReducedMotion(),
+  cameraFocus: resumePropHuntCabinet ? stationForTourStep(0) : getStationForExhibit(projectForPath(window.location.pathname)?.id||null),
+  isEntranceActive: !resumePropHuntCabinet && !checkInitialReducedMotion(),
   isBreakdownOpen: false,
   quality: preferences.quality,
   motionPaused: preferences.motionPaused,
-  tourStep: null,
+  tourStep: resumePropHuntCabinet ? 0 : null,
   galleryFilter: 0,
 };
 
@@ -159,6 +162,10 @@ const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [state, send] = useReducer(portfolioReducer, initialState);
   const dispatch=useCallback((action:PortfolioAction)=>{
+    if ((action.type === 'SET_TOUR_STEP' || action.type === 'SET_VIEW_MODE') && window.history.state?.portfolioGameReturn) {
+      const {portfolioGameReturn: _, ...rest} = window.history.state;
+      window.history.replaceState(rest, '');
+    }
     if(action.type==='SET_ACTIVE_EXHIBIT'){
       const url=new URL(window.location.href);
       const depth=projectHistoryDepth();

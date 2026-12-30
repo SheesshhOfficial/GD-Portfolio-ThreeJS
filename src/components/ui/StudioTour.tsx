@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { featuredProjects } from '../../data/featuredProjects';
-import { projectPath } from '../../data/projectRoutes';
+import { projectPath, propHuntGamePath } from '../../data/projectRoutes';
 import { PortfolioIcon } from './PortfolioIcon';
 import './StudioTour.css';
 
 const chapters = [
   {
     project: featuredProjects[0],
-    title: 'One disguise, two players.',
-    text: 'Watch a cone become a crate. Both local Unreal players saw the same disguise, and the allowance dropped from ten to nine.',
+    title: 'Hide in plain sight.',
+    text: 'Explore the full Prop Hunt game: how a round plays, native gameplay, and the skills behind the prototype.',
   },
   {
     project: featuredProjects[1],
@@ -96,8 +96,12 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
         <p>{chapter.text}</p>
       </div>
       {!state.webglSupported && <p className="arcade-tour-fallback">The 3D room isn’t available on this device. You can still open each project.</p>}
-      <a className="arcade-tour-open" href={projectPath(chapter.project.id)} onClick={event => {
+      <a className="arcade-tour-open" href={step === 0 ? propHuntGamePath : projectPath(chapter.project.id)} onClick={event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (step === 0) {
+          window.history.replaceState({...window.history.state, portfolioGameReturn: true}, '');
+          return;
+        }
         event.preventDefault();
         restoreFocus.current = false;
         dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: chapter.project.id });

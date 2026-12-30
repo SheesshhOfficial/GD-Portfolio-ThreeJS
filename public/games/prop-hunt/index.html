@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prop Hunt | Game Showcase by Ashish Ranjan</title>
+<meta name="description" content="Explore the Prop Hunt Unreal prototype: how a round works, real gameplay, and six technical breakdowns.">
+<link rel="canonical" href="https://gd-portfolio-omega.vercel.app/games/prop-hunt/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prop Hunt | Game Showcase by Ashish Ranjan">
+<meta property="og:description" content="Asymmetric hide-and-seek, real Unreal gameplay, and a breakdown of the game systems.">
+<meta property="og:image" content="https://gd-portfolio-omega.vercel.app/portfolio-media/project-clips/prop-disguise.webp">
+<meta property="og:url" content="https://gd-portfolio-omega.vercel.app/games/prop-hunt/">
+<link rel="stylesheet" href="/games/prop-hunt/showcase.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="bar"><div class="wrap bar-inner">
+<a class="brand" href="/?view=gallery">Ashish Ranjan<span>Gameplay portfolio</span></a>
+<nav aria-label="Portfolio"><a href="/?view=studio">Back to Arcade</a><a href="/work/">Skills archive</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<section class="hero" aria-labelledby="title">
+<div class="hero-copy">
+<p class="eyebrow">Arcade · Game 01</p>
+<h1 id="title">Prop Hunt<span>.</span></h1>
+<p class="lead">Hide in plain sight.<br>Hunt what doesn’t belong.</p>
+<p>An Unreal Engine multiplayer prototype about reading a room. One team disguises itself as ordinary props; the other has to spot what’s out of place before time runs out.</p>
+<ul class="tags" aria-label="Project details"><li>Unreal Engine</li><li>Asymmetric multiplayer</li><li>Prototype</li></ul>
+<div class="actions"><a class="primary" href="#trailer">Watch trailer</a><a href="#gameplay">Gameplay clips</a><a href="#systems">Explore the systems</a></div>
+</div>
+<figure class="hero-visual"><img src="/portfolio-media/project-clips/prop-disguise.webp" alt="A disguise test running in the Prop Hunt level" width="768" height="432" fetchpriority="high"><figcaption><span>01 / IN-ENGINE CAPTURE</span><span>Unreal Engine 5.9</span></figcaption></figure>
+</section>
+<nav class="jump" aria-label="On this page"><a href="#flow">How it plays</a><a href="#gameplay">Gameplay</a><a href="#systems">Technical breakdowns</a><a href="#evidence">Build and evidence</a></nav>
+<section class="block" id="flow" aria-labelledby="flow-title">
+<div class="section-head"><p class="eyebrow">01 / Game design</p><h2 id="flow-title">How a round plays</h2><p>Here’s the intended loop. The footage below shows individual systems rather than a complete match.</p></div>
+<ol class="flow">
+<li><span>01</span><h3>Get your role</h3><p>A match gives players one of two roles: hide as a prop or search as a hunter.</p></li>
+<li><span>02</span><h3>Blend in</h3><p>Hiders copy objects from the map. A decoy can divert attention; a taunt gives hunters an audio clue.</p></li>
+<li><span>03</span><h3>Read the room</h3><p>Hunters look for suspicious objects and use the firing mechanic to check their guesses while the round timer runs.</p></li>
+</ol>
+</section>
+<section class="block" id="gameplay" aria-labelledby="gameplay-title">
+<div class="section-head"><p class="eyebrow">02 / Native captures</p><h2 id="gameplay-title">See the game in action</h2><p>Recorded in Unreal. Clips are on demand and don't play automatically.</p></div>
+<figure class="media media-feature" id="trailer">
+<video controls playsinline preload="none" poster="/games/prop-hunt/prop-hunt-trailer.webp" aria-labelledby="trailer-caption"><source src="/games/prop-hunt/prop-hunt-trailer.mp4" type="video/mp4"></video>
+<figcaption id="trailer-caption"><h3>Prop Hunt · 29-second trailer</h3><p>A silent cut of real Unreal captures: prop swaps, decoy drops, hunter firing feedback, and separate checks of round start and timer reset. Not a continuous match.</p></figcaption>
+</figure>
+<div class="media-grid">
+<figure class="media"><video controls playsinline preload="none" poster="/portfolio-media/project-clips/prop-disguise.webp" aria-labelledby="disguise-caption"><source src="/portfolio-media/project-clips/prop-disguise.mp4" type="video/mp4"></video>
+<figcaption id="disguise-caption"><h3>Disguise in the level</h3><p>A cone becomes a crate, then a separate take shows a pottery disguise. The same-PC two-player test verified the crate swap and the allowance dropping from 10 to 9.</p></figcaption></figure>
+<figure class="media"><video controls playsinline preload="none" poster="/portfolio-media/project-clips/decoy-placement.webp" aria-labelledby="decoy-caption"><source src="/portfolio-media/project-clips/decoy-placement.mp4" type="video/mp4"></video>
+<figcaption id="decoy-caption"><h3>Decoy placement</h3><p>In-engine decoy drops. A separate same-PC check showed a sixth attempt leaving both players’ counts at five.</p></figcaption></figure>
+<figure class="media"><video controls playsinline preload="none" poster="/portfolio-media/project-clips/hunter-combat.webp" aria-labelledby="hunter-caption"><source src="/portfolio-media/project-clips/hunter-combat.mp4" type="video/mp4"></video>
+<figcaption id="hunter-caption"><h3>Hunter firing feedback</h3><p>The original muzzle flash fires on input. This clip doesn’t establish damage, hit replication, or elimination.</p></figcaption></figure>
+<figure class="media"><video controls playsinline preload="none" poster="/portfolio-media/project-clips/round-lifecycle-opening-reset.webp" aria-labelledby="round-caption"><source src="/portfolio-media/project-clips/round-lifecycle-opening-reset.mp4" type="video/mp4"></video>
+<figcaption id="round-caption"><h3>Round start and reset</h3><p>Two separate local checks show role assignment and a timer reset. This is not a start-to-finish match.</p></figcaption></figure>
+<figure class="media"><video controls playsinline preload="none" poster="/portfolio-media/project-clips/prop-disguise-textured-swaps.webp" aria-labelledby="variant-caption"><source src="/portfolio-media/project-clips/prop-disguise-textured-swaps.mp4" type="video/mp4"></video>
+<figcaption id="variant-caption"><h3>Egyptian Ruins disguises</h3><p>Two staged Unreal takes show textured obelisk and sarcophagus disguises. These takes demonstrate the visual swaps, not network replication.</p></figcaption></figure>
+<figure class="media"><img src="/games/prop-hunt/pause-menu.webp" alt="Actual Prop Hunt pause screen with Resume Game, Settings, Leave Session, and Quit to Desktop" width="960" height="540" loading="lazy">
+<figcaption><h3>In-game pause menu</h3><p>A native game screenshot from the public project’s UI check, shown in the Egyptian Ruins environment.</p></figcaption></figure>
+</div>
+</section>
+<section class="block" id="systems" aria-labelledby="systems-title">
+<div class="section-head"><p class="eyebrow">03 / Skills developed on this project</p><h2 id="systems-title">Under the hood</h2><p>These are technical breakdowns of Prop Hunt, not six separate games.</p></div>
+<div class="skills">
+<a href="/projects/prop-disguise/"><span>01 · Replication</span><strong>Replicated prop disguise</strong><p>Mesh swaps, a limited allowance and two local player views.</p></a>
+<a href="/projects/decoy-placement/"><span>02 · Gameplay state</span><strong>Decoy placement</strong><p>Spawn behavior and the five-decoy limit.</p></a>
+<a href="/projects/hunter-combat/"><span>03 · Feedback</span><strong>Hunter firing effect</strong><p>Input-to-effect timing and the original muzzle flash.</p></a>
+<a href="/projects/spatial-audio/"><span>04 · Audio</span><strong>Spatial taunt audio</strong><p>Left/right and near/far in an isolated stereo test.</p></a>
+<a href="/projects/round-lifecycle/"><span>05 · Game flow</span><strong>Round start and timer reset</strong><p>Role assignment and a separately observed timeout reset.</p></a>
+<a href="/projects/modular-characters/"><span>06 · Technical art</span><strong>Modular armor and emotes</strong><p>Native views of two assembled costumes and the evidence behind them.</p></a>
+</div>
+
+</section>
+<section class="block evidence" id="evidence" aria-labelledby="evidence-title">
+<div><p class="eyebrow">04 / Build and evidence</p><h2 id="evidence-title">What’s verified</h2><p>The game’s source and notes are public. No downloadable build is linked here.</p><a class="primary" href="https://github.com/SheesshhOfficial/PropHuntUnrealEngine">View source and technical notes</a></div>
+<dl><dt>Observed</dt><dd>Same-PC disguise and decoy checks, plus separate local captures for role assignment, reset, firing effects and costumes.</dd><dt>Not verified</dt><dd>Separate-PC play, live matchmaking, a full winner-to-rematch run, and damage replication.</dd><dt>Engine</dt><dd>The public project descriptor lists Unreal 5.7. Portfolio footage was recorded in Unreal 5.9.</dd></dl>
+</section>
+</main>
+<footer class="wrap footer"><span>Prop Hunt · Ashish Ranjan</span><a href="/?view=studio">Return to the Arcade</a></footer>
+</body>
+</html>

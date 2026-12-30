@@ -5,7 +5,7 @@ import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
 import { featuredProjects } from '../../data/featuredProjects';
 import { portfolioEmailLink, portfolioLinkedIn } from '../../data/contact';
-import { projectForId, projectPath } from '../../data/projectRoutes';
+import { projectForId, projectPath, propHuntGamePath } from '../../data/projectRoutes';
 import { ProjectArtwork } from './ProjectArtwork';
 import { ProjectVideo, type ProjectVideoHandle } from './ProjectVideo';
 import { projectClipPath, projectVideoForId } from '../../data/projectVideos';
@@ -98,7 +98,8 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           </div>
           <ProjectVideo clip={featuredDemo} ref={demoPlayer} />
           <nav className="gallery-proof-links" aria-label="Prop Hunt demo links">
-            <a href={projectPath(featuredDemoId)} onClick={event => openProject(event, featuredDemoId)}>Read the full case study <PortfolioIcon /></a>
+            <a href={propHuntGamePath}>View the full Prop Hunt game <PortfolioIcon /></a>
+            <a href={projectPath(featuredDemoId)} onClick={event => openProject(event, featuredDemoId)}>Read the disguise breakdown <PortfolioIcon /></a>
             <a href={projectClipPath(featuredDemo, 'mp4')}>Open MP4 directly <PortfolioIcon /></a>
           </nav>
         </section>
