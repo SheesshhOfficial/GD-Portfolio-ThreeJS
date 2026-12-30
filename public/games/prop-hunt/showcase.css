@@ -19,3 +19,5 @@
   .bar nav a,.actions a,.jump a,.footer a{display:inline-flex;align-items:center;min-height:44px}
   .bar nav,.actions,.jump{row-gap:0}
 }
+
+.clip-heading{display:flex;justify-content:space-between;align-items:baseline;gap:.4rem .85rem;flex-wrap:wrap}.clip-heading time{color:var(--olive);font-size:.8rem;font-weight:680;font-variant-numeric:tabular-nums;white-space:nowrap}
