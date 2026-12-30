@@ -18,3 +18,20 @@ document.querySelectorAll('[data-trailer-time]').forEach((link) => {
     trailer.play().catch(() => { /* Native playback controls remain available. */ });
   });
 });
+
+const players = [...document.querySelectorAll('main video')];
+players.forEach((player) => {
+  player.addEventListener('play', () => {
+    for (const other of players) {
+      if (other !== player && !other.paused) other.pause();
+    }
+  });
+});
+
+const optionalClips = document.querySelector('.extra-media');
+optionalClips?.addEventListener('toggle', () => {
+  if (optionalClips.open) return;
+  for (const player of optionalClips.querySelectorAll('video')) {
+    if (!player.paused) player.pause();
+  }
+});
