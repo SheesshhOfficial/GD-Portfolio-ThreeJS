@@ -96,7 +96,7 @@
 <ul class="contributions">
 <li><a href="/projects/prop-disguise/">Disguise replication</a><p>Server RPC for the disguise change. The local crate test checks that the two player views agree.</p></li>
 <li><a href="/projects/round-lifecycle/">Round and HUD logic</a><p>Round outcome rules, role indicators, and in-match HUD. The recorded check covers role assignment and timer reset, not the full results flow.</p></li>
-<li><a href="/projects/spatial-audio/">C++ voice-packet helper</a><p>The source exposes a helper to clear voice packets. The spatial-taunt recording is a separate test, not live voice-chat verification.</p></li>
+<li><a href="https://github.com/SheesshhOfficial/PropHuntUnrealEngine/blob/f2d58795ff410ba645dd278963e6565e236130e2/Source/SheeshhPropHuntYT/Private/VOIPLIB.cpp#L13-L43">C++ voice-packet helper</a><p>The helper calls Unreal’s voice interface to clear queued packets. The <a href="/projects/spatial-audio/">spatial-taunt recording</a> is a separate test, not live voice-chat verification.</p></li>
 </ul>
 <p class="credit-note">The environment, prop meshes, HUD art, and audio cues are not presented as original assets. Individual implementation credit for the other showcased systems isn’t specified here.</p>
 </section>
