@@ -83,6 +83,8 @@ if (compare) assert.equal(textIndex, await readFile('dist/work/index.html', 'utf
 const propHunt = (await get('/games/prop-hunt/', /text\/html/i)).toString('utf8');
 assert(propHunt.includes('<title>Prop Hunt | Game Showcase by Ashish Ranjan</title>'));
 assert(propHunt.includes('How a round plays') && propHunt.includes('/projects/prop-disguise/'));
+assert(propHunt.includes('Read what happens in the trailer') && propHunt.includes('Spatial taunt test'));
+assert(!/<video[^>]*\bautoplay\b/i.test(propHunt), 'Showcase videos should play only on request.');
 await get('/games/prop-hunt/showcase.css', /text\/css/i);
 await get('/games/prop-hunt/prop-hunt-trailer.mp4', /^video\/mp4/i);
 
