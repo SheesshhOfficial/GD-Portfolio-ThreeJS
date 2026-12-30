@@ -31,13 +31,13 @@
 </div>
 <figure class="hero-visual"><img src="/portfolio-media/project-clips/prop-disguise.webp" alt="A disguise test running in the Prop Hunt level" width="768" height="432" fetchpriority="high"><figcaption><span>01 / IN-ENGINE CAPTURE</span><span>Unreal Engine 5.9</span></figcaption></figure>
 </section>
-<nav class="jump" aria-label="On this page"><a href="#flow">How it plays</a><a href="#gameplay">Gameplay</a><a href="#systems">Technical breakdowns</a><a href="#evidence">Build and evidence</a></nav>
+<nav class="jump" aria-label="On this page"><a href="#flow">How it plays</a><a href="#gameplay">Gameplay</a><a href="#systems">Technical breakdowns</a><a href="#contribution">Contribution</a><a href="#evidence">Build and evidence</a></nav>
 <section class="block" id="flow" aria-labelledby="flow-title">
 <div class="section-head"><p class="eyebrow">01 / Game design</p><h2 id="flow-title">How a round plays</h2><p>Here’s the intended loop. The footage below shows individual systems rather than a complete match.</p></div>
 <ol class="flow">
 <li><span>01</span><h3>Get your role</h3><p>A match gives players one of two roles: hide as a prop or search as a hunter.</p></li>
 <li><span>02</span><h3>Blend in</h3><p>Hiders copy objects from the map. A decoy can divert attention; a taunt gives hunters an audio clue.</p></li>
-<li><span>03</span><h3>Read the room</h3><p>Hunters look for suspicious objects and use the firing mechanic to check their guesses while the round timer runs.</p></li>
+<li><span>03</span><h3>Read the room</h3><p>Hunters search for moving or misplaced props while the timer runs. The round rules are designed to end the hunt when the last prop is eliminated or the clock expires.</p></li>
 </ol>
 </section>
 <section class="block" id="gameplay" aria-labelledby="gameplay-title">
@@ -73,8 +73,17 @@
 </div>
 
 </section>
+<section class="block" id="contribution" aria-labelledby="contribution-title">
+<div class="section-head"><p class="eyebrow">04 / Contribution</p><h2 id="contribution-title">What I worked on</h2><p>Gameplay and UI work, separate from credit for the art and audio shown in the footage.</p></div>
+<ul class="contributions">
+<li><a href="/projects/prop-disguise/">Disguise replication</a><p>Server RPC for the disguise change. The local crate test checks that the two player views agree.</p></li>
+<li><a href="/projects/round-lifecycle/">Round and HUD logic</a><p>Round outcome rules, role indicators, and in-match HUD. The recorded check covers role assignment and timer reset, not the full results flow.</p></li>
+<li><a href="/projects/spatial-audio/">C++ voice-packet helper</a><p>The source exposes a helper to clear voice packets. The spatial-taunt recording is a separate test, not live voice-chat verification.</p></li>
+</ul>
+<p class="credit-note">The environment, prop meshes, HUD art, and audio cues are not presented as original assets. Individual implementation credit for the other showcased systems isn’t specified here.</p>
+</section>
 <section class="block evidence" id="evidence" aria-labelledby="evidence-title">
-<div><p class="eyebrow">04 / Build and evidence</p><h2 id="evidence-title">What’s verified</h2><p>The game’s source and notes are public. No downloadable build is linked here.</p><a class="primary" href="https://github.com/SheesshhOfficial/PropHuntUnrealEngine">View source and technical notes</a></div>
+<div><p class="eyebrow">05 / Build and evidence</p><h2 id="evidence-title">What’s verified</h2><p>The game’s source and notes are public. No downloadable build is linked here.</p><a class="primary" href="https://github.com/SheesshhOfficial/PropHuntUnrealEngine">View source and technical notes</a></div>
 <dl><dt>Observed</dt><dd>Same-PC disguise and decoy checks, plus separate local captures for role assignment, reset, firing effects and costumes.</dd><dt>Not verified</dt><dd>Separate-PC play, live matchmaking, a full winner-to-rematch run, and damage replication.</dd><dt>Engine</dt><dd>The public project descriptor lists Unreal 5.7. Portfolio footage was recorded in Unreal 5.9.</dd></dl>
 </section>
 </main>
