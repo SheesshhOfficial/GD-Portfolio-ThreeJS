@@ -12,3 +12,5 @@
 @media(max-width:520px){video.native-tall{aspect-ratio:420/576}video.native-square{aspect-ratio:560/520}}
 
 .media-file{display:inline-flex;align-items:center;min-height:44px;margin-top:.15rem;font-size:.85rem;font-weight:670}
+
+.block:focus-visible,.media-feature:focus-visible{outline:3px solid var(--lime);outline-offset:4px}.media-feature{scroll-margin-top:1rem}

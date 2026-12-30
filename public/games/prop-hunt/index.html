@@ -19,7 +19,7 @@
 <a class="brand" href="/?view=gallery">Ashish Ranjan<span>Gameplay portfolio</span></a>
 <nav aria-label="Portfolio"><a href="/?view=studio">Back to Arcade</a><a href="/work/">Skills archive</a></nav>
 </div></header>
-<main id="main" class="wrap">
+<main id="main" tabindex="-1" class="wrap">
 <section class="hero" aria-labelledby="title">
 <div class="hero-copy">
 <p class="eyebrow">Arcade · Game 01</p>
@@ -32,7 +32,7 @@
 <figure class="hero-visual"><img src="/portfolio-media/project-clips/prop-disguise.webp" alt="A disguise test running in the Prop Hunt level" width="768" height="432" fetchpriority="high"><figcaption><span>01 / IN-ENGINE CAPTURE</span><span>Unreal Engine 5.9</span></figcaption></figure>
 </section>
 <nav class="jump" aria-label="On this page"><a href="#flow">How it plays</a><a href="#gameplay">Gameplay</a><a href="#systems">Technical breakdowns</a><a href="#contribution">Contribution</a><a href="#evidence">Build and evidence</a></nav>
-<section class="block" id="flow" aria-labelledby="flow-title">
+<section class="block" id="flow" tabindex="-1" aria-labelledby="flow-title">
 <div class="section-head"><p class="eyebrow">01 / Game design</p><h2 id="flow-title">How a round plays</h2><p>Here’s the intended loop. The footage below shows individual systems rather than a complete match.</p></div>
 <ol class="flow">
 <li><span>01</span><h3>Get your role</h3><p>A match gives players one of two roles: hide as a prop or search as a hunter.</p></li>
@@ -40,9 +40,9 @@
 <li><span>03</span><h3>Read the room</h3><p>Hunters search for moving or misplaced props while the timer runs. The round rules are designed to end the hunt when the last prop is eliminated or the clock expires.</p></li>
 </ol>
 </section>
-<section class="block" id="gameplay" aria-labelledby="gameplay-title">
+<section class="block" id="gameplay" tabindex="-1" aria-labelledby="gameplay-title">
 <div class="section-head"><p class="eyebrow">02 / Native captures</p><h2 id="gameplay-title">See the game in action</h2><p>Recorded in Unreal. Clips are on demand and don't play automatically.</p></div>
-<figure class="media media-feature" id="trailer">
+<figure class="media media-feature" id="trailer" tabindex="-1">
 <video controls playsinline preload="none" poster="/games/prop-hunt/prop-hunt-trailer.webp" aria-labelledby="trailer-title" aria-describedby="trailer-caption"><source src="/games/prop-hunt/prop-hunt-trailer.mp4" type="video/mp4"></video>
 <figcaption><h3 id="trailer-title">Prop Hunt · 29-second trailer</h3><p id="trailer-caption">A silent cut of real Unreal captures. The round-start and reset clips come from separate tests, not a continuous match.</p><a class="media-file" href="/games/prop-hunt/prop-hunt-trailer.mp4" aria-label="Open MP4: Prop Hunt · 29-second trailer">Open MP4</a>
 <details class="shot-guide"><summary>Read what happens in the trailer</summary><ol>
@@ -78,7 +78,7 @@
 </div>
 </details>
 </section>
-<section class="block" id="systems" aria-labelledby="systems-title">
+<section class="block" id="systems" tabindex="-1" aria-labelledby="systems-title">
 <div class="section-head"><p class="eyebrow">03 / Skills developed on this project</p><h2 id="systems-title">Under the hood</h2><p>These are technical breakdowns of Prop Hunt, not six separate games.</p></div>
 <div class="skills">
 <a href="/projects/prop-disguise/"><span>01 · Replication</span><strong>Replicated prop disguise</strong><p>Mesh swaps, a limited allowance and two local player views.</p></a>
@@ -90,7 +90,7 @@
 </div>
 
 </section>
-<section class="block" id="contribution" aria-labelledby="contribution-title">
+<section class="block" id="contribution" tabindex="-1" aria-labelledby="contribution-title">
 <div class="section-head"><p class="eyebrow">04 / Contribution</p><h2 id="contribution-title">What I worked on</h2><p>Gameplay and UI work, separate from credit for the art and audio shown in the footage.</p></div>
 <ul class="contributions">
 <li><a href="/projects/prop-disguise/">Disguise replication</a><p>Server RPC for the disguise change. The local crate test checks that the two player views agree.</p></li>
@@ -99,7 +99,7 @@
 </ul>
 <p class="credit-note">The environment, prop meshes, HUD art, and audio cues are not presented as original assets. Individual implementation credit for the other showcased systems isn’t specified here.</p>
 </section>
-<section class="block evidence" id="evidence" aria-labelledby="evidence-title">
+<section class="block evidence" id="evidence" tabindex="-1" aria-labelledby="evidence-title">
 <div><p class="eyebrow">05 / Build and evidence</p><h2 id="evidence-title">What’s verified</h2><p>The game’s source and notes are public. No downloadable build is linked here.</p><a class="primary" href="https://github.com/SheesshhOfficial/PropHuntUnrealEngine">View source and technical notes</a></div>
 <dl><dt>Observed</dt><dd>Same-PC disguise and decoy checks, plus separate local captures for role assignment, reset, firing effects and costumes.</dd><dt>Not verified</dt><dd>Separate-PC play, live matchmaking, a full winner-to-rematch run, and damage replication.</dd><dt>Engine</dt><dd>The public project descriptor lists Unreal 5.7. Portfolio footage was recorded in Unreal 5.9.</dd></dl>
 </section>
