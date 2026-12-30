@@ -1,7 +1,7 @@
 import type {Plugin,ResolvedConfig} from 'vite';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {projectRoutes,relatedPropHuntProjects} from '../src/data/projectRoutes';
+import {projectRoutes,propHuntGamePath,relatedPropHuntProjects} from '../src/data/projectRoutes';
 import {projectClipPath,projectVideoForId,supplementalProjectVideoForId,type ProjectVideo} from '../src/data/projectVideos';
 import {portfolioEmailLink} from '../src/data/contact';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
@@ -84,6 +84,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           : '';
         const depotAcceptance=project.id==='EX-UO-DEPOT' ? exhibit.evidenceLinks?.find(link=>link.label==='Read native acceptance notes') : undefined;
         const quickLinks=[
+          ...(related.length ? [`<a href="${propHuntGamePath}">See the full Prop Hunt game</a>`] : []),
           ...(depotAcceptance ? [`<a href="${escape(depotAcceptance.href)}">Co-op test results</a>`] : []),
           ...(clip?.placement==='supporting' ? [] : recordings ? ['<a href="#case-recording">Watch the recording</a>'] : []),
           ...(breakdown ? ['<a href="#case-implementation">Technical breakdown</a>'] : []),

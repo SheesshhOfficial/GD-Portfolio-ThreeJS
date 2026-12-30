@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
-import { projectRoutes } from '../src/data/projectRoutes.ts';
+import { projectRoutes, propHuntGamePath } from '../src/data/projectRoutes.ts';
 import { projectClipPath, projectVideos, supplementalProjectVideos } from '../src/data/projectVideos.ts';
 
 const args = process.argv.slice(2);
@@ -61,10 +61,11 @@ if (compare) {
 await get(asset, /(?:application|text)\/(?:java|ecma)script/i);
 
 for (let i = 0; i < projectRoutes.length; i += 4) {
-  await Promise.all(projectRoutes.slice(i, i + 4).map(async ({ slug, title }) => {
+  await Promise.all(projectRoutes.slice(i, i + 4).map(async ({ id, slug, title }) => {
     const html = (await get(`/projects/${slug}/`, /text\/html/i)).toString('utf8');
     assert(html.includes(`<title>${escape(title)} — Ashish Ranjan</title>`), `${slug}: got a fallback or stale title`);
     assert(html.includes('Project overview'), `${slug}: missing static project overview`);
+    if (id.startsWith('EX-PH-')) assert(html.includes(`href="${propHuntGamePath}">See the full Prop Hunt game`), `${slug}: missing game link`);
     if (compare) {
       const local = await readFile(`dist/projects/${slug}/index.html`, 'utf8');
 
