@@ -85,8 +85,19 @@ assert(propHunt.includes('<title>Prop Hunt | Game Showcase by Ashish Ranjan</tit
 assert(propHunt.includes('How a round plays') && propHunt.includes('/projects/prop-disguise/'));
 assert(propHunt.includes('Read what happens in the trailer') && propHunt.includes('Spatial taunt test'));
 assert(!/<video[^>]*\bautoplay\b/i.test(propHunt), 'Showcase videos should play only on request.');
-await get('/games/prop-hunt/showcase.css', /text\/css/i);
-await get('/games/prop-hunt/prop-hunt-trailer.mp4', /^video\/mp4/i);
+assert(propHunt.includes('name="twitter:card" content="summary_large_image"'), 'Missing large social card for Prop Hunt.');
+const showcaseImage = shareTags(propHunt).find(path => path.endsWith('/prop-hunt-trailer.webp'));
+assert.equal(showcaseImage, '/games/prop-hunt/prop-hunt-trailer.webp', 'Missing actual in-engine trailer still in the share preview.');
+if (compare) assert.equal(propHunt, await readFile('dist/games/prop-hunt/index.html', 'utf8'), 'The live Prop Hunt page differs from this local build.');
+for (const [path, type] of [
+  ['/games/prop-hunt/showcase.css', /text\/css/i],
+  ['/games/prop-hunt/showcase.js', /(?:application|text)\/(?:java|ecma)script/i],
+  ['/games/prop-hunt/prop-hunt-trailer.mp4', /^video\/mp4/i],
+  [showcaseImage, /^image\/webp/i],
+]) {
+  const asset = await get(path, type);
+  if (compare) assert.deepEqual(asset, await readFile('dist' + path), `Prop Hunt asset differs from this local build: ${path}`);
+}
 
 const pdf = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
 const pdfResponse = await get('/' + pdf, /application\/pdf/i);
