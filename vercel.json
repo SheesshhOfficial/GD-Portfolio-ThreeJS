@@ -1,5 +1,15 @@
 {
   "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/portfolio-media/ashish-ranjan-gamedev-resume.pdf",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/portfolio-media/ashish-ranjan-profile.pdf",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ],
   "rewrites": [
     { "source": "/games/prop-hunt", "destination": "/games/prop-hunt/index.html" },
     { "source": "/games/undead-overtime", "destination": "/games/undead-overtime/index.html" },

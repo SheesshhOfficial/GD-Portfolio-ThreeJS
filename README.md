@@ -39,7 +39,7 @@ fragment targets, and duplicate IDs in the static output without a browser.
 - Keep the shared Studio/Gallery selections in `src/data/featuredProjects.ts`.
 - Label the exact evidence available. Source inspection is not evidence of a live match, player count, or GPU performance.
 - Keep private dossiers and uncleared client media out of all publicly served directories. Any résumé PDF under `public/portfolio-media/` must be approved for public use.
-- Search indexing is opt-in: set the public HTTPS origin and `SITE_INDEXING=true` only when intended. Game showcases share the same robots policy as the landing and case pages. Direct URLs and preview cards do not require opting into indexing. See `PROJECT.md` for design context.
+- Search indexing is opt-in: set the public HTTPS origin and `SITE_INDEXING=true` only when intended. Game showcases share the same robots policy as the landing and case pages. Direct URLs and preview cards do not require opting into indexing. On Vercel, both PDF downloads stay out of supported search indexes via `X-Robots-Tag: noindex` even when page indexing is enabled; this does not restrict access to the PDF links. See `PROJECT.md` for design context.
 
 ### Adding an Arcade game showcase
 

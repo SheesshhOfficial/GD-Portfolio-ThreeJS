@@ -24,7 +24,7 @@ const shareTags = html => [...html.matchAll(/<meta (?:property="og:(?:url|image[
   });
 
 
-async function get(path, type) {
+async function get(path, type, requiredRobotsTag) {
   const url = new URL(path, root);
   for (let attempt = 1; attempt <= 3; attempt++) {
     let response, bytes;
@@ -44,6 +44,10 @@ async function get(path, type) {
     }
     assert.equal(response.status, 200, `${url.pathname}: HTTP ${response.status}`);
     assert.match(response.headers.get('content-type') || '', type, `${url.pathname}: unexpected content type`);
+    if (requiredRobotsTag && root.protocol === 'https:') {
+      assert.match(response.headers.get('x-robots-tag') || '', requiredRobotsTag,
+        `${url.pathname}: missing the PDF indexing directive`);
+    }
     checked.push(path);
     return bytes;
   }
@@ -145,7 +149,11 @@ for (const [prefix, page] of [[depotPath,depotPage],[nipunPath,nipunPage]]) {
 }
 
 const pdf = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
-const pdfResponse = await get('/' + pdf, /application\/pdf/i);
+const pdfNoIndex = /(?:^|[,;\s])noindex(?:$|[,;\s])/i;
+const pdfResponse = await get('/' + pdf, /application\/pdf/i, pdfNoIndex);
+const previousProfile = 'portfolio-media/ashish-ranjan-profile.pdf';
+assert.deepEqual(await get('/' + previousProfile, /application\/pdf/i, pdfNoIndex),
+  await readFile('public/' + previousProfile), 'The archived profile PDF differs from its tracked copy.');
 assert.deepEqual(pdfResponse, await readFile('public/' + pdf),
   'Live résumé differs from its tracked public copy.');
 const social = '/social-preview.png?v=2';
