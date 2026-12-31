@@ -20,7 +20,7 @@ export const UNDEAD_OVERTIME: ExhibitData = {
   summary: 'In the Depot prototype, players restore power, survive three waves, and reach extraction. The host owns mission progression, and a connected downed player must be revived before the team can extract. The pinned acceptance notes document the co-op mission; the video shows the related solo Survival Yard only.',
   steps: [
     { title: 'One owner for mission state', tag: 'Network architecture', desc: 'Players submit actions, while the host owns wave progression, downing, gates and round outcome.', codeSnippet: '' },
-    { title: 'Make extraction a team decision', tag: 'Gameplay rules', desc: 'A connected player who is downed must be revived before the team can extract. The loop has an explicit round reset for another attempt.', codeSnippet: '' },
+    { title: 'Make extraction a team decision', tag: 'Gameplay rules', desc: 'A connected player who is downed must be revived before the team can extract. In the pinned host-rule test, each member could block extraction by remaining outside. Teams of 1 to 10 were modeled without network clients.', codeSnippet: '' },
     { title: 'Exercise the playable slice', tag: 'Verification', desc: 'The accepted depot baseline passed 383 EditMode and 112 PlayMode tests, built on Windows, and ran range and mission checks with two processes on a single PC.', codeSnippet: '' },
   ],
   boundaryTitle: 'Scope of native verification',
@@ -39,6 +39,7 @@ export const UNDEAD_OVERTIME: ExhibitData = {
   ],
   evidenceLinks: [
     { label: 'Read mission logic at the tested revision', href: `${repository}/blob/${testedRevision}/Assets/UndeadOvertime/Core/CoopMissionProgression.cs#L57-L92` },
+    { label: 'Read the simulated team-size extraction test', href: `${repository}/blob/${testedRevision}/Assets/UndeadOvertime/Tests/CoreEditMode/HostMissionTeamSizeTests.cs#L18-L43` },
     { label: 'Read native acceptance notes', href: `${repository}/blob/${evidenceRevision}/Documentation/NATIVE_ACCEPTANCE_A063050.md#automated-acceptance` },
     { label: 'View project repository', href: repository },
   ],

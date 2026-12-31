@@ -51,6 +51,7 @@
 <li><strong>Reset on interruption</strong><p>The hold clears when players stop meeting the conditions. A half-complete attempt does not silently carry over.</p></li>
 <li><strong>Explicit transition</strong><p>Clearing the final wave moves the mission to extraction; player eligibility decides the final outcome.</p></li>
 </ul>
+<p><strong>Rule-level proof:</strong> the <a href="https://github.com/SheesshhOfficial/Undead-Overtime/blob/a0630500599742cb3a4d64ebda7a6719815ba28d/Assets/UndeadOvertime/Tests/CoreEditMode/HostMissionTeamSizeTests.cs#L18-L43">pinned C# extraction test</a> models teams of 1 to 10. Leaving any one member outside kept the hold at zero. Gathering everyone allowed extraction. That test uses simulated players, not network clients.</p>
 <div class="actions"><a class="primary" href="https://github.com/SheesshhOfficial/Undead-Overtime/blob/a0630500599742cb3a4d64ebda7a6719815ba28d/Assets/UndeadOvertime/Core/CoopMissionProgression.cs#L32-L92">Read the pinned C# implementation</a><a href="/projects/undead-overtime/">Read the Depot technical breakdown</a></div>
 </section>
 <section class="block evidence" id="evidence" tabindex="-1" aria-labelledby="evidence-title">
