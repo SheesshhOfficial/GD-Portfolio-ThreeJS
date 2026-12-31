@@ -76,6 +76,13 @@ function assertNoDossier(dir) {
 }
 assertNoDossier('public');
 assertNoDossier(dist);
+const notFound = read('404.html');
+assert(!/<script\b/i.test(notFound), 'Recovery from a broken URL must work without scripts.');
+assert(notFound.includes('<meta name="robots" content="noindex,follow">'));
+assert(notFound.includes('<h1>Page not found.</h1>'));
+for (const path of ['/work/', '/?view=gallery', ...gameShowcaseRoutes.map(game => game.path)]) {
+  assert(notFound.includes(`href="${path}"`), `Missing recovery link: ${path}`);
+}
 const work=read('work/index.html');
 assert.equal((work.match(/<article id=/g) || []).length, projectRoutes.length);
 assert(!/<script\b/i.test(work), 'The text index must work without any scripts.');

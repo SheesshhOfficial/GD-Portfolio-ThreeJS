@@ -17,8 +17,10 @@ assert.equal(related.some(project=>project.slug==='prop-disguise'),false);
 assert.equal(related.some(project=>project.slug==='round-lifecycle'),true);
 assert.deepEqual(relatedPropHuntProjects('EX-VP-GESTURE'),[]);
 const {rewrites}=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
-const catchall=rewrites.findIndex(rule=>rule.source==='/(.*)');
-assert(catchall>=0,'The app fallback must be explicit.');
+// The home app opens cases through history; direct case URLs are prebuilt.
+assert(!rewrites.some(rule=>rule.source==='/(.*)'), 'Unknown URLs must reach the static 404, not the home page.');
+assert(rewrites.some(rule=>rule.source==='/projects/:slug' && rule.destination==='/projects/:slug/index.html'));
+assert(rewrites.some(rule=>rule.source==='/work' && rule.destination==='/work/index.html'));
 assert.equal(new Set(gameShowcaseRoutes.map(game=>game.path)).size,gameShowcaseRoutes.length);
 for(const game of gameShowcaseRoutes){
   assert.ok(projectForId(game.id),'Every showcased game needs a related skill breakdown.');
@@ -27,7 +29,7 @@ for(const game of gameShowcaseRoutes){
   const file=game.path+'index.html';
   assert(existsSync(new URL('../public'+file,import.meta.url)),`Missing standalone showcase: ${game.path}`);
   const rewrite=rewrites.findIndex(rule=>rule.source===game.path.slice(0,-1) && rule.destination===file);
-  assert(rewrite>=0 && rewrite<catchall,`The SPA fallback must not intercept ${game.path}`);
+  assert(rewrite>=0,`Missing direct rewrite for ${game.path}`);
 }
 assert.equal(gameShowcasePath('EX-VP-GESTURE'),undefined);
 console.log(`Route checks passed: ${projectRoutes.length} round trips, aliases, exact matching, home and ${gameShowcaseRoutes.length} separate game routes.`);
