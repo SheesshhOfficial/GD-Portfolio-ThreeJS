@@ -137,6 +137,9 @@ function portfolioReducer(state: PortfolioState, action: PortfolioAction): Portf
         isReducedMotion: action.payload,
         isEntranceActive: action.payload ? false : state.isEntranceActive,
       };
+    case 'RETRY_STUDIO':
+      return state.webglSupported || state.tourStep === null
+        ? state : {...state,webglSupported:true,viewMode:'3d',isEntranceActive:false};
     case 'SET_WEBGL_SUPPORTED': {
       const openTextTour = !action.payload && state.viewMode === '3d' && !state.activeExhibitId;
       const tourStep = openTextTour ? state.tourStep ?? 0 : state.tourStep;

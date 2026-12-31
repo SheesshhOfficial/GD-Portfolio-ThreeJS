@@ -23,7 +23,7 @@ const chapters = [
   },
 ] as const;
 
-export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
+export default function StudioTour({ blocked = false, onRetryStudio }: { blocked?: boolean; onRetryStudio: () => void }) {
   const { state, dispatch } = usePortfolio();
   const closeButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(true);
@@ -114,7 +114,11 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
         </div>
         {textTour && <p className="arcade-tour-fallback">{state.webglSupported
           ? 'You’re using the text Arcade. Open any project without loading the 3D room.'
-          : 'The 3D room isn’t available on this device. You can still open each project.'}</p>}
+          : 'The 3D room isn’t available right now. You can still open each project.'}</p>}
+        {!state.webglSupported && <button type="button" className="arcade-tour-retry" onClick={() => {
+          closeButton.current?.focus({ preventScroll: true });
+          onRetryStudio();
+        }}>Retry 3D room</button>}
         <footer className="arcade-tour-footer">
           <button type="button" aria-disabled={step === 0} onClick={() => move(step - 1)}><span aria-hidden="true">←</span> Previous</button>
           <button type="button" aria-disabled={step === chapters.length - 1} onClick={() => move(step + 1)}>Next <span aria-hidden="true">→</span></button>

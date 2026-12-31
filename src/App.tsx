@@ -97,6 +97,11 @@ const PortfolioApp: React.FC = () => {
     }
   }, [dispatch, state.viewMode, state.webglSupported, studioReady]);
 
+  const retryStudio = useCallback(() => {
+    setStudioReady(false);
+    dispatch({ type: 'RETRY_STUDIO' });
+  }, [dispatch]);
+
   const handleCanvasError = () => {
     console.error('Canvas error occurred. Switching to 2D view.');
     dispatch({ type: 'SET_WEBGL_SUPPORTED', payload: false });
@@ -114,7 +119,7 @@ const PortfolioApp: React.FC = () => {
       {/* Global Top Bar Navigation */}
       <TopBar onPanelOpenChange={setPanelOpen} />
       <Suspense fallback={state.tourStep !== null && !backgroundBlocked ? <PendingDialog title="Opening cabinet tour…" onCancel={cancelTourOpening} /> : null}>
-        {state.tourStep !== null && <StudioTour blocked={backgroundBlocked} />}
+        {state.tourStep !== null && <StudioTour blocked={backgroundBlocked} onRetryStudio={retryStudio} />}
       </Suspense>
 
       {/* Direct Navigation Drawer Overlay */}

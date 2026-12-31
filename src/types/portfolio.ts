@@ -29,6 +29,7 @@ export type PortfolioAction =
   | { type: 'SET_DIRECT_MENU'; payload: boolean }
   | { type: 'SET_REDUCED_MOTION'; payload: boolean }
   | { type: 'SET_WEBGL_SUPPORTED'; payload: boolean }
+  | { type: 'RETRY_STUDIO' }
   | { type: 'SET_CAMERA_FOCUS'; payload: CameraFocus }
   | { type: 'COMPLETE_ENTRANCE' }
   | { type: 'SET_BREAKDOWN_OPEN'; payload: boolean };

@@ -113,6 +113,15 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
             page.go_back()
             expect(tour.get_by_role("link", name=f"Open {name}")).to_be_visible()
 
+        page.goto(base + "/?view=studio&cabinet=undead-overtime")
+        retry = tour.get_by_role("button", name="Retry 3D room")
+        retry.click()
+        expect(page).to_have_url(base + "/?view=gallery&cabinet=undead-overtime")
+        expect(retry).to_be_visible()
+        expect(tour.get_by_role("link", name="Open Undead Overtime")).to_be_visible()
+        expect(tour.get_by_role("button", name="Exit cabinet tour")).to_be_focused()
+        expect(page.locator("#studio-renderer canvas")).to_have_count(0)
+
         # Reload a text Arcade link, then move between cabinets without
         # loading 3D or tabbing to the obscured Gallery behind the tour.
         page.goto(base + "/?view=gallery&cabinet=nipun-tarang")
@@ -413,6 +422,12 @@ def validate_rendered_arcade(base, browser):
         expect(tour.get_by_text("The 3D room isn’t available", exact=False)).to_be_visible()
         expect(canvas).to_have_count(0)
         expect(chosen).to_be_visible()
+        tour.get_by_role("button", name="Retry 3D room").click()
+        expect(canvas).to_be_visible()
+        expect(tour).to_have_attribute("data-mode", "room")
+        expect(chosen).to_have_attribute("href", GAMES["NIPUN Tarang"])
+        expect(tour.get_by_role("button", name="Exit cabinet tour")).to_be_focused()
+        assert canvas.evaluate("c=>{const gl=c.getContext('webgl2');return !!gl&&!gl.isContextLost()}")
         chosen.click()
         expect(page.get_by_role("heading", name="NIPUN Tarang.", exact=True)).to_be_visible()
         page.go_back()

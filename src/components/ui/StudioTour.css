@@ -175,6 +175,18 @@
 
 .arcade-tour .arcade-tour-open:hover { background: #536845; }
 
+.arcade-tour-retry {
+  background: transparent;
+  border: 1px solid var(--tour-line);
+  color: inherit;
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  padding: .25rem .6rem;
+  cursor: pointer;
+}
+.arcade-tour-retry:hover { background: #e3eadb; }
+
 .arcade-tour-footer {
   display: flex;
   flex-wrap: wrap;
