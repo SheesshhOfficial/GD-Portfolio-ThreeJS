@@ -49,12 +49,18 @@ const gameShowcases = [{
   path: undeadOvertimeGamePath,
   title: 'Undead Overtime | Game Showcase by Ashish Ranjan',
   description: 'A co-op Depot prototype: restore power, survive three waves, and extract together. Includes the pinned implementation and same-PC test evidence.',
-  share: portfolioShareImage,
+  share: {
+    path: '/games/undead-overtime/share.png', width: 1200, height: 630, type: 'image/png',
+    alt: 'Undead Overtime portfolio schematic: restore power, defend three waves, then extract together.',
+  },
 }, {
   path: nipunTarangGamePath,
   title: 'NIPUN Tarang | Game Showcase by Ashish Ranjan',
   description: 'Two Marathi learning games made in Unity: Flying Math and Shabd Machine. Explore the game loops, contributions, and scope of public evidence.',
-  share: portfolioShareImage,
+  share: {
+    path: '/games/nipun-tarang/share.png', width: 1200, height: 630, type: 'image/png',
+    alt: 'NIPUN Tarang portfolio schematic showing the Flying Math and Shabd Machine game loops, without client visuals.',
+  },
 }];
 const selectedBreakdowns: ReadonlySet<string> = new Set(['EX-PH-TRANSFORM', 'EX-UO-DEPOT', 'EX-NT-LEARNING']);
 const renderRecording = (clip: ProjectVideo) => {

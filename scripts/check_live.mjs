@@ -127,6 +127,14 @@ assert.deepEqual([...nipunPage.matchAll(/<meta name="robots" content="([^"]+)"/g
 await get(nipunPath+'learning.css',/text\/css/i);
 if (compare) assert.equal(nipunPage, await readFile('dist'+nipunPath+'index.html','utf8'), 'The live NIPUN page differs from this local build.');
 
+for (const [prefix, page] of [[depotPath,depotPage],[nipunPath,nipunPage]]) {
+  const share=prefix+'share.png';
+  assert(shareTags(page).includes(share), `Missing dedicated share card: ${prefix}`);
+  const bytes=await get(share,/^image\/png/i);
+  assert.equal(bytes.readUInt32BE(16),1200);assert.equal(bytes.readUInt32BE(20),630);
+  if(compare) assert.deepEqual(bytes,await readFile('dist'+share),`Live share image differs from build: ${prefix}`);
+}
+
 const pdf = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
 const pdfResponse = await get('/' + pdf, /application\/pdf/i);
 assert.deepEqual(pdfResponse, await readFile('public/' + pdf),

@@ -41,6 +41,16 @@ for(const game of gameShowcaseRoutes){
   const page=readFileSync(`${output}${game.path}index.html`,'utf8');
   assert.deepEqual([...page.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),[robotMode]);
   assert.ok(page.includes(`rel="canonical" href="${status.canonicalOrigin}${game.path}"`));
+  if(game.path!==propHuntGamePath){
+    const share=`${game.path}share.png`;
+    const image=readFileSync(output+share);
+    assert.equal(image.subarray(1,4).toString(),'PNG');
+    assert.equal(image.readUInt32BE(16),1200);assert.equal(image.readUInt32BE(20),630);
+    assert.ok(page.includes(`property="og:image" content="${status.canonicalOrigin}${share}"`));
+    assert.ok(page.includes(`name="twitter:image" content="${status.canonicalOrigin}${share}"`));
+    assert.ok(page.includes('property="og:image:alt"') && page.includes('portfolio schematic'));
+  }
+
 }
 const image=readFileSync(`${output}/social-preview.png`);
 assert.equal(image.subarray(1,4).toString(),'PNG');
