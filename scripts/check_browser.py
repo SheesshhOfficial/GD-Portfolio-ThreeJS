@@ -135,6 +135,26 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         plain.close()
         print(f"{width}px: deep links, focus, all three cabinet routes and static fallback verified.", flush=True)
 
+    for width, height, size in ((320, 568, "100%"), (320, 568, "200%"),
+                                (390, 844, "100%"), (1366, 768, "100%")):
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.goto(base + "/?view=gallery", wait_until="load")
+        page.evaluate("(size)=>document.documentElement.style.fontSize=size", size)
+        page.locator('#gallery-project-results a').last.focus()
+        for _ in range(37):
+            page.keyboard.press("Shift+Tab")
+            page.evaluate("()=>new Promise(requestAnimationFrame)")
+            obscured = page.evaluate("""()=>{
+              const target=document.activeElement;
+              if(!target?.closest('.portfolio-gallery') || target.classList.contains('portfolio-gallery')) return null;
+              const r=target.getBoundingClientRect(), header=document.querySelector('header[role=banner]').getBoundingClientRect();
+              return r.bottom>0 && r.bottom<=header.bottom && r.right>0 && r.left<innerWidth
+                ? (target.textContent.trim() || target.getAttribute('aria-label') || target.tagName) : null;
+            }""")
+            assert obscured is None, (width, height, size, obscured)
+        page.close()
+    print("Reverse keyboard traversal keeps Gallery focus clear of the fixed header.", flush=True)
+
     for width, size in ((280, "100%"), (320, "200%")):
         page = browser.new_page(viewport={"width": width, "height": 568}, java_script_enabled=False)
         for path in ("/work/", *GAMES.values(), "/projects/physics-ragdoll/",
