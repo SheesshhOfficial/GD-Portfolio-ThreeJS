@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { PortfolioState, PortfolioAction, CameraFocus, QualityMode } from '../types/portfolio';
 import {projectForPath,projectPath,projectForId} from '../data/projectRoutes';
 
@@ -171,6 +171,7 @@ const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 
 export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [state, send] = useReducer(portfolioReducer, initialState);
+  const pendingProjectFocus = useRef(false);
   const dispatch=useCallback((action:PortfolioAction)=>{
     if ((action.type === 'SET_TOUR_STEP' || action.type === 'SET_VIEW_MODE') && historyGameStep() !== null) {
       const {portfolioGameReturn: _, ...rest} = window.history.state;
@@ -185,8 +186,8 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       if(action.payload&&!currentProject){
         // Save the tour position on its own history entry. Going back from a
         // case (even after following Related cases) can resume the cabinet.
-        window.history.replaceState({...window.history.state,portfolioTourReturn:state.tourStep},'',window.location.href);
         const origin=document.activeElement;
+        window.history.replaceState({...window.history.state,portfolioTourReturn:state.tourStep},'',window.location.href);
         projectReturnFocus=state.isDirectMenuOpen
           ? document.getElementById('direct-portfolio-btn')
           : origin instanceof HTMLElement&&origin!==document.body&&!origin.closest('[role="dialog"]') ? origin : null;
@@ -224,17 +225,26 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       const savedStep=window.history.state?.portfolioTourReturn;
       const resumeTourStep=!project && state.activeExhibitId && Number.isInteger(savedStep) && savedStep>=0 && savedStep<=2
         ? savedStep as number : null;
-      send({type:'SYNC_ROUTE',payload:{exhibitId:project?.id||null,viewMode:viewForUrl(url),resumeTourStep}});
-      // Restore the launch focus only when leaving a case. Fragment navigation
-      // (including the skip link) must keep its own browser focus target.
+      // Restore focus only when leaving a case, not for plain fragment links.
       // A resumed tour focuses its own close button on mount.
-      if (!project && state.activeExhibitId && resumeTourStep===null) requestAnimationFrame(() => {
-        const target=projectReturnFocus;
-        (target?.isConnected ? target : document.getElementById('direct-portfolio-btn'))?.focus();
-      });
+      pendingProjectFocus.current = !project && !!state.activeExhibitId && resumeTourStep===null;
+      send({type:'SYNC_ROUTE',payload:{exhibitId:project?.id||null,viewMode:viewForUrl(url),resumeTourStep}});
     };
     window.addEventListener('popstate',sync);
     return()=>window.removeEventListener('popstate',sync);
+  },[state.activeExhibitId]);
+
+  useEffect(()=>{
+    if (state.activeExhibitId || !pendingProjectFocus.current) return;
+    // The opening card can still be inert when popstate fires. Wait until the
+    // case has unmounted and the underlying Gallery can receive focus.
+    const frame=requestAnimationFrame(()=>{
+      if (!pendingProjectFocus.current) return;
+      pendingProjectFocus.current=false;
+      const target=projectReturnFocus;
+      (target?.isConnected && !target.closest('[inert]') ? target : document.getElementById('direct-portfolio-btn'))?.focus();
+    });
+    return()=>cancelAnimationFrame(frame);
   },[state.activeExhibitId]);
 
   // Sync with OS reduced-motion changes

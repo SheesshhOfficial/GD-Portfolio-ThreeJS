@@ -11,11 +11,22 @@ GAMES = {
 }
 
 
-def validate(base, browser, with_media):
+def validate(base, browser, with_media, simulate_no_webgl=False):
     for width, height in ((320, 568), (1366, 850)):
         page = browser.new_page(viewport={"width": width, "height": height})
-        requests = []
+        if simulate_no_webgl:
+            page.add_init_script("""(() => {
+              const getContext = HTMLCanvasElement.prototype.getContext;
+              HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
+                if (kind === 'webgl' || kind === 'webgl2') return null;
+                return getContext.call(this, kind, ...options);
+              };
+            })()""")
+
+        requests, media_responses = [], []
         page.on("request", lambda request: requests.append(urlparse(request.url).path))
+        page.on("response", lambda response: media_responses.append(
+            urlparse(response.url).path) if response.status in (200, 206) and urlparse(response.url).path.endswith(".mp4") else None)
         page.goto(base + "/?view=gallery#project-index", wait_until="load")
         expect(page.locator("#project-index")).to_be_focused()
         assert page.locator("html").evaluate("node=>node.scrollWidth") == width
@@ -55,9 +66,14 @@ def validate(base, browser, with_media):
             page.go_back()
             expect(tour.get_by_role("link", name=f"Open {name}")).to_be_visible()
 
-        requests.clear()
+        media_responses.clear()
         page.goto(base + GAMES["Prop Hunt"], wait_until="load")
-        assert not any(path.endswith(".mp4") for path in requests)
+        # WebKit may announce deferred media as synthetic status-0 responses.
+        # Assert actual transfers and player state, not those placeholders.
+        assert not media_responses
+        assert page.locator("video").evaluate_all(
+            "(videos)=>videos.every(v=>v.preload==='none' && v.paused && v.currentTime===0)"
+        )
         if with_media:
             page.locator(".shot-guide summary").click()
             for label, second in (("Jump to Textured swaps, 17 seconds", 17),
@@ -69,7 +85,7 @@ def validate(base, browser, with_media):
                     "return v && !v.paused && v.currentTime>s+.03 && v.currentTime<s+2}",
                     arg=second,
                 )
-            assert {path for path in requests if path.endswith(".mp4")} == {GAMES["Prop Hunt"] + "prop-hunt-trailer.mp4"}
+            assert set(media_responses) == {GAMES["Prop Hunt"] + "prop-hunt-trailer.mp4"}
         page.close()
 
         plain = browser.new_page(viewport={"width": width, "height": height}, java_script_enabled=False)
@@ -88,7 +104,7 @@ def validate(base, browser, with_media):
 if __name__ == "__main__":
     arguments = argparse.ArgumentParser()
     arguments.add_argument("base", nargs="?", default="http://127.0.0.1:4173")
-    arguments.add_argument("--browser", choices=("chromium", "firefox"), default="chromium")
+    arguments.add_argument("--browser", choices=("chromium", "firefox", "webkit"), default="chromium")
     arguments.add_argument("--executable", help="Optional locally installed browser executable.")
     arguments.add_argument("--media", action="store_true", help="Also test playback on a browser with H.264 support.")
     opts = arguments.parse_args()
@@ -96,10 +112,12 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         if opts.browser == "chromium":
             options = {"args": ["--no-sandbox", "--disable-webgl", "--autoplay-policy=no-user-gesture-required"]}
-        else:
+        elif opts.browser == "firefox":
             options = {"firefox_user_prefs": {"webgl.disabled": True, "media.autoplay.default": 0}}
+        else:
+            options = {}
         if opts.executable:
             options["executable_path"] = opts.executable
         browser = getattr(playwright, opts.browser).launch(**options)
-        validate(opts.base.rstrip("/"), browser, opts.media)
+        validate(opts.base.rstrip("/"), browser, opts.media, simulate_no_webgl=opts.browser == "webkit")
         browser.close()

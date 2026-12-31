@@ -1,5 +1,5 @@
 import { PortfolioIcon } from './PortfolioIcon';
-import {lazy,Suspense,useEffect,useRef,useState} from 'react';
+import {lazy,Suspense,useLayoutEffect,useRef,useState} from 'react';
 import {usePortfolio,projectHistoryDepth,projectTrigger} from '../../context/PortfolioContext';
 import {ALL_EXHIBITS,EXHIBITS_MAP} from '../../data/exhibits';
 import {projectForId,projectPath,gameShowcasePath,propHuntGamePath,relatedPropHuntProjects} from '../../data/projectRoutes';
@@ -16,7 +16,7 @@ export function ExhibitCard(){
  const [demoOpen,setDemoOpen]=useState(false),[shareStatus,setShareStatus]=useState('');
  const exhibit=state.activeExhibitId?EXHIBITS_MAP[state.activeExhibitId]:null;
  const handleClose=()=>{const returnsThroughHistory=projectHistoryDepth()>0;dispatch({type:'SET_ACTIVE_EXHIBIT',payload:null});if(returnsThroughHistory)return;requestAnimationFrame(()=>{const target=projectTrigger()||origin.current;(target?.isConnected&&target!==document.body?target:document.getElementById('direct-portfolio-btn'))?.focus();});};
- useEffect(()=>{
+ useLayoutEffect(()=>{
   if(!exhibit)return;
   setDemoOpen(false);setShareStatus('');
   if(!card.current?.contains(document.activeElement))origin.current=document.activeElement as HTMLElement;
@@ -24,7 +24,7 @@ export function ExhibitCard(){
   card.current?.scrollTo(0,0);close.current?.focus({preventScroll:true});
   return()=>{document.body.style.overflow=previous;};
  },[exhibit]);
- useEffect(()=>{
+ useLayoutEffect(()=>{
   if(!exhibit)return;
   const key=(e:KeyboardEvent)=>{
    if(state.isBreakdownOpen)return;
