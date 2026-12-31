@@ -21,7 +21,7 @@
           <div class="shell-indicator" role="progressbar" aria-label="Loading portfolio">
             <span class="shell-bar"></span>
           </div>
-          <p class="shell-tip">Opening selected gameplay work…</p>
+          <p id="shell-tip" class="shell-tip">Opening selected gameplay work…</p>
           <p class="shell-links"><a href="/work/">Project index</a> · <a href="/work/#recorded-demos">Recorded demos</a> · <a href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf">Résumé PDF</a></p>
         </div>
       </div></main>
@@ -61,6 +61,27 @@
         <p><a href="mailto:ashish.mitblr2023@learner.manipal.edu">Email Ashish</a> · <a href="https://github.com/SheesshhOfficial">GitHub</a> · <a href="https://www.linkedin.com/in/sheesshh/">LinkedIn</a></p>
       </main>
     </noscript>
+    <script>
+      (() => {
+        const loading = document.getElementById('initial-shell');
+        if (!loading) return;
+        const tip = document.getElementById('shell-tip');
+        const fallback = (message) => {
+          if (!loading.isConnected || !tip) return;
+          loading.querySelector('[role="progressbar"]')?.remove();
+          tip.textContent = message;
+        };
+        const timer = window.setTimeout(() => {
+          fallback('The interactive portfolio is taking longer. You can still open the project index below.');
+        }, 6000);
+        window.addEventListener('error', (event) => {
+          if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+            window.clearTimeout(timer);
+            fallback('The interactive portfolio could not load. The project index and demos still work.');
+          }
+        }, true);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
