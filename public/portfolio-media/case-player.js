@@ -1,6 +1,6 @@
 import { addVideoRecovery, rememberVideoPosition } from './media-recovery.js';
 
-const players = [...document.querySelectorAll('.case-recording video')];
+const players = [...document.querySelectorAll('main video')];
 
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 ||

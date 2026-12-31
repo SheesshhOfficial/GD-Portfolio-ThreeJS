@@ -38,9 +38,9 @@ assert(projectVideos['EX-PH-TRANSFORM'] && supplemental?.slug === 'prop-disguise
 for (const { id, slug } of projectRoutes) {
   const clips = [projectVideos[id], supplementalProjectVideos[id]].filter(Boolean);
   const html = readFileSync(join(dist, 'projects', slug, 'index.html'), 'utf8');
-  const enhanced = clips.length>1 || clips.some(clip=>clip.chapters?.length);
+  const enhanced = clips.length>0;
   assert.equal(html.includes('src="/portfolio-media/case-player.js"'), enhanced,
-    `Only cases with chapters or multiple players need the optional enhancement: ${slug}`);
+    `Only cases with recordings need the optional video enhancement: ${slug}`);
   const fallback = html.match(/<article aria-labelledby="case-title">([\s\S]*?)<\/article>/)?.[1] ?? '';
   const textCase = work.match(new RegExp(`<article id="${slug}"[^>]*>([\\s\\S]*?)</article>`))?.[1] ?? '';
   assert(fallback && textCase, `Missing static case documents for ${slug}`);

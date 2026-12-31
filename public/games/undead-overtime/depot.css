@@ -8,3 +8,5 @@
 .depot-map figcaption{padding:0;display:block;letter-spacing:0;font-size:.8rem}
 .depot-related{max-width:40rem}
 .depot-related video{aspect-ratio:960/660;height:auto}
+
+.media-recovery p:not(:empty){margin:.55rem 0;font-size:.9rem}.media-recovery p:empty{margin:0}.media-recovery button{min-height:44px;padding:.35rem .75rem;background:#e6ecda;color:#34432c;border:1px solid #aab89a;border-radius:.25rem;font:inherit;cursor:pointer}.media-recovery button:focus-visible{outline:2px solid #516840;outline-offset:3px}

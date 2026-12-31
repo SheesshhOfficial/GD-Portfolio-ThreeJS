@@ -120,7 +120,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           : portfolioShareImage;
         const clips=[clip,supplementalProjectVideoForId(project.id)].filter((item):item is ProjectVideo=>!!item);
         const recordings=clips.map(renderRecording).join('');
-        const enhancePlayer=clips.length>1 || clips.some(item=>item.chapters?.length);
+        const enhancePlayer=clips.length>0;
         const breakdownSteps=selectedBreakdowns.get(project.id) ?? 0;
         const breakdown=breakdownSteps && exhibit.steps.length
           ? `<section class="implementation" aria-labelledby="case-implementation"><h2 id="case-implementation" tabindex="-1">Technical breakdown</h2>
