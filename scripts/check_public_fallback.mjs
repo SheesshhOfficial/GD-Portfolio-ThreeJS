@@ -49,9 +49,20 @@ for (const { id, slug } of projectRoutes) {
     assert(page.includes(`<source src="${mp4}" type="video/mp4">`));
     assert(page.includes(`<a href="${mp4}">`), `Missing direct media fallback: ${slug}`);
   }
-  const selected = ['EX-PH-TRANSFORM','EX-UO-DEPOT','EX-NT-LEARNING'].includes(id);
+  const selected = ['EX-PH-TRANSFORM','EX-UO-DEPOT','EX-NT-LEARNING','EX-PG-DUNGEON','EX-PG-SESSIONS'].includes(id);
   assert.equal(page.includes('id="case-implementation"'), selected, `Unexpected technical breakdown: ${slug}`);
   assert(page.includes('href="#case-scope"') && page.includes('id="case-scope"'));
+  if (id === 'EX-PG-DUNGEON') {
+    assert(page.includes('Try candidates against spatial constraints'));
+    assert(page.includes('resolved close-wall fallback bypasses collision checking'));
+    assert(page.includes('href="/projects/multiplayer-lobbies/"'));
+  }
+  if (id === 'EX-PG-SESSIONS') {
+    assert(page.includes('Leave and reset') && page.includes('Direct-IP joining is a separate exposed path'));
+    assert(page.includes('Lobby UI, Steam discovery, online matchmaking'));
+    assert(page.includes('href="/projects/procedural-dungeons/"'));
+  }
+
   if (id === 'EX-UO-DEPOT') {
     assert(page.includes('>Related recording</h2>') && !page.includes('>Recorded evidence</h2>'));
     assert(page.indexOf('id="case-scope"') < page.indexOf('id="case-recording"'));

@@ -62,7 +62,10 @@ const gameShowcases = [{
     alt: 'NIPUN Tarang portfolio schematic showing the Flying Math and Shabd Machine game loops, without client visuals.',
   },
 }];
-const selectedBreakdowns: ReadonlySet<string> = new Set(['EX-PH-TRANSFORM', 'EX-UO-DEPOT', 'EX-NT-LEARNING']);
+const selectedBreakdowns: ReadonlyMap<string, number> = new Map([
+  ['EX-PH-TRANSFORM', 3], ['EX-UO-DEPOT', 3], ['EX-NT-LEARNING', 3],
+  ['EX-PG-DUNGEON', 3], ['EX-PG-SESSIONS', 4],
+]);
 const renderRecording = (clip: ProjectVideo) => {
   const mp4=escape(projectClipPath(clip,'mp4'));
   return `<figure class="case-recording" style="--recording-width:${Math.round(480 * clip.width / clip.height)}px">
@@ -103,9 +106,10 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           ? {path:projectClipPath(clip,'webp'),width:clip.width,height:clip.height,type:'image/webp',alt:`Recording still: ${clip.label}`}
           : portfolioShareImage;
         const recordings=[clip,supplementalProjectVideoForId(project.id)].map(item=>item?renderRecording(item):'').join('');
-        const breakdown=selectedBreakdowns.has(project.id) && exhibit.steps.length
+        const breakdownSteps=selectedBreakdowns.get(project.id) ?? 0;
+        const breakdown=breakdownSteps && exhibit.steps.length
           ? `<section class="implementation" aria-labelledby="case-implementation"><h2 id="case-implementation" tabindex="-1">Technical breakdown</h2>
-            <ol>${exhibit.steps.slice(0,3).map(step=>`<li><h3>${escape(step.title.replace(/^Step \d+: /,''))}</h3><p>${escape(step.desc)}</p></li>`).join('')}</ol></section>`
+            <ol>${exhibit.steps.slice(0,breakdownSteps).map(step=>`<li><h3>${escape(step.title.replace(/^Step \d+: /,''))}</h3><p>${escape(step.desc)}</p></li>`).join('')}</ol></section>`
           : '';
         const depotAcceptance=project.id==='EX-UO-DEPOT' ? exhibit.evidenceLinks?.find(link=>link.label==='Read native acceptance notes') : undefined;
         const quickLinks=[
@@ -115,6 +119,9 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           ...(clip?.placement==='supporting' ? [] : recordings ? ['<a href="#case-recording">Watch the recording</a>'] : []),
           ...(breakdown ? ['<a href="#case-implementation">Technical breakdown</a>'] : []),
           '<a href="#case-scope">Evidence and scope</a>',
+          ...(project.id==='EX-PG-DUNGEON' ? ['<a href="/projects/multiplayer-lobbies/">Related: local multiplayer and rejoin</a>'] : []),
+          ...(project.id==='EX-PG-SESSIONS' ? ['<a href="/projects/procedural-dungeons/">Related: procedural dungeon generation</a>'] : []),
+
           ...(clip?.placement==='supporting' ? ['<a href="#case-recording">Related recording</a>'] : []),
         ];
         const chapterTitle=related.length ? ' · Sheeshh Prop Hunt' : '';
