@@ -1,4 +1,4 @@
-import {lazy,Suspense,useCallback,useEffect,useReducer,useState} from 'react';
+import {lazy,Suspense,useCallback,useEffect,useId,useReducer,useState} from 'react';
 import {usePortfolio} from '../../context/PortfolioContext';
 import {ErrorBoundary} from '../common/ErrorBoundary';
 import {initialShot,shotReducer,shotResult,shotStages} from './studyModel';
@@ -28,6 +28,7 @@ function StillPreview({kind,disguise,trace,miss,eliminated}:{kind:'transform'|'c
 export default function InteractiveStudy({kind}:{kind:'transform'|'combat'}){
   const {state}=usePortfolio();
   const still=state.isReducedMotion||state.motionPaused;
+  const healthLabel=useId();
   const [disguise,setDisguise]=useState<Disguise>('pawn');
   const [shot,send]=useReducer(shotReducer,initialShot);
   const [example,setExample]=useState<ShotExample>('hit');
@@ -57,15 +58,15 @@ export default function InteractiveStudy({kind}:{kind:'transform'|'combat'}){
     </div>
     {failed&&<p className="study-note">3D preview unavailable. All controls still work with the illustrated view.</p>}
     {kind==='transform'?<>
-      <div className="study-choices" aria-label="Choose a disguise">{candidates.map(item=><button key={item.id} aria-pressed={disguise===item.id} onClick={()=>setDisguise(item.id)}><span aria-hidden="true">{item.id==='crate'?'◇':item.id==='cone'?'△':'▱'}</span>{item.label}</button>)}</div>
+      <div className="study-choices" role="group" aria-label="Choose a disguise">{candidates.map(item=><button key={item.id} aria-pressed={disguise===item.id} onClick={()=>setDisguise(item.id)}><span aria-hidden="true">{item.id==='crate'?'◇':item.id==='cone'?'△':'▱'}</span>{item.label}</button>)}</div>
       <p className="study-result" role="status">{disguise==='pawn'?'Pawn ready. Choose a prop to swap its display model.':`${selected?.label} selected. ${selected?.note} Its base is aligned to the reference plane.`}</p>
       <div className="study-actions"><button onClick={()=>setDisguise('pawn')}>Reset disguise</button><button aria-expanded={underHood} onClick={()=>setUnderHood(!underHood)}>Under the hood {underHood?'−':'+'}</button></div>
       {underHood&&<div className="study-explanation"><strong>Input → server request → target check → multicast</strong><p>In the inspected Unreal graph, IA_ChangeProp calls ChangePropOnServer without a target. The server checks remaining uses, traces, accepts an allow-listed mesh or an actor tagged Prop, and rejects the current mesh. UpdateMeshMulticast applies the approved mesh. The graph includes fixed offsets for selected meshes.</p><p>These procedural models use local display state and hand-set geometry. This demo has no networking, capsule resizing, or collision validation.</p></div>}
     </>:<>
-      <div className="study-choices" aria-label="Shot example">{(['hit','miss','eliminate'] as const).map(item=><button key={item} aria-pressed={example===item} onClick={()=>{setExample(item);send({type:'reset',example:item});}}>{item==='eliminate'?'Health zero':item==='hit'?'Hit':'Miss'}</button>)}</div>
-      <div className="study-actions"><button className="study-fire" onClick={()=>send({type:'fire',example,animate:!still})}>{shot.stage<0?'Fire a simulated shot':'Replay simulated shot'}</button><button disabled={shot.stage<0||shot.stage===4} onClick={()=>send({type:'toggle'})}>{shot.playing?'Pause':'Resume'}</button><button onClick={()=>send({type:'reset'})}>Reset</button></div>
+      <div className="study-choices" role="group" aria-label="Shot example">{(['hit','miss','eliminate'] as const).map(item=><button key={item} aria-pressed={example===item} onClick={()=>{setExample(item);send({type:'reset',example:item});}}>{item==='eliminate'?'Health zero':item==='hit'?'Hit':'Miss'}</button>)}</div>
+      <div className="study-actions"><button className="study-fire" onClick={()=>send({type:'fire',example,animate:!still})}>{still?'Show simulated result':shot.stage<0?'Fire a simulated shot':'Replay simulated shot'}</button>{!still&&<button disabled={shot.stage<0||shot.stage===4} onClick={()=>send({type:'toggle'})}>{shot.playing?'Pause':'Resume'}</button>}<button onClick={()=>send({type:'reset'})}>Reset</button></div>
       <ol className="study-flow" aria-label="Inspect a shot stage">{shotStages.map((item,index)=><li key={item.label}><button aria-current={shot.stage===index?'step':undefined} aria-label={`Inspect stage ${index+1}: ${item.label}`} onClick={()=>send({type:'inspect',stage:index})}><span>{String(index+1).padStart(2,'0')}</span>{item.label}</button></li>)}</ol>
-      <div className="study-health"><span>Simulated target health</span><meter min="0" max="100" value={result.health}>{result.health}/100</meter><strong>{result.health}/100</strong></div>
+      <div className="study-health"><span id={healthLabel}>Simulated target health</span><meter aria-labelledby={healthLabel} min="0" max="100" value={result.health}>{result.health}/100</meter><strong aria-hidden="true">{result.health}/100</strong></div>
       <div className="study-result" role="status">{shot.stage<0?'Choose an example, then fire or inspect any stage.':`${shotStages[shot.stage].label}. ${shot.stage===4?result.eliminated?'Health zero: spectator transition.':shot.example==='miss'?'Miss: no damage applied.':'Hit: 40 illustrative damage applied.':shotStages[shot.stage].title}`}</div>
       {shot.stage>=0&&<div className="study-explanation"><strong>{shotStages[shot.stage].title}</strong><p>{shotStages[shot.stage].detail}</p><code>{shotStages[shot.stage].node}</code></div>}
       <p className="study-note">Each replay starts with 100 simulated health. Stage timing is illustrative, not measured network latency. Client-supplied camera data is present in the inspected graphs; server rewind, lag compensation and comprehensive hit validation remain unverified.</p>

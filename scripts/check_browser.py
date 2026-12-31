@@ -467,6 +467,48 @@ def validate_failure_paths(base, browser):
     print("Rejected panels preserve focus and static access; native clips recover from HTTP 503 without navigating away.", flush=True)
 
 
+
+def validate_interactive_studies(base, browser):
+    page = browser.new_page(viewport={"width": 320, "height": 568}, reduced_motion="reduce")
+    page.goto(base + "/?view=gallery&study=hunter-combat")
+    study = page.get_by_role("region", name="Combat browser study")
+    examples = study.get_by_role("group", name="Shot example")
+    health = study.get_by_role("meter", name="Simulated target health")
+    expect(health).to_have_attribute("value", "100")
+    stage_one = study.get_by_role("button", name="Inspect stage 1: Input")
+    stage_one.click()
+    expect(stage_one).to_have_attribute("aria-current", "step")
+    expect(study.get_by_role("button", name="Resume", exact=True)).to_have_count(0)
+    for example, value in (("Miss", "100"), ("Hit", "60"), ("Health zero", "0")):
+        examples.get_by_role("button", name=example, exact=True).click()
+        study.get_by_role("button", name="Show simulated result", exact=True).click()
+        expect(health).to_have_attribute("value", value)
+    assert study.evaluate("el=>el.scrollWidth<=el.clientWidth+1"), "Study controls must fit a narrow viewport."
+    page.close()
+
+    page = browser.new_page(viewport={"width": 320, "height": 568}, reduced_motion="reduce")
+    page.goto(base + "/?view=gallery&study=prop-disguise")
+    study = page.get_by_role("region", name="Transformation browser study")
+    choices = study.get_by_role("group", name="Choose a disguise")
+    choices.get_by_role("button", name="Crate").click()
+    expect(study.get_by_role("status")).to_contain_text("Crate selected")
+    study.get_by_role("button", name="Reset disguise").click()
+    expect(study.get_by_role("status")).to_contain_text("Pawn ready")
+    page.close()
+
+    page = browser.new_page(viewport={"width": 320, "height": 568}, reduced_motion="reduce")
+    page.route("**/assets/InteractiveStudy-*.js", lambda route: route.abort())
+    page.goto(base + "/?view=gallery&study=hunter-combat")
+    case = page.get_by_role("dialog")
+    expect(case.get_by_role("heading", name="Prop Hunt: Hunter Firing Effect", exact=True)).to_be_visible()
+    expect(case.get_by_text("This browser simulation couldn’t open.", exact=False)).to_be_visible()
+    expect(case.locator("video")).to_have_count(1)
+    case.get_by_role("button", name="Close interactive study").click()
+    expect(case.get_by_role("button", name="Try the interactive study")).to_be_focused()
+    page.close()
+    print("Both optional studies remain usable in reduced motion; a rejected study does not remove its case or recording.", flush=True)
+
+
 def validate_sticky_keyboard_focus(base, browser):
     cases = (
         ('button:has-text("Services")', '.studio-panel', '.studio-panel-header',
@@ -607,6 +649,7 @@ if __name__ == "__main__":
         elif opts.failure_paths:
             validate_failure_paths(opts.base.rstrip("/"), browser)
             validate_sticky_keyboard_focus(opts.base.rstrip("/"), browser)
+            validate_interactive_studies(opts.base.rstrip("/"), browser)
         elif opts.slow_panels:
             validate_slow_panels(opts.base.rstrip("/"), browser)
         else:

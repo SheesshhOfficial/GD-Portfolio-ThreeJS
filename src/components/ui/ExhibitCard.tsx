@@ -8,6 +8,7 @@ import {ProjectArtwork} from './ProjectArtwork';
 import {ProjectVideo} from './ProjectVideo';
 import {projectVideoForId,supplementalProjectVideoForId} from '../../data/projectVideos';
 import { revealKeyboardFocus } from './focusVisibility';
+import { ErrorBoundary } from '../common/ErrorBoundary';
 import styles from './ExhibitCard.module.css';
 const InteractiveStudy=lazy(()=>import('../studies/InteractiveStudy'));
 
@@ -83,7 +84,11 @@ export function ExhibitCard(){
    <div className={styles.content}>
     <article className={styles.main}>
      <section><p className={styles.eyebrow}>01 / THE STUDY</p><h2>{required?'What this study will show':'A closer look at the system.'}</h2><p className={styles.summary}>{exhibit.summary}</p><div className={styles.tools}>{exhibit.tools.map(tool=><span key={tool}>{tool}</span>)}</div></section>
-     {kind&&<section><button ref={demoButton} className={styles.demo} aria-expanded={demoOpen} aria-controls="browser-study" onClick={()=>setDemoOpen(!demoOpen)}>{demoOpen?'Close interactive study':'Try the interactive study'} <span>{demoOpen?'−':<PortfolioIcon />}</span></button>{demoOpen&&<div id="browser-study"><Suspense fallback={<p className={styles.loading} role="status">Opening browser study…</p>}><InteractiveStudy key={exhibit.id} kind={kind}/></Suspense></div>}</section>}
+     {kind&&<section><button ref={demoButton} className={styles.demo} aria-expanded={demoOpen} aria-controls="browser-study" onClick={()=>setDemoOpen(!demoOpen)}>{demoOpen?'Close interactive study':'Try the interactive study'} <span>{demoOpen?'−':<PortfolioIcon />}</span></button><div id="browser-study" hidden={!demoOpen}>
+       {demoOpen&&<ErrorBoundary key={exhibit.id} fallback={<p className={styles.loading} role="status">This browser simulation couldn’t open. The recording and technical breakdown on this page are still available.</p>}>
+        <Suspense fallback={<p className={styles.loading} role="status">Opening browser study…</p>}><InteractiveStudy kind={kind}/></Suspense>
+       </ErrorBoundary>}
+      </div></section>}
      <section><p className={styles.eyebrow}>02 / HOW IT IS STRUCTURED</p><h2>{required?'Submission standards':'Technical notes, at your pace.'}</h2><p>Expand a section for the implementation detail and its limits.</p><div className={styles.steps}>{exhibit.steps.map((step,i)=><details key={exhibit.id+'-'+i} open={i===0?true:undefined}><summary><span>{String(i+1).padStart(2,'0')}</span>{step.title}</summary><div><p>{step.desc}</p>{step.codeSnippet&&<pre><code>{step.codeSnippet}</code></pre>}</div></details>)}</div>{(!exhibit.evidenceLinks || exhibit.mediaPlaceholders.length > 0) && <button className={styles.secondary} id={['sheeshh-prop-hunt','EX-PH-TRANSFORM'].includes(exhibit.id)?'inspect-transform-btn':'inspect-architecture-btn'} onClick={()=>dispatch({type:'SET_BREAKDOWN_OPEN',payload:true})}>{required?'Open full submission checklist':'Open architecture diagrams & evidence'} →</button>}</section>
      {exhibit.evidenceLinks && <section><p className={styles.eyebrow}>03 / PROJECT EVIDENCE</p><h2>Explore the evidence.</h2>{exhibit.evidenceIntro && <p>{exhibit.evidenceIntro}</p>}<ul className={styles.evidenceLinks}>{exhibit.evidenceLinks.map(link => <li key={link.href}><a href={link.href}>{link.label} <PortfolioIcon /></a></li>)}</ul></section>}
      {clip&&supportingClip && <section><p className={styles.eyebrow}>SUPPORTING PREVIEW</p><h2>Separate solo prototype: Survival Yard</h2><ProjectVideo key={clip.slug} clip={clip}/></section>}
