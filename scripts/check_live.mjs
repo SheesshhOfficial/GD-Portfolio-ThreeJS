@@ -85,6 +85,7 @@ assert(propHunt.includes('<title>Prop Hunt | Game Showcase by Ashish Ranjan</tit
 assert(propHunt.includes('How a round plays') && propHunt.includes('/projects/prop-disguise/'));
 assert(propHunt.includes('Read what happens in the trailer') && propHunt.includes('Spatial taunt test'));
 assert(!/<video[^>]*\bautoplay\b/i.test(propHunt), 'Showcase videos should play only on request.');
+assert.equal([...propHunt.matchAll(/<video[^>]*\bloading="lazy"/g)].length,7,'The seven secondary video posters should defer near the viewport.');
 const heroProof = propHunt.match(/<dl class="hero-proof">([\s\S]*?)<\/dl>/)?.[1] ?? '';
 assert(heroProof.includes('What I built') && heroProof.includes('What was tested') && heroProof.includes('same-PC'));
 assert(propHunt.includes('href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf"'));
