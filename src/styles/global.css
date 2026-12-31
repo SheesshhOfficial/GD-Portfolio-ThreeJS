@@ -146,3 +146,6 @@ button { -webkit-tap-highlight-color:transparent; }
 .panel-recovery-actions a:focus-visible,.portfolio-recovery a:focus-visible{outline:2px solid #516840;outline-offset:3px}
 .portfolio-recovery{min-height:100%;padding:clamp(6rem,18vh,10rem) max(1rem,6vw) 2rem;background:#f1f1e8;color:#30362b}
 .portfolio-recovery p{margin:.55rem 0}
+
+.portfolio-recovery nav{display:flex;flex-wrap:wrap;gap:0 1rem}
+.gallery-pending-title{font-size:clamp(1.6rem,4vw,2.25rem);font-weight:650}

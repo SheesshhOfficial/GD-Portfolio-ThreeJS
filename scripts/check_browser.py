@@ -253,6 +253,35 @@ def validate_startup_recovery(base, browser):
     page.close()
     print("Blocked JavaScript: an actionable fallback links to all projects at 320px.", flush=True)
 
+    slow = browser.new_page(viewport={"width": 320, "height": 568})
+    held = []
+    slow.route("**/assets/Static2DView-*.js", lambda route: held.append(route))
+    slow.goto(base + "/?view=gallery", wait_until="domcontentloaded")
+    expect(slow.get_by_role("status").filter(has_text="Opening project gallery")).to_be_visible()
+    direct = slow.get_by_role("link", name="Open the text portfolio", exact=True)
+    expect(direct).to_be_in_viewport()
+    expect(slow.get_by_role("link", name="Open Prop Hunt", exact=True)).to_have_attribute("href", GAMES["Prop Hunt"])
+    assert held, "The Gallery module must still be held before using the native fallback."
+    direct.focus()
+    slow.keyboard.press("Enter")
+    expect(slow).to_have_url(base + "/work/")
+    expect(slow.locator("article")).to_have_count(18)
+    slow.unroute_all(behavior="ignoreErrors")
+    slow.close()
+    switching = browser.new_page(viewport={"width": 320, "height": 568})
+    loading = []
+    switching.route("**/assets/Static2DView-*.js", lambda route: loading.append(route))
+    switching.goto(base + "/?view=gallery", wait_until="domcontentloaded")
+    game_link = switching.get_by_role("link", name="Open Prop Hunt", exact=True)
+    game_link.focus()
+    assert loading
+    for request in loading:
+        request.continue_()
+    expect(switching.locator("#gallery-hero-game")).to_be_focused()
+    switching.close()
+
+    print("A slow Gallery module still offers the game and native project index.", flush=True)
+
 
 def validate_gallery_player(base, browser):
     page = browser.new_page(viewport={"width": 390, "height": 844})

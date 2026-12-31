@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PortfolioProvider, projectHistoryDepth, projectTrigger, usePortfolio } from './context/PortfolioContext';
 import { TopBar } from './components/ui/TopBar';
 import { CinematicSkipButton } from './components/ui/CinematicSkipButton';
@@ -6,13 +6,35 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { StudioLanding } from './components/ui/StudioLanding';
 import { LoadablePanel, usePendingDialogCancel } from './components/ui/PendingDialog';
 
-import { projectPath } from './data/projectRoutes';
+import { projectPath, propHuntGamePath } from './data/projectRoutes';
 
-function PortfolioRecovery({ blocked = false }: { blocked?: boolean }) {
-  return <main id="main-content" className="portfolio-recovery" tabIndex={-1} inert={blocked}>
-    <h1>The interactive portfolio couldn’t load.</h1>
-    <p>The game showcases and technical breakdowns are still available.</p>
-    <a href="/work/">Open the text portfolio</a>
+function PortfolioRecovery({ blocked = false, pending = false }: { blocked?: boolean; pending?: boolean }) {
+  const section = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const previous = section.current;
+    if (!pending || !previous) return;
+    return () => {
+      const focused = document.activeElement;
+      if (!(focused instanceof HTMLAnchorElement) || !previous.contains(focused)) return;
+      const href = focused.getAttribute('href');
+      requestAnimationFrame(() => {
+        if (document.activeElement !== document.body && document.activeElement !== document.documentElement) return;
+        const equivalent = href === propHuntGamePath
+          ? document.getElementById('gallery-hero-game')
+          : document.querySelector<HTMLElement>('.gallery-footer a[href="/work/"]');
+        equivalent?.focus();
+      });
+    };
+  }, [pending]);
+  return <main ref={section} id="main-content" className="portfolio-recovery" tabIndex={-1} inert={blocked}>
+    {pending
+      ? <p className="gallery-pending-title" role="status">Opening project gallery…</p>
+      : <h1>The interactive portfolio couldn’t load.</h1>}
+    <p>Open a game or read the technical breakdowns without waiting for the Gallery.</p>
+    <nav aria-label="Direct portfolio links">
+      <a href="/work/">Open the text portfolio</a>
+      <a href={propHuntGamePath}>Open Prop Hunt</a>
+    </nav>
   </main>;
 }
 
@@ -194,7 +216,7 @@ const PortfolioApp: React.FC = () => {
       ) : (
         <>
           <ErrorBoundary fallback={<PortfolioRecovery blocked={galleryBlocked} />}>
-            <Suspense fallback={<div className="study-loading" role="status">Opening project gallery…</div>}>
+            <Suspense fallback={<PortfolioRecovery pending blocked={galleryBlocked} />}>
               <Static2DView blocked={galleryBlocked} />
             </Suspense>
           </ErrorBoundary>
