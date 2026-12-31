@@ -615,6 +615,36 @@ def validate_rendered_arcade(base, browser):
         print(f"{width}px: all three rendered cabinets, WebGL loss fallback and Browser Back verified.", flush=True)
 
 
+def validate_rendered_study_recovery(base, browser):
+    for failure in ("module", "context"):
+        page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+        if failure == "module":
+            page.route("**/assets/StudyCanvas-*.js", lambda route: route.abort())
+        page.goto(base + "/?view=gallery&study=prop-disguise")
+        study = page.get_by_role("region", name="Transformation browser study")
+        toggle = study.get_by_role("button", name="View in 3D")
+        toggle.focus()
+        page.keyboard.press("Enter")
+        if failure == "context":
+            canvas = study.locator("canvas")
+            expect(canvas).to_be_visible()
+            canvas.evaluate("""node=>{
+                const extension=node.getContext('webgl2')?.getExtension('WEBGL_lose_context');
+                if(!extension)throw Error('WebGL software test does not support context-loss simulation');
+                extension.loseContext();
+            }""")
+        unavailable = study.get_by_role("button", name="3D preview unavailable")
+        expect(unavailable).to_have_attribute("aria-disabled", "true")
+        expect(unavailable).to_be_focused()
+        expect(study.get_by_role("status").filter(has_text="All controls still work")).to_be_visible()
+        page.keyboard.press("Tab")
+        expect(study.get_by_role("button", name="Crate")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(study.get_by_role("status").filter(has_text="Crate selected")).to_be_visible()
+        page.close()
+    print("Failed optional 3D loading and context loss keep keyboard focus and the working still study.", flush=True)
+
+
 if __name__ == "__main__":
     arguments = argparse.ArgumentParser()
     arguments.add_argument("base", nargs="?", default="http://127.0.0.1:4173")
@@ -650,6 +680,7 @@ if __name__ == "__main__":
         browser = getattr(playwright, opts.browser).launch(**options)
         if opts.rendered_arcade:
             validate_rendered_arcade(opts.base.rstrip("/"), browser)
+            validate_rendered_study_recovery(opts.base.rstrip("/"), browser)
         elif opts.all_case_media:
             validate_all_case_media(opts.base.rstrip("/"), browser)
         elif opts.failure_paths:

@@ -54,9 +54,10 @@ export default function InteractiveStudy({kind}:{kind:'transform'|'combat'}){
     <div className="study-preview">
       {three&&!failed&&state.webglSupported?<ErrorBoundary onError={onFailure} fallback={preview}><Suspense fallback={preview}><StudyCanvas kind={kind} disguise={disguise} {...result} still={still} onFailure={onFailure}/></Suspense></ErrorBoundary>:preview}
       <span className="study-preview-label">{kind==='transform'?'GROUND REFERENCE / SIMPLIFIED MODELS':'ILLUSTRATIVE TARGET RANGE'}</span>
-      {state.webglSupported&&!failed&&<button className="study-view-toggle" onClick={()=>setThree(!three)}>{three?'Use still preview':'View in 3D'}</button>}
+      {state.webglSupported&&<button className="study-view-toggle" aria-disabled={failed||undefined}
+        onClick={()=>{if(!failed)setThree(!three);}}>{failed?'3D preview unavailable':three?'Use still preview':'View in 3D'}</button>}
     </div>
-    {failed&&<p className="study-note">3D preview unavailable. All controls still work with the illustrated view.</p>}
+    {failed&&<p className="study-note" role="status">3D preview unavailable. All controls still work with the illustrated view.</p>}
     {kind==='transform'?<>
       <div className="study-choices" role="group" aria-label="Choose a disguise">{candidates.map(item=><button key={item.id} aria-pressed={disguise===item.id} onClick={()=>setDisguise(item.id)}><span aria-hidden="true">{item.id==='crate'?'◇':item.id==='cone'?'△':'▱'}</span>{item.label}</button>)}</div>
       <p className="study-result" role="status">{disguise==='pawn'?'Pawn ready. Choose a prop to swap its display model.':`${selected?.label} selected. ${selected?.note} Its base is aligned to the reference plane.`}</p>

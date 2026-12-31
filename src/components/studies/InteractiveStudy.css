@@ -10,6 +10,7 @@
 .interactive-study button:hover{background:#dce4ce;}
 .interactive-study button:focus-visible{outline:3px solid #607943;outline-offset:3px;}
 .interactive-study button:disabled{opacity:.45;cursor:default;}
+.interactive-study button[aria-disabled=true]{background:#e7ebdd;color:#43543b;cursor:default;}
 .interactive-study .study-view-toggle{position:absolute;top:10px;right:10px;min-height:44px;background:#f8f8efed;font-size:.75rem;padding:7px 10px;}
 .study-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
 .study-choices button{display:flex;align-items:center;justify-content:center;gap:9px;}
