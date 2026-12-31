@@ -432,15 +432,15 @@ export const EXHIBIT_IKRETARGET: ExhibitData = {
   engine: 'Unreal Engine 5.7.4',
   tools: ['Unreal Engine 5', 'IK Rig', 'IK Retargeter', 'Skeletal Meshes', 'Animation Pipelines'],
   summary:
-    'Evaluation of Unreal Engine 5 IK Rig and IK Retargeter assets present in the project (RTG_NewRetargeter.uasset, stormtrooperikrig.uasset, oldmilitiryrig.uasset). Editor inspection of internal chain mappings, base poses, and retargeted motion comparison remains pending capture.',
+    'The Unreal 5.9 recording compares the original jog on the source rig with its baked retarget on the target rig. The retarget setup was adjusted in the capture copy only; the recording does not inspect the unchanged project’s chain mapping or base pose.',
   mediaPlaceholders: [
     {
       id: 'TA-IKRETARGET',
-      label: 'UE5 IK Retargeter Viewport Comparison',
+      label: 'Original IK Retargeter chain and pose review',
       duration: '20–30s editor tool video',
       requirement: 'ASSET_INSPECTION_REQUIRED',
-      description: 'Viewport capture of RTG_NewRetargeter comparing source animation to retargeted skeletal mesh with bone chain alignment inspected in editor.',
-      whatCaptureProves: 'Confirms functional bone chain mapping, target pose alignment, and animation transfer between disparate armatures in the editor.',
+      description: 'Open the unchanged RTG_NewRetargeter in the original project, document the chain and base-pose settings, then compare its result with the adjusted capture copy.',
+      whatCaptureProves: 'Would distinguish the original asset configuration from the capture-copy adjustment and show how the mapped chains affect the resulting jog.',
     },
   ],
   steps: [
@@ -469,15 +469,15 @@ export const EXHIBIT_IKRETARGET: ExhibitData = {
       codeSnippet: 'Editor Checklist: Compare source and target rest poses in editor viewport',
     },
     {
-      title: 'Inspection Step 5: Viewport Motion Comparison Recording',
+      title: 'Inspection Step 5: Compare the unchanged retargeter',
       tag: 'Inspection Checklist',
-      desc: 'Record a side-by-side viewport comparison playback of locomotion/rifle animation sequences across source and target meshes to evaluate motion quality.',
-      codeSnippet: 'Editor Checklist: Record side-by-side viewport animation comparison (Capture: TA-IKRETARGET pending)',
+      desc: 'A capture-copy comparison is already available. Repeat the jog with the unchanged project asset and inspect chain behavior before making a broader motion-quality claim.',
+      codeSnippet: 'Compare the unchanged RTG_NewRetargeter against the adjusted capture-copy result.',
     },
   ],
-  boundaryTitle: 'Architectural Audit: Asset Presence vs. Internal Setup & Motion Quality',
+  boundaryTitle: 'Capture-copy motion vs. original configuration',
   boundaryDescription:
-    'Verified project facts are limited to the presence of RTG_NewRetargeter.uasset, stormtrooperikrig.uasset, oldmilitiryrig.uasset, and associated animation folders. Asset presence proves file existence; it does not prove original rigging, authored bone chains, retarget solver configuration, or zero-distortion motion transfer. Base skeletal meshes and animations are PROVENANCE_PENDING (folders characters/1 and ANIMATION/OldChar); setup authorship is USER_CONFIRMED: pending. Qualitative claims of "zero joint distortion" are UNVERIFIED pending recorded visual comparison.',
+    'The recording establishes a side-by-side source and baked-target jog in the adjusted capture copy. It does not verify the unchanged retargeter, detailed chain or rest-pose settings, distortion-free transfer, or original authorship of the rigs and animation.',
   provenanceNote:
     'The named IK rig and retargeter files are present in the repository. The base character meshes and motion clips are not presented as original work.',
   authorshipStatus: 'Credits for this study have not yet been verified.',
@@ -497,7 +497,7 @@ export const EXHIBIT_RAGDOLL: ExhibitData = {
   engine: 'Unreal Engine 5.7.4',
   tools: ['Unreal Engine 5', 'PhAT', 'Rigid Bodies', 'Angular Constraints', 'Collision Profiles'],
   summary:
-    'Evaluation of character physics asset file present in the project (StormTrooper_PhysicsAsset.uasset). Inspection of internal collision bodies, joint limit constraints, collision channels, and live physics simulation in PhAT remains pending capture.',
+    'The in-engine Unreal 5.9 recording shows a character falling under gravity and settling on the ground with the project’s existing physics asset. It is an isolated drop test, not a Physics Asset Editor walkthrough or gameplay.',
   mediaPlaceholders: [
     {
       id: 'TA-RAGDOLL',
@@ -540,9 +540,9 @@ export const EXHIBIT_RAGDOLL: ExhibitData = {
       codeSnippet: 'PhAT Checklist: Record live PhAT simulation under gravity and impulse (Capture: TA-RAGDOLL pending)',
     },
   ],
-  boundaryTitle: 'Architectural Audit: Asset File Existence vs. PhAT Tuning & Runtime Blending',
+  boundaryTitle: 'Observed drop and settle vs. untested physics setup',
   boundaryDescription:
-    'StormTrooper_PhysicsAsset.uasset proves only that a PhysicsAsset file exists in the project. It does not prove custom body creation, joint constraint limit calibration, physically stable behavior under impulse, or animation-to-ragdoll blending. Animation-to-ragdoll blending was not verified in the inspected scope. Setup authorship is USER_CONFIRMED: pending; base mesh is PROVENANCE_PENDING (folder Content/Core/characters/1).',
+    'The existing physics asset supported the isolated drop and settle shown in the recording. The capture does not establish who authored the setup, how collision bodies or joint limits were tuned, stability under impulse, or animation-to-ragdoll blending.',
   provenanceNote:
     'The physics asset is present in the repository. Credits for the base character mesh have not yet been verified.',
   authorshipStatus: 'Credits for this study have not yet been verified.',
