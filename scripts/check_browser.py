@@ -165,6 +165,10 @@ def validate_rendered_arcade(base, browser):
     # An opt-in route check: unlike the fallback suite, require a live canvas.
     for width, height in ((390, 844), (1366, 850)):
         page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+        # Hold quality constant for a software-GPU smoke test, not a benchmark.
+        page.add_init_script("""localStorage.setItem('ashish-studio-preferences',
+                              JSON.stringify({quality:'low',motionPaused:false}));""")
+        page.set_default_timeout(45000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(base + "/?view=studio", wait_until="load")
@@ -178,8 +182,16 @@ def validate_rendered_arcade(base, browser):
         )
         overview = page.get_by_role("navigation", name="Arcade cabinet projects")
         assert [link.get_attribute("href") for link in overview.get_by_role("link").all()] == list(GAMES.values())
-        page.get_by_role("button", name="Start cabinet tour").click()
         tour = page.get_by_role("region", name="Cabinet tour")
+        if width >= 850:
+            # Click the scene hotspots, not the separate 2D overview links.
+            for name, path in GAMES.items():
+                hotspot = page.get_by_role("button", name=f"Inspect {name} cabinet")
+                hotspot.click(timeout=20000)
+                expect(tour.get_by_role("link", name=f"Open {name}")).to_have_attribute("href", path)
+                tour.get_by_role("button", name="Exit cabinet tour").click()
+                expect(hotspot).to_be_visible()
+        page.get_by_role("button", name="Start cabinet tour").click()
         for name, path in GAMES.items():
             tour.get_by_role("button", name=name).click()
             open_game = tour.get_by_role("link", name=f"Open {name}")
