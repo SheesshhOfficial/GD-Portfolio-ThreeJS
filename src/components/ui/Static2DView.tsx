@@ -175,7 +175,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
             <svg className="gallery-recorded-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none">
               <path d="M5 3.5v9l7-4.5z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" />
             </svg>
-            Recorded demos only <span aria-hidden="true">{recordedCount}</span>
+            Cases with recordings <span aria-hidden="true">{recordedCount}</span>
           </button>
           <nav className="gallery-filters" aria-label="Filter portfolio by discipline">
             {categories.map((label, index) => (
@@ -191,6 +191,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
             <summary>How to read the evidence labels</summary>
             <ul>
               <li><strong>Prototype tested:</strong> see the case for the tested version and limits.</li>
+              <li><strong>Supporting video:</strong> footage of a related prototype, not a direct test of the case.</li>
               <li><strong>Source or graphs inspected:</strong> implementation was reviewed; runtime behavior may still be untested.</li>
               <li><strong>Assets present or evidence needed:</strong> files or study scope are shown without claiming a finished result.</li>
             </ul>
@@ -200,7 +201,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           {visible.length === 0 && (
             <div className="gallery-empty">
               <h3>No matching breakdowns</h3>
-              <p>{recordedOnly ? 'No recorded demos match these filters. Try another discipline or show all projects.' : 'Try a different search or reset the filters.'}</p>
+              <p>{recordedOnly ? 'No recordings match these filters. Try another discipline or show all breakdowns.' : 'Try a different search or reset the filters.'}</p>
               <button className="gallery-tour" onClick={reset}>Show all breakdowns</button>
             </div>
           )}
