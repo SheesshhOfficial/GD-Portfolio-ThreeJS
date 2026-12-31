@@ -1,0 +1,10 @@
+.depot-hero h1{font-size:clamp(2.65rem,5.8vw,6rem);letter-spacing:-.075em;overflow-wrap:anywhere}
+.depot-map{padding:clamp(1rem,5vw,3rem);background:var(--panel)}
+.depot-map ol{list-style:none;margin:1.35rem 0;padding:0;display:grid;gap:.75rem}
+.depot-map li{display:grid;grid-template-columns:2.5rem minmax(0,1fr);align-items:center;gap:.8rem;background:var(--white);border:1px solid var(--line);border-left:3px solid var(--lime);border-radius:.2rem;padding:.65rem .85rem}
+.depot-map li span{color:var(--olive);font-size:.76rem;font-weight:790;font-variant-numeric:tabular-nums}
+.depot-map li strong{display:block;color:var(--ink);font-size:clamp(1rem,2vw,1.28rem)}
+.depot-map li small{color:var(--muted);font-size:.82rem}
+.depot-map figcaption{padding:0;display:block;letter-spacing:0;font-size:.8rem}
+.depot-related{max-width:40rem}
+.depot-related video{aspect-ratio:960/660;height:auto}

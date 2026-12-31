@@ -34,8 +34,13 @@ function viewForUrl(url: URL): PortfolioState['viewMode'] {
   return url.searchParams.get('view') === 'studio' ? '3d' : '2d';
 }
 
-const resumePropHuntCabinet = window.location.pathname === '/' &&
-  viewForUrl(new URL(window.location.href)) === '3d' && window.history.state?.portfolioGameReturn === true;
+function historyGameStep(): number | null {
+  if (window.location.pathname !== '/') return null;
+  const saved = window.history.state?.portfolioGameReturn;
+  if (saved === true) return 0; // Older Prop Hunt back entries.
+  return Number.isInteger(saved) && saved >= 0 && saved <= 2 ? saved : null;
+}
+const returnGameStep=historyGameStep();
 
 const initialState: PortfolioState = {
   viewMode: viewForUrl(new URL(window.location.href)),
@@ -43,12 +48,12 @@ const initialState: PortfolioState = {
   isDirectMenuOpen: false,
   isReducedMotion: checkInitialReducedMotion(),
   webglSupported: true,
-  cameraFocus: resumePropHuntCabinet ? stationForTourStep(0) : getStationForExhibit(projectForPath(window.location.pathname)?.id||null),
-  isEntranceActive: !resumePropHuntCabinet && !checkInitialReducedMotion(),
+  cameraFocus: returnGameStep !== null ? stationForTourStep(returnGameStep) : getStationForExhibit(projectForPath(window.location.pathname)?.id||null),
+  isEntranceActive: returnGameStep === null && !checkInitialReducedMotion(),
   isBreakdownOpen: false,
   quality: preferences.quality,
   motionPaused: preferences.motionPaused,
-  tourStep: resumePropHuntCabinet ? 0 : null,
+  tourStep: returnGameStep,
   galleryFilter: 0,
 };
 
@@ -167,7 +172,7 @@ const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [state, send] = useReducer(portfolioReducer, initialState);
   const dispatch=useCallback((action:PortfolioAction)=>{
-    if ((action.type === 'SET_TOUR_STEP' || action.type === 'SET_VIEW_MODE') && window.history.state?.portfolioGameReturn) {
+    if ((action.type === 'SET_TOUR_STEP' || action.type === 'SET_VIEW_MODE') && historyGameStep() !== null) {
       const {portfolioGameReturn: _, ...rest} = window.history.state;
       window.history.replaceState(rest, '');
     }

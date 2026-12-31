@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { featuredProjects } from '../../data/featuredProjects';
-import { projectPath, propHuntGamePath } from '../../data/projectRoutes';
+import { projectPath, gameShowcasePath } from '../../data/projectRoutes';
 import { PortfolioIcon } from './PortfolioIcon';
 import './StudioLanding.css';
 
@@ -41,7 +41,7 @@ export function StudioLanding() {
         <ol>
           {featuredProjects.map((project, index) => (
             <li key={project.id}>
-              <a href={index === 0 ? propHuntGamePath : projectPath(project.id)} onClick={event => { if (index !== 0) openProject(event, project.id); }}>
+              <a href={gameShowcasePath(project.id) ?? projectPath(project.id)} onClick={event => { if (!gameShowcasePath(project.id)) openProject(event, project.id); }}>
                 <span className="arcade-project-number" aria-hidden="true">0{index + 1}</span>
                 <span className="arcade-project-copy"><span>{project.discipline}</span><strong>{project.title}</strong></span>
                 <PortfolioIcon />

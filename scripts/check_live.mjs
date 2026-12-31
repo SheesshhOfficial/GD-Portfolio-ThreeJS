@@ -106,6 +106,16 @@ for (const [path, type] of [
   if (compare) assert.deepEqual(asset, await readFile('dist' + path), `Prop Hunt asset differs from this local build: ${path}`);
 }
 
+const depotPath='/games/undead-overtime/';
+const depotPage=(await get(depotPath,/text\/html/i)).toString('utf8');
+assert(depotPage.includes('<title>Undead Overtime | Game Showcase by Ashish Ranjan</title>'));
+assert(depotPage.includes('not a Depot trailer or co-op footage'));
+assert(depotPage.includes('What I built') && depotPage.includes('two processes on the same PC'));
+assert(depotPage.includes('/projects/undead-overtime/') && depotPage.includes('NATIVE_ACCEPTANCE_A063050.md'));
+assert.deepEqual([...depotPage.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),[robotsMode]);
+await get(depotPath+'depot.css',/text\/css/i);
+if (compare) assert.equal(depotPage, await readFile('dist'+depotPath+'index.html','utf8'), 'The live Undead Overtime page differs from this local build.');
+
 const pdf = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
 const pdfResponse = await get('/' + pdf, /application\/pdf/i);
 assert.deepEqual(pdfResponse, await readFile('public/' + pdf),

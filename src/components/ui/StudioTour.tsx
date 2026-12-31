@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { featuredProjects } from '../../data/featuredProjects';
-import { projectPath, propHuntGamePath } from '../../data/projectRoutes';
+import { projectPath, gameShowcasePath } from '../../data/projectRoutes';
 import { PortfolioIcon } from './PortfolioIcon';
 import './StudioTour.css';
 
@@ -19,7 +19,7 @@ const chapters = [
   {
     project: featuredProjects[2],
     title: 'Keep the depot running together.',
-    text: 'Restore power, survive the waves, and reach extraction. The case separates the co-op test notes from the related solo Survival Yard footage.',
+    text: 'Visit the full prototype showcase. It separates the documented co-op mission from the related solo Survival Yard footage.',
   },
 ] as const;
 
@@ -64,6 +64,7 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
   if (state.tourStep === null) return null;
   const step = state.tourStep;
   const chapter = chapters[step];
+  const showcase = gameShowcasePath(chapter.project.id);
   const move = (index: number) => {
     if (index >= 0 && index < chapters.length && index !== step) {
       dispatch({ type: 'SET_TOUR_STEP', payload: index });
@@ -100,10 +101,10 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
         <p>{chapter.text}</p>
       </div>
       {!state.webglSupported && <p className="arcade-tour-fallback">The 3D room isn’t available on this device. You can still open each project.</p>}
-      <a className="arcade-tour-open" href={step === 0 ? propHuntGamePath : projectPath(chapter.project.id)} onClick={event => {
+      <a className="arcade-tour-open" href={showcase ?? projectPath(chapter.project.id)} onClick={event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (step === 0) {
-          window.history.replaceState({...window.history.state, portfolioGameReturn: true}, '');
+        if (showcase) {
+          window.history.replaceState({...window.history.state, portfolioGameReturn: step}, '');
           return;
         }
         event.preventDefault();

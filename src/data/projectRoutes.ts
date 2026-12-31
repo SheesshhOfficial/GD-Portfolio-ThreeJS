@@ -1,4 +1,12 @@
 export const propHuntGamePath = '/games/prop-hunt/';
+export const undeadOvertimeGamePath = '/games/undead-overtime/';
+export const gameShowcaseRoutes = [
+  { id: 'EX-PH-TRANSFORM', path: propHuntGamePath },
+  { id: 'EX-UO-DEPOT', path: undeadOvertimeGamePath },
+] as const;
+export function gameShowcasePath(id: string) {
+  return gameShowcaseRoutes.find(game => game.id === id)?.path;
+}
 // Small shared catalog: routing and build metadata without loading the evidence ledger.
 export const projectRoutes = [
   {id:'EX-UO-DEPOT',slug:'undead-overtime',title:'Undead Overtime: Co-op Depot Prototype'},

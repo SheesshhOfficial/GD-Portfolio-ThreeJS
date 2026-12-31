@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undead Overtime | Game Showcase by Ashish Ranjan</title>
+<meta name="description" content="Explore the Unity co-op Depot prototype: restore power, survive three waves, and extract together. See the mission rules, source, and same-PC test evidence.">
+<!-- GAME_LAUNCH_METADATA_START -->
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://gd-portfolio-omega.vercel.app/games/undead-overtime/">
+<!-- GAME_LAUNCH_METADATA_END -->
+<link rel="stylesheet" href="/games/prop-hunt/showcase.css">
+<link rel="stylesheet" href="/games/undead-overtime/depot.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="bar"><div class="wrap bar-inner">
+<a class="brand" href="/?view=gallery">Ashish Ranjan<span>Gameplay portfolio</span></a>
+<nav aria-label="Portfolio"><a href="/?view=studio">Back to Arcade</a><a href="/work/">Skills archive</a><a href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf">Résumé (PDF)</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<section class="hero depot-hero" aria-labelledby="title">
+<div class="hero-copy">
+<p class="eyebrow">Arcade · Game 03</p>
+<h1 id="title">Undead Overtime<span>.</span></h1>
+<p class="lead">Power the depot.<br>Get everyone out.</p>
+<p>In this Unity co-op prototype, restore power, hold off three waves, and bring the whole team to extraction.</p>
+<ul class="tags" aria-label="Project details"><li>Unity 6</li><li>Co-op prototype</li><li>Windows</li></ul>
+<div class="actions"><a class="primary" href="#evidence">See the co-op test</a><a href="#flow">How the mission plays</a></div>
+<dl class="hero-proof"><dt>What I built</dt><dd><a href="#implementation">Host-owned mission progression and team extraction rules.</a></dd><dt>What was tested</dt><dd><a href="#evidence">Two Windows game processes on one PC.</a></dd></dl>
+</div>
+<figure class="hero-visual depot-map">
+<p class="eyebrow">MISSION FLOW · SCHEMATIC</p>
+<ol><li><span>01</span><div><strong>Restore power</strong><small>Hold the power console</small></div></li><li><span>02</span><div><strong>Defend the depot</strong><small>Survive three waves</small></div></li><li><span>03</span><div><strong>Extract as a team</strong><small>Revive downed teammates first</small></div></li></ol>
+<figcaption>Illustrates the mission rules. Not an in-game screenshot.</figcaption>
+</figure>
+</section>
+<nav class="jump" aria-label="On this page"><a href="#flow">Mission loop</a><a href="#implementation">Technical decisions</a><a href="#evidence">Test evidence</a><a href="#related">Related solo footage</a></nav>
+<section class="block" id="flow" tabindex="-1" aria-labelledby="flow-title">
+<div class="section-head"><p class="eyebrow">01 / Mission design</p><h2 id="flow-title">How the mission plays</h2></div>
+<ol class="flow">
+<li><span>01</span><h3>Restore power</h3><p>Interact with the power console. One shared clock tracks progress, so multiple helpers cannot speed it up.</p></li>
+<li><span>02</span><h3>Defend the depot</h3><p>Hold off three waves. The last wave opens extraction; it does not finish the mission on its own.</p></li>
+<li><span>03</span><h3>Leave together</h3><p>Gather at extraction. A connected downed player must be revived before the team can leave.</p></li>
+</ol>
+</section>
+<section class="block" id="implementation" tabindex="-1" aria-labelledby="implementation-title">
+<div class="section-head"><p class="eyebrow">02 / Contribution</p><h2 id="implementation-title">One owner for the mission state</h2><p>I worked on host-owned mission progression and the rules for team extraction. This is a gameplay contribution, not a claim of original environment art or sole authorship of the project.</p></div>
+<ul class="contributions">
+<li><strong>Shared clock</strong><p>The host tracks the team's progress: a three-second power hold and a two-second extraction hold.</p></li>
+<li><strong>Reset on interruption</strong><p>The hold clears when players stop meeting the conditions. A half-complete attempt does not silently carry over.</p></li>
+<li><strong>Explicit transition</strong><p>Clearing the final wave moves the mission to extraction; player eligibility decides the final outcome.</p></li>
+</ul>
+<div class="actions"><a class="primary" href="https://github.com/SheesshhOfficial/Undead-Overtime/blob/a0630500599742cb3a4d64ebda7a6719815ba28d/Assets/UndeadOvertime/Core/CoopMissionProgression.cs#L32-L92">Read the pinned C# implementation</a><a href="/projects/undead-overtime/">Read the Depot technical breakdown</a></div>
+</section>
+<section class="block evidence" id="evidence" tabindex="-1" aria-labelledby="evidence-title">
+<div><p class="eyebrow">03 / Native acceptance</p><h2 id="evidence-title">What the tests establish</h2><p>The public notes document tests at specific revisions, not a claim of release readiness.</p><a class="primary" href="https://github.com/SheesshhOfficial/Undead-Overtime/blob/93f0d9f50e14db01e25837fa6ef4eb37622b497c/Documentation/NATIVE_ACCEPTANCE_A063050.md">Open the native acceptance report</a></div>
+<dl><dt>At revision a063050</dt><dd>383 EditMode and 112 PlayMode passes, a Windows build, and range and mission checks with two processes on the same PC.</dd><dt>What an earlier run observed</dt><dd><a href="https://github.com/SheesshhOfficial/Undead-Overtime/blob/93f0d9f50e14db01e25837fa6ef4eb37622b497c/Documentation/NATIVE_ACCEPTANCE_917D94.md#opt-in-mission">The run at 917d94</a> records remote power activation, both peers observing the gate, all three waves, and team extraction.</dd><dt>Not verified here</dt><dd>Separate-PC LAN, ten-player scale, production performance, and a public playable download.</dd></dl>
+</section>
+<section class="block" id="related" tabindex="-1" aria-labelledby="related-title">
+<div class="section-head"><p class="eyebrow">04 / Separate prototype</p><h2 id="related-title">Survival Yard: solo footage</h2><p>The five-second clip shows firing feedback and a third-person to first-person camera switch in a related solo prototype. It is not a Depot trailer or co-op footage.</p></div>
+<figure class="media depot-related"><video controls playsinline preload="none" width="960" height="660" poster="/portfolio-media/project-clips/undead-overtime.webp" aria-labelledby="yard-title" aria-describedby="yard-caption"><source src="/portfolio-media/project-clips/undead-overtime.mp4" type="video/mp4"></video>
+<figcaption><h3 id="yard-title">Survival Yard · 5 seconds</h3><p id="yard-caption">Silent scripted capture from the solo prototype.</p><a class="media-file" href="/portfolio-media/project-clips/undead-overtime.mp4">Open solo MP4</a></figcaption></figure>
+</section>
+</main>
+<footer class="wrap footer"><span>Undead Overtime · Ashish Ranjan</span><a href="https://github.com/SheesshhOfficial/Undead-Overtime">Project repository</a><a href="/?view=studio">Return to the Arcade</a></footer>
+</body>
+</html>
