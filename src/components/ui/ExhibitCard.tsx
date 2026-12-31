@@ -1,5 +1,5 @@
 import { PortfolioIcon } from './PortfolioIcon';
-import {lazy,Suspense,useLayoutEffect,useRef,useState} from 'react';
+import {lazy,Suspense,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
 import {usePortfolio,projectHistoryDepth,projectTrigger} from '../../context/PortfolioContext';
 import {ALL_EXHIBITS,EXHIBITS_MAP} from '../../data/exhibits';
 import {projectForId,projectPath,gameShowcasePath,propHuntGamePath,relatedPropHuntProjects} from '../../data/projectRoutes';
@@ -41,6 +41,12 @@ export function ExhibitCard(){
  if(!exhibit)return null;
  const related=relatedPropHuntProjects(exhibit.id);
  const projectId=projectForId(exhibit.id)?.id;
+ const relatedProcedural=projectId==='EX-PG-DUNGEON'?'EX-PG-SESSIONS':projectId==='EX-PG-SESSIONS'?'EX-PG-DUNGEON':null;
+ const openRelated=(event:MouseEvent<HTMLAnchorElement>,id:string)=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  dispatch({type:'SET_ACTIVE_EXHIBIT',payload:id});
+ };
  const gamePath=(projectId && gameShowcasePath(projectId)) || (related.length ? propHuntGamePath : undefined);
  const clip=projectVideoForId(projectId);
  const supplement=supplementalProjectVideoForId(projectId);
@@ -70,7 +76,7 @@ export function ExhibitCard(){
      {supplement && <section aria-labelledby="additional-gameplay"><p className={styles.eyebrow}>SUPPLEMENTAL FOOTAGE</p><h2 id="additional-gameplay">More disguise examples</h2><ProjectVideo key={supplement.slug} clip={supplement}/></section>}
      {missingMedia.length>0 && <section><p className={styles.eyebrow}>{exhibit.evidenceLinks?'04':'03'} / RECORDING SCOPE</p><h2>{clip ? 'What the recording doesn’t show' : 'No public recording is included'}</h2><p>{clip ? 'These are the next checks that would extend the evidence.' : 'The artwork is conceptual. The checks below describe what a real recording would need to show.'}</p><div className={styles.media}>{missingMedia.map(media=><article key={media.id}><span className={styles.pending}>{required?'Source asset needed':'Not shown in public footage'}</span><h3>{media.label}</h3><p>{media.description}</p>{['PH-OVERVIEW','PH-TRANSFORM'].includes(media.id)&&<details><summary>View capture storyboard</summary>{media.id==='PH-OVERVIEW'?<OverviewStoryboardSvg/>:<TransformStoryboardSvg/>}</details>}</article>)}</div></section>}
     </article>
-    <aside className={styles.notes} aria-label="Study evidence and credits"><section><p className={styles.eyebrow}>WHAT IS ESTABLISHED</p><h3>{exhibit.badgeLabel}</h3><p>{exhibit.boundaryDescription}</p>{exhibit.boundaryFormula&&<code>{exhibit.boundaryFormula}</code>}</section><section><p className={styles.eyebrow}>CONTRIBUTION & CREDITS</p><p>{exhibit.authorshipStatus}</p><details><summary>Source and provenance</summary><p>{exhibit.provenanceNote}</p></details></section>{related.length>0 && <section><h3>More from Sheeshh Prop Hunt</h3><ul className={styles.evidenceLinks}>{related.map(project => <li key={project.id}><a href={projectPath(project.id)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();dispatch({type:'SET_ACTIVE_EXHIBIT',payload:project.id});}}>{EXHIBITS_MAP[project.id].shortTitle} <PortfolioIcon /></a></li>)}</ul></section>}</aside>
+    <aside className={styles.notes} aria-label="Study evidence and credits"><section><p className={styles.eyebrow}>WHAT IS ESTABLISHED</p><h3>{exhibit.badgeLabel}</h3><p>{exhibit.boundaryDescription}</p>{exhibit.boundaryFormula&&<code>{exhibit.boundaryFormula}</code>}</section><section><p className={styles.eyebrow}>CONTRIBUTION & CREDITS</p><p>{exhibit.authorshipStatus}</p><details><summary>Source and provenance</summary><p>{exhibit.provenanceNote}</p></details></section>{related.length>0 && <section><h3>More from Sheeshh Prop Hunt</h3><ul className={styles.evidenceLinks}>{related.map(project => <li key={project.id}><a href={projectPath(project.id)} onClick={event=>openRelated(event,project.id)}>{EXHIBITS_MAP[project.id].shortTitle} <PortfolioIcon /></a></li>)}</ul></section>}{relatedProcedural && <section><h3>From the same Unreal project</h3><ul className={styles.evidenceLinks}><li><a href={projectPath(relatedProcedural)} onClick={event=>openRelated(event,relatedProcedural)}>{EXHIBITS_MAP[relatedProcedural].shortTitle} <PortfolioIcon /></a></li></ul></section>}</aside>
    </div>
    <footer className={styles.footer}><button onClick={handleClose}>← All portfolio work</button><button onClick={()=>dispatch({type:'SET_ACTIVE_EXHIBIT',payload:next.id})}>Next study: {next.shortTitle} →</button></footer>
   </div>
