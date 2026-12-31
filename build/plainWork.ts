@@ -27,7 +27,7 @@ export function plainFeaturedProjects(): string {
     if (!route) throw new Error(`Missing public route for featured project "${feature.id}"`);
     return `<li><a href="/projects/${route.slug}/">${escape(feature.title)}</a><br><small>${escape(feature.description)}</small></li>`;
   }).join('');
-  return `<section aria-labelledby="plain-work"><h2 id="plain-work">Selected projects</h2><ul class="plain-featured">${links}</ul></section>`;
+  return `<section aria-labelledby="plain-work"><h2 id="plain-work" tabindex="-1">Selected projects</h2><ul class="plain-featured">${links}</ul></section>`;
 }
 
 export function plainFeaturedProof(): string {

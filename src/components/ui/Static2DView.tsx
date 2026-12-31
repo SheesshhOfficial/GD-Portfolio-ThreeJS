@@ -1,5 +1,5 @@
 import { PortfolioIcon } from './PortfolioIcon';
-import { useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
@@ -24,10 +24,26 @@ function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 const categories = ['All work', 'Gameplay systems', 'Technical art', '3D pipeline'];
+const galleryFragmentIds = new Set(['main-content','selected-work','project-index']);
 
 export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   const { state, dispatch } = usePortfolio();
   const filter = state.galleryFilter;
+  const initialFragmentApplied = useRef(false);
+  useEffect(() => {
+    if (blocked || initialFragmentApplied.current) return;
+    initialFragmentApplied.current = true;
+    const id = window.location.hash.slice(1);
+    if (window.location.pathname !== '/' || !galleryFragmentIds.has(id)) return;
+    const target = document.getElementById(id);
+    if (!target || target.closest('[inert]')) return;
+    // On a direct link, the fragment can precede the lazy Gallery markup.
+    target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (document.activeElement === document.body || document.activeElement === document.documentElement) {
+      target.focus({ preventScroll: true });
+    }
+  }, [blocked]);
+
   const [query, setQuery] = useState('');
   const [recordedOnly, setRecordedOnly] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
@@ -183,9 +199,9 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
         <div id="gallery-project-results">
           {visible.length === 0 && (
             <div className="gallery-empty">
-              <h3>No matching projects</h3>
+              <h3>No matching breakdowns</h3>
               <p>{recordedOnly ? 'No recorded demos match these filters. Try another discipline or show all projects.' : 'Try a different search or reset the filters.'}</p>
-              <button className="gallery-tour" onClick={reset}>Show all projects</button>
+              <button className="gallery-tour" onClick={reset}>Show all breakdowns</button>
             </div>
           )}
           <div className="gallery-grid">
