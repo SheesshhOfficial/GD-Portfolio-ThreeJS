@@ -10,6 +10,9 @@ const resume = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
 const read = (path) => readFileSync(join(dist, path), 'utf8');
 const noScript = (page) => page.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
 const home = noScript(read('index.html'));
+const startup=read('index.html').split('<noscript>')[0];
+assert(startup.includes('href="#main-content"') && startup.includes('<main id="main-content" tabindex="-1">'));
+assert(home.includes('href="#plain-profile"') && home.includes('<main id="plain-profile" tabindex="-1">'));
 const selected = home.match(/<section aria-labelledby="plain-work">([\s\S]*?)<\/section>/)?.[1] ?? '';
 assert(selected.includes('Selected projects'));
 assert.deepEqual(

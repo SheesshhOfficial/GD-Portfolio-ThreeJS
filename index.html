@@ -14,7 +14,7 @@
     <div id="root">
       <!-- Semantic Progressive Shell rendered before React hydration -->
       <a href="#main-content" class="skip-link">Skip to main content</a>
-      <div id="initial-shell" class="shell-preloader" aria-live="polite">
+      <main id="main-content" tabindex="-1"><div id="initial-shell" class="shell-preloader" aria-live="polite">
         <div class="shell-content">
           <h1 class="shell-title">Ashish Ranjan</h1>
           <p class="shell-subtitle">Gameplay Programmer · Unity & Unreal</p>
@@ -24,11 +24,14 @@
           <p class="shell-tip">Opening selected gameplay work…</p>
           <p class="shell-links"><a href="/work/">Project index</a> · <a href="/work/#recorded-demos">Recorded demos</a> · <a href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf">Résumé PDF</a></p>
         </div>
-      </div>
+      </div></main>
     </div>
     <noscript>
       <style>
         #root{display:none}
+        #plain-skip{position:absolute;inset:0 auto auto 1rem;z-index:2;padding:.65rem;background:#fafaf4;color:#334b28}
+        #plain-skip:not(:focus){clip-path:inset(50%)}
+        #plain-skip:focus{outline:2px solid #516840}
         body{overflow:auto;background:#f1f1e8;color:#34472d;font-family:Arial,sans-serif}
         #plain-profile{box-sizing:border-box;width:100%;max-width:850px;margin:clamp(12px,5vh,46px) auto;padding:24px;line-height:1.55;overflow-wrap:anywhere}
         #plain-profile a{color:#405d31;text-underline-offset:.17em}
@@ -44,7 +47,8 @@
         #plain-profile .plain-featured li{margin:0;padding:.2rem .8rem .8rem;border:1px solid #aeb9a2;border-radius:.3rem;background:#fafaf4}
         @media(max-width:38rem){#plain-profile .plain-proof{grid-template-columns:1fr}}
       </style>
-      <main id="plain-profile">
+      <a id="plain-skip" href="#plain-profile">Skip to main content</a>
+      <main id="plain-profile" tabindex="-1">
         <h1>Ashish Ranjan</h1>
         <p><strong>Gameplay Programmer</strong> · Unity/C# and Unreal Engine/Blueprints</p>
         <p>I build playable prototypes and client gameplay systems.</p>

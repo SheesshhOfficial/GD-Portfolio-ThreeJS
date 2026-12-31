@@ -2,7 +2,7 @@
 
 [Open the portfolio](https://gd-portfolio-omega.vercel.app/), [browse the Gallery](https://gd-portfolio-omega.vercel.app/?view=gallery), or [find recorded demos in the text-only index](https://gd-portfolio-omega.vercel.app/work/#recorded-demos).
 
-The desktop Studio is an optional Three.js scene. The Gallery shows the same cases without loading it. Each case has a direct URL and a readable summary for visitors without JavaScript. Use **Recorded demos only** in the Gallery to find cases with a video. The text-only index jumps directly to each recorded case. Project illustrations are not gameplay captures. Evidence labels distinguish source inspection, identified assets, and documented runtime tests.
+The Gallery and the optional Three.js Arcade both link to three stand-alone game showcases: [Prop Hunt](https://gd-portfolio-omega.vercel.app/games/prop-hunt/), [NIPUN Tarang](https://gd-portfolio-omega.vercel.app/games/nipun-tarang/), and [Undead Overtime](https://gd-portfolio-omega.vercel.app/games/undead-overtime/). The 18 technical breakdowns are separate from the whole-game pages. On devices without WebGL, the Arcade opens a text cabinet tour. Each case has a direct URL and a readable summary for visitors without JavaScript. Use **Recorded demos only** in the Gallery to find cases with a video. The text-only index jumps directly to each recorded case. Project illustrations are not gameplay captures. Evidence labels distinguish source inspection, identified assets, and documented runtime tests.
 
 ## Development
 
@@ -14,7 +14,7 @@ npm run dev
 npm run verify
 ```
 
-`npm run verify` builds the production site and checks project routes, interactive-study logic, generated page metadata, no-JavaScript content, and the public résumé. It also caps the initial Gallery JavaScript and CSS at 120 KiB gzip and checks that Studio bundles stay out of the Gallery dependency graph. For a production preview, run `npm run preview` after the build. After a Vercel deployment, use `npm run verify:live -- --compare-dist` to check every deployed case, the active bundle, the text index, and the exact public PDF and sharing image. With `--compare-dist`, it also compares the fallback markup and text index to the build so a stale text-only page cannot pass with a matching JavaScript URL. Omit the flag if no matching local build is available.
+`npm run verify` builds the production site and checks project routes, interactive-study logic, generated page metadata, no-JavaScript content, and the public résumé. It also caps the initial Gallery JavaScript and CSS at 120 KiB gzip and checks that Studio bundles stay out of the Gallery dependency graph. For a production preview, run `npm run preview` after the build. After a Vercel deployment, use `npm run verify:live -- --compare-dist` to check every deployed case and game showcase, the active bundle, the text index, the exact public PDF, and share images. With `--compare-dist`, it also compares the fallback markup and text index to the build so a stale text-only page cannot pass with a matching JavaScript URL. Omit the flag if no matching local build is available.
 
 Before publishing, check a narrow phone viewport, keyboard navigation into and out of a case, and the Studio-to-Gallery switch. Local or cloud browser tests do not substitute for a physical phone check.
 
@@ -24,7 +24,17 @@ Before publishing, check a narrow phone viewport, keyboard navigation into and o
 - Keep the shared Studio/Gallery selections in `src/data/featuredProjects.ts`.
 - Label the exact evidence available. Source inspection is not evidence of a live match, player count, or GPU performance.
 - Keep private dossiers and uncleared client media out of all publicly served directories. Any résumé PDF under `public/portfolio-media/` must be approved for public use.
-- Search indexing is opt-in: set the public HTTPS origin and `SITE_INDEXING=true` only when intended. See `PROJECT.md` for design context.
+- Search indexing is opt-in: set the public HTTPS origin and `SITE_INDEXING=true` only when intended. Game showcases share the same robots policy as the landing and case pages. Direct URLs and preview cards do not require opting into indexing. See `PROJECT.md` for design context.
+
+### Adding an Arcade game showcase
+
+Register the Arcade selection and showcase path in the featured projects and route
+data. Add the static document under `public/games/<slug>/` with a managed
+launch-metadata block, add its share details in `build/launchMetadata.ts`, and
+check the clean URL rewrite in `vercel.json`. Keep the game showcase separate
+from any related skill pages. Label a diagram as a schematic, and label clips
+from a separate prototype or test before visitors start playback.
+Test direct navigation and Browser Back from the text and 3D tours.
 
 ### Adding real project footage
 
