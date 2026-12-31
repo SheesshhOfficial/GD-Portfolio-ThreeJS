@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { projectRoutes, projectPath, propHuntGamePath, gameShowcaseRoutes, relatedPropHuntProjects } from '../src/data/projectRoutes.ts';
-import { featuredProjects } from '../src/data/featuredProjects.ts';
+import { projectRoutes, projectPath, gameShowcasePath, propHuntGamePath, gameShowcaseRoutes, relatedPropHuntProjects } from '../src/data/projectRoutes.ts';
+import { featuredProjects, portfolioShowcaseIntro } from '../src/data/featuredProjects.ts';
 import { projectClipPath, projectVideoForId, supplementalProjectVideoForId } from '../src/data/projectVideos.ts';
 
 const dist = process.argv[2] || 'dist';
@@ -15,11 +15,13 @@ assert(startup.includes('role="progressbar" aria-label="Loading portfolio"'), 'T
 assert(startup.includes('href="#main-content"') && startup.includes('<main id="main-content" tabindex="-1">'));
 assert(home.includes('href="#plain-profile"') && home.includes('<main id="plain-profile" tabindex="-1">'));
 const selected = home.match(/<section aria-labelledby="plain-work">([\s\S]*?)<\/section>/)?.[1] ?? '';
-assert(selected.includes('Selected projects'));
+assert(selected.includes('Game showcases'));
+assert(home.includes(portfolioShowcaseIntro));
+assert(startup.includes(portfolioShowcaseIntro));
 assert.deepEqual(
   [...selected.matchAll(/href="([^"]+)"/g)].map(([, path]) => path),
-  featuredProjects.map(({ id }) => projectPath(id)),
-  'The text homepage must present the same featured projects in the same order as Studio.',
+  featuredProjects.map(({ id }) => gameShowcasePath(id)),
+  'The text homepage must send each featured title to the same game showcase as Gallery.',
 );
 for (const href of ['/work/', '/work/#recorded-demos']) {
   assert(home.includes(`href="${href}"`), `Missing no-JS shortcut to "${href}".`);
@@ -30,7 +32,7 @@ assert(home.includes(`href="/${resume}"`));
 assert.equal(new Set(featuredProjects.map(({ id }) => projectPath(id))).size, featuredProjects.length);
 for (const { id, title } of featuredProjects) {
   assert.notEqual(projectPath(id), '/', `Missing featured route for ${title}`);
-  assert(home.includes(`href="${projectPath(id)}"`), `Missing no-JS link for ${title}`);
+  assert(home.includes(`href="${gameShowcasePath(id)}"`), `Missing no-JS game link for ${title}`);
 }
 
 for (const { id, slug } of projectRoutes) {
@@ -107,6 +109,8 @@ for (const path of ['/work/', '/?view=gallery', ...gameShowcaseRoutes.map(game =
   assert(notFound.includes(`href="${path}"`), `Missing recovery link: ${path}`);
 }
 const work=read('work/index.html');
+const workFeatures=work.match(/<section aria-labelledby="plain-work">([\s\S]*?)<\/section>/)?.[1] ?? '';
+assert.deepEqual([...workFeatures.matchAll(/href="([^"]+)"/g)].map(([,path])=>path), featuredProjects.map(({id})=>projectPath(id)));
 assert.equal((work.match(/<article id=/g) || []).length, projectRoutes.length);
 assert(!/<script\b/i.test(work), 'The text index must work without any scripts.');
 for (const page of [home, work]) {
@@ -114,7 +118,8 @@ for (const page of [home, work]) {
   assert(proof.includes('src="/portfolio-media/project-clips/prop-disguise.webp"'));
   assert(proof.includes('href="/portfolio-media/project-clips/prop-disguise.mp4"'));
   assert(proof.includes(`href="${propHuntGamePath}">Explore the full Prop Hunt game</a>`));
-  assert(page.indexOf('Watch the disguise demo') < page.indexOf('Selected projects'));
+  const heading=page===home ? 'Game showcases' : 'Featured technical breakdowns';
+  assert(page.indexOf('Watch the disguise demo') < page.indexOf(heading));
   assert(!/<video\b/i.test(page));
 }
 assert(work.includes(`href="/${resume}"`));

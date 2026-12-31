@@ -7,10 +7,11 @@ import {portfolioEmailLink} from '../src/data/contact';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
 import { plainContribution, plainFeaturedProjects, plainFeaturedProof, plainWorkPage, plainWorkTitle, plainWorkDescription } from './plainWork';
 import {webpDimensions} from './webpDimensions';
+import {portfolioShowcaseIntro} from '../src/data/featuredProjects';
 
 const publicSiteOrigin='https://gd-portfolio-omega.vercel.app';
 const homeTitle='Ashish Ranjan — Gameplay Programmer | Unity & Unreal';
-const homeDescription='Selected gameplay programming work by Ashish Ranjan: Unity learning games, Unreal multiplayer mechanics, and tested prototypes.';
+const homeDescription=`Gameplay portfolio of Ashish Ranjan. ${portfolioShowcaseIntro}`;
 const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
 type ShareImage = { path:string; width:number; height:number; type:string; alt:string };
 const portfolioShareImage: ShareImage = {
@@ -87,7 +88,11 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
   return {
     name:'portfolio-launch-metadata',
     configResolved(value){config=value;},
-    transformIndexHtml(html){return html.replace('<!-- LAUNCH_METADATA -->',metadata(homeTitle,homeDescription,'/',origin,indexing));},
+    transformIndexHtml(html){
+      return html.replace('<!-- SITE_DESCRIPTION -->',`<meta name="description" content="${escape(homeDescription)}" />`)
+        .replace('<!-- HOME_SHOWCASES_INTRO -->',escape(portfolioShowcaseIntro))
+        .replace('<!-- LAUNCH_METADATA -->',metadata(homeTitle,homeDescription,'/',origin,indexing));
+    },
     writeBundle(){
       const output=resolve(config.root,config.build.outDir);
       // The default deployment runs the Vite build, not the separate verification script.
@@ -99,7 +104,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
       }
       const home=readFileSync(resolve(output,'index.html'),'utf8');
       const plainMarker='<!-- PLAIN_PROJECT_CONTENT -->';
-      const projectIndex=plainFeaturedProof()+plainFeaturedProjects();
+      const projectIndex=plainFeaturedProof()+plainFeaturedProjects('games');
       writeFileSync(resolve(output,'index.html'),home.replace(plainMarker,projectIndex));
       for(const project of projectRoutes){
         const exhibit=EXHIBITS_MAP[project.id];

@@ -1,3 +1,5 @@
+export const portfolioShowcaseIntro = 'See an Unreal hide-and-seek prototype, a Unity co-op mission, and two Marathi learning games.';
+
 export const featuredProjects = [
   {
     id: 'EX-PH-TRANSFORM',

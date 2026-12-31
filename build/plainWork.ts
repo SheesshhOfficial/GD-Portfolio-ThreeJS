@@ -21,13 +21,15 @@ export function plainProjectVideo(id: string): string {
     : '').join('');
 }
 
-export function plainFeaturedProjects(): string {
+export function plainFeaturedProjects(kind: 'games' | 'technical'): string {
+  const heading = kind === 'games' ? 'Game showcases' : 'Featured technical breakdowns';
   const links = featuredProjects.map(feature => {
     const route = projectForId(feature.id);
-    if (!route) throw new Error(`Missing public route for featured project "${feature.id}"`);
-    return `<li><a href="/projects/${route.slug}/">${escape(feature.title)}</a><br><small>${escape(feature.description)}</small></li>`;
+    const path = kind === 'games' ? gameShowcasePath(feature.id) : route && `/projects/${route.slug}/`;
+    if (!path) throw new Error(`Missing public ${kind} route for featured project "${feature.id}"`);
+    return `<li><a href="${escape(path)}">${escape(feature.title)}</a><br><small>${escape(feature.description)}</small></li>`;
   }).join('');
-  return `<section aria-labelledby="plain-work"><h2 id="plain-work" tabindex="-1">Selected projects</h2><ul class="plain-featured">${links}</ul></section>`;
+  return `<section aria-labelledby="plain-work"><h2 id="plain-work" tabindex="-1">${heading}</h2><ul class="plain-featured">${links}</ul></section>`;
 }
 
 export function plainFeaturedProof(): string {
@@ -58,7 +60,7 @@ export function plainWorkPage(shareMetadata: string): string {
     return clip ? [`<li><a href="#${route.slug}">${escape(clip.label)}</a></li>`] : [];
   });
   const jumpLinks = [
-    '<a href="#plain-work">Selected projects</a>',
+    '<a href="#plain-work">Featured technical breakdowns</a>',
     ...(demoLinks.length ? [`<a href="#recorded-demos">Recorded demos (${demoLinks.length})</a>`] : []),
     ...groups.map(([id, title]) => `<a href="#group-${id}">${escape(title)}</a>`),
   ];
@@ -111,6 +113,6 @@ export function plainWorkPage(shareMetadata: string): string {
   <a href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf">Download game-dev résumé (PDF)</a>
   <a href="${escape(portfolioEmailLink)}">Email Ashish</a>
   <a href="/">Interactive portfolio</a></nav></header>
-  ${plainFeaturedProof()}${plainGameShowcases()}${plainFeaturedProjects()}
+  ${plainFeaturedProof()}${plainGameShowcases()}${plainFeaturedProjects('technical')}
   <h2>Technical breakdowns</h2><nav class="work-sections" aria-label="Project sections">${jumpLinks.join('')}</nav>${demoIndex}${catalogue}</main></body></html>`;
 }

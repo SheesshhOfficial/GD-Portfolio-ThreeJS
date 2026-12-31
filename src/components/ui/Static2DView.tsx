@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
 import galleryExhibits from 'virtual:portfolio-gallery-index';
-import { featuredProjects } from '../../data/featuredProjects';
+import { featuredProjects, portfolioShowcaseIntro } from '../../data/featuredProjects';
 import { portfolioEmailLink, portfolioLinkedIn } from '../../data/contact';
 import { projectForId, projectPath, propHuntGamePath, gameShowcasePath } from '../../data/projectRoutes';
 import { ProjectArtwork } from './ProjectArtwork';
@@ -173,13 +173,13 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
       <div className="gallery-intro">
         <p className="eyebrow">GAMEPLAY PORTFOLIO</p>
         <h1>Ashish Ranjan.<br /><em>Gameplay programmer.</em></h1>
-        <p>I build gameplay systems in Unity and Unreal. Explore a multiplayer prototype, two Marathi learning games, and the systems behind them.</p>
+        <p>I build gameplay systems in Unity and Unreal. {portfolioShowcaseIntro}</p>
       </div>
       <div className="gallery-intro-actions">
         <a id="gallery-hero-game" className="gallery-tour gallery-primary-link" href={propHuntGamePath} onClick={rememberGameLink}>Explore Prop Hunt <PortfolioIcon /></a>
         {featuredDemo && <a className="gallery-tour" ref={demoLink} href={projectClipPath(featuredDemo, 'mp4')}
           aria-expanded={demoOpen} aria-controls={demoOpen ? 'featured-demo' : undefined} onClick={watchDemo}>Watch disguise test <PortfolioIcon /></a>}
-        <a className="gallery-tour" href="#selected-work">Selected work <PortfolioIcon direction="down" /></a>
+        <a className="gallery-tour" href="#selected-work">Game showcases <PortfolioIcon direction="down" /></a>
         <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Résumé (PDF) <PortfolioIcon direction="down" /></a>
         <a className="gallery-tour gallery-contact-link" href={portfolioEmailLink}>Email Ashish <PortfolioIcon /></a>
       </div>

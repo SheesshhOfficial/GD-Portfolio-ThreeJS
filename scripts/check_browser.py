@@ -195,6 +195,8 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         expect(plain.get_by_role("link", name="Skip to main content")).to_be_focused()
         plain.keyboard.press("Enter")
         expect(plain.locator("#plain-profile")).to_be_focused()
+        text_games = plain.get_by_role("region", name="Game showcases")
+        assert [link.get_attribute("href") for link in text_games.get_by_role("link").all()] == list(GAMES.values())
         plain.goto(base + "/work/")
         expect(plain.get_by_role("navigation", name="Game showcases").get_by_role("link")).to_have_count(3)
         expect(plain.locator("article")).to_have_count(18)
