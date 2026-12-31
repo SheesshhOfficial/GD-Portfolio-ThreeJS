@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { EXHIBIT_INDEX } from '../../data/exhibits';
-import { gameShowcasePath } from '../../data/projectRoutes';
+import { gameShowcasePath, projectPath } from '../../data/projectRoutes';
 import { featuredProjects } from '../../data/featuredProjects';
 import { EvidenceStatus } from '../../types/portfolio';
 import styles from './DirectNavigationMenu.module.css';
@@ -78,9 +78,10 @@ export const DirectNavigationMenu: React.FC = () => {
     }
   };
 
-  const handleSelectExhibit = (exhibitId: string) => {
+  const openExhibit = (event: React.MouseEvent<HTMLAnchorElement>, exhibitId: string) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: exhibitId });
-    dispatch({ type: 'SET_DIRECT_MENU', payload: false });
   };
 
   const getBadgeClass = (status: EvidenceStatus, badgeLabel: string) => {
@@ -93,9 +94,11 @@ export const DirectNavigationMenu: React.FC = () => {
     return styles.statusVerified;
   };
 
-  const pillar1Exhibits = EXHIBIT_INDEX.filter((e) => e.pillarId === 1);
-  const pillar2Exhibits = EXHIBIT_INDEX.filter((e) => e.pillarId === 2);
-  const pillar3Exhibits = EXHIBIT_INDEX.filter((e) => e.pillarId === 3);
+  const sections = [
+    { pillar: 1, heading: 'Gameplay, C++ systems & project workspaces' },
+    { pillar: 2, heading: 'Technical art, rigging & animation' },
+    { pillar: 3, heading: '3D asset & texturing pipelines' },
+  ];
 
   return (
     <div
@@ -147,100 +150,33 @@ export const DirectNavigationMenu: React.FC = () => {
             </ul>
           </nav>
 
-          {/* Pillar 1: Verified Gameplay Systems Exhibits */}
-          <section className={styles.section}>
-            <span className={styles.pillarTag}>Gameplay, C++ systems &amp; project workspaces</span>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.4rem' }}>
-              {pillar1Exhibits.map((exhibit) => (
-                <button
-                  key={exhibit.id}
-                  type="button"
-                  id={`direct-exhibit-${exhibit.shortId.toLowerCase()}`}
-                  className={styles.itemCard}
-                  onClick={() => handleSelectExhibit(exhibit.id)}
-                  style={{ textAlign: 'left', width: '100%', cursor: 'pointer' }}
-                >
-                  <div className={styles.itemHeader}>
-                    <h3 className={styles.itemTitle}>{exhibit.title}</h3>
-                    <div className={styles.itemBadges}>
-                      <span className={styles.engineBadge}>{exhibit.shortId}</span>
-                      <span className={getBadgeClass(exhibit.evidenceStatus, exhibit.badgeLabel)}>
-                        {exhibit.badgeLabel}
-                      </span>
-                    </div>
-                  </div>
-                  <p className={styles.itemDesc}>{exhibit.summary.slice(0, 140)}...</p>
-                  <div className={styles.actionRow}>
-                    <span className={styles.actionHint}>Open case study →</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Technical art, rigging &amp; animation */}
-          <section className={styles.section}>
-            <span className={styles.pillarTag}>Technical art, rigging &amp; animation</span>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.4rem' }}>
-              {pillar2Exhibits.map((exhibit) => (
-                <button
-                  key={exhibit.id}
-                  type="button"
-                  id={`direct-exhibit-${exhibit.shortId.toLowerCase()}`}
-                  className={styles.itemCard}
-                  onClick={() => handleSelectExhibit(exhibit.id)}
-                  style={{ textAlign: 'left', width: '100%', cursor: 'pointer' }}
-                >
-                  <div className={styles.itemHeader}>
-                    <h3 className={styles.itemTitle}>{exhibit.title}</h3>
-                    <div className={styles.itemBadges}>
-                      <span className={styles.engineBadge}>{exhibit.shortId}</span>
-                      <span className={getBadgeClass(exhibit.evidenceStatus, exhibit.badgeLabel)}>
-                        {exhibit.badgeLabel}
-                      </span>
-                    </div>
-                  </div>
-                  <p className={styles.itemDesc}>{exhibit.summary.slice(0, 140)}...</p>
-                  <div className={styles.actionRow}>
-                    <span className={styles.actionHint}>Open case study →</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Pillar 3: 3D Asset Pipelines (Evidence Required) */}
-          <section className={styles.section}>
-            <span className={styles.pillarTag}>3D asset &amp; texturing pipelines</span>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.4rem' }}>
-              {pillar3Exhibits.map((exhibit) => (
-                <button
-                  key={exhibit.id}
-                  type="button"
-                  id={`direct-exhibit-${exhibit.shortId.toLowerCase()}`}
-                  className={styles.itemCard}
-                  onClick={() => handleSelectExhibit(exhibit.id)}
-                  style={{ textAlign: 'left', width: '100%', cursor: 'pointer' }}
-                >
-                  <div className={styles.itemHeader}>
-                    <h3 className={styles.itemTitle}>{exhibit.title}</h3>
-                    <div className={styles.itemBadges}>
-                      <span className={styles.engineBadge}>{exhibit.shortId}</span>
-                      <span className={getBadgeClass(exhibit.evidenceStatus, exhibit.badgeLabel)}>
-                        {exhibit.badgeLabel}
-                      </span>
-                    </div>
-                  </div>
-                  <p className={styles.itemDesc}>{exhibit.summary.slice(0, 140)}...</p>
-                  <div className={styles.actionRow}>
-                    <span className={styles.actionHint}>
-                      Open evidence checklist →
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
+          {sections.map(({ pillar, heading }) => (
+            <section key={pillar} className={styles.section}>
+              <h3 className={styles.pillarTag}>{heading}</h3>
+              <div className={styles.caseList}>
+                {EXHIBIT_INDEX.filter(exhibit => exhibit.pillarId === pillar).map(exhibit => {
+                  return (
+                    <article key={exhibit.id} className={styles.itemCard}>
+                      <div className={styles.itemHeader}>
+                        <h4 className={styles.itemTitle}>
+                          <a className={styles.caseLink} href={projectPath(exhibit.id)}
+                            onClick={event => openExhibit(event, exhibit.id)}>{exhibit.title}</a>
+                        </h4>
+                        <div className={styles.itemBadges}>
+                          <span className={styles.engineBadge}>{exhibit.shortId}</span>
+                          <span className={getBadgeClass(exhibit.evidenceStatus, exhibit.badgeLabel)}>
+                            {exhibit.badgeLabel}
+                          </span>
+                        </div>
+                      </div>
+                      <p className={styles.itemDesc}>{exhibit.summary}</p>
+                      <span className={styles.actionHint} aria-hidden="true">Open case study →</span>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
 
         </div>
       </div>

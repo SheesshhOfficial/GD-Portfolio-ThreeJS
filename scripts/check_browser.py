@@ -40,6 +40,11 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         drawer = page.get_by_role("dialog", name="Direct Portfolio Index")
         expect(drawer.get_by_role("navigation", name="Game showcases").get_by_role("link")).to_have_count(3)
         expect(drawer.get_by_text("18 Technical breakdowns")).to_be_visible()
+        case_links = drawer.locator('a[href^="/projects/"]')
+        expect(case_links).to_have_count(18)
+        assert len({link.get_attribute("href") for link in case_links.all()}) == 18
+        hunter_link = drawer.locator('a[href="/projects/hunter-combat/"]')
+        expect(hunter_link).to_have_accessible_name("Prop Hunt: Hunter Firing Effect")
         expect(drawer.get_by_role("button", name="Close Direct Portfolio Index")).to_be_focused()
         page.keyboard.press("Escape")
         expect(trigger).to_be_focused()
