@@ -14,6 +14,10 @@ export function ExhibitCard(){
  const {state,dispatch}=usePortfolio();
  const card=useRef<HTMLDivElement>(null),close=useRef<HTMLButtonElement>(null),origin=useRef<HTMLElement|null>(null);
  const [demoOpen,setDemoOpen]=useState(false),[shareStatus,setShareStatus]=useState('');
+ const pauseCaseMedia=(except?:HTMLVideoElement)=>{
+  card.current?.querySelectorAll('video').forEach(video=>{if(video!==except&&!video.paused)video.pause();});
+ };
+ useLayoutEffect(()=>{if(state.isBreakdownOpen)pauseCaseMedia();},[state.isBreakdownOpen]);
  const exhibit=state.activeExhibitId?EXHIBITS_MAP[state.activeExhibitId]:null;
  const handleClose=()=>{const returnsThroughHistory=projectHistoryDepth()>0;dispatch({type:'SET_ACTIVE_EXHIBIT',payload:null});if(returnsThroughHistory)return;requestAnimationFrame(()=>{const target=projectTrigger()||origin.current;(target?.isConnected&&target!==document.body?target:document.getElementById('direct-portfolio-btn'))?.focus();});};
  useLayoutEffect(()=>{
@@ -58,7 +62,9 @@ export function ExhibitCard(){
  const copy=async()=>{try{await navigator.clipboard.writeText(url);setShareStatus('Technical breakdown link copied.');}catch{setShareStatus('Copy the project address below.');}};
  const index=ALL_EXHIBITS.findIndex(item=>item.id===exhibit.id),next=ALL_EXHIBITS[(index+1)%ALL_EXHIBITS.length];
  return <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="study-title" inert={state.isBreakdownOpen} aria-hidden={state.isBreakdownOpen || undefined}>
-  <div ref={card} className={styles.page}>
+  <div ref={card} className={styles.page} onPlayCapture={event=>{
+   if(event.target instanceof HTMLVideoElement)pauseCaseMedia(event.target);
+  }}>
    <div className={styles.toolbar}><button onClick={handleClose}>← Back to portfolio</button><span>THE WORK / {exhibit.shortId}</span><button ref={close} onClick={handleClose} aria-label="Close Exhibit Card">✕</button></div>
    <div className={styles.hero}>
     {clip&&!supportingClip

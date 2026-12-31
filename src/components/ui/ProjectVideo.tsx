@@ -15,6 +15,11 @@ export function ProjectVideo({ clip, ref }: { clip: ProjectVideoData; ref?: Ref<
   const source = projectClipPath(clip, 'mp4');
   const poster = projectClipPath(clip, 'webp');
   const frameAtNativeAspect = clip.nativeFrame || clip.width < clip.height;
+  useLayoutEffect(() => {
+    const video = player.current;
+    return () => { if (video && !video.paused) video.pause(); };
+  }, []);
+
   const playLabel = hasError
     ? (clip.stereoAudio ? 'Retry with stereo audio' : 'Try playing again')
     : (clip.stereoAudio ? 'Play with stereo audio' : 'Play video');
