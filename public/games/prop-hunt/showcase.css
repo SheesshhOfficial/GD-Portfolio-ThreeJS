@@ -13,7 +13,7 @@
 
 .media-file{display:inline-flex;align-items:center;min-height:44px;margin-top:.15rem;font-size:.85rem;font-weight:670}
 
-.block:focus-visible,.media-feature:focus-visible{outline:3px solid var(--lime);outline-offset:4px}.media-feature{scroll-margin-top:1rem}
+.block:focus-visible,.media-feature:focus-visible,#clips:focus-visible{outline:3px solid var(--lime);outline-offset:4px}.media-feature,#clips{scroll-margin-top:1rem}
 /* The compact text links still need a comfortable hit area on touch screens. */
 @media(pointer:coarse),(max-width:760px){
   .bar nav a,.actions a,.jump a,.footer a{display:inline-flex;align-items:center;min-height:44px}
@@ -41,3 +41,5 @@
   .bar .brand{flex-wrap:wrap}
   .bar .brand span{white-space:normal}
 }
+
+.clip-list-title{font-size:clamp(1.2rem,3vw,1.45rem);margin:1.2rem 0 .55rem}
