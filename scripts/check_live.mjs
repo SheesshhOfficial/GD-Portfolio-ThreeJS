@@ -62,7 +62,27 @@ if (compare) {
   assert(local.includes(`src="${asset}"`), 'The live JS entry does not match this local build.');
   assert.equal(noScript(home), noScript(local), 'The live homepage fallback differs from this local build.');
 }
-await get(asset, /(?:application|text)\/(?:java|ecma)script/i);
+const scriptContent = /(?:application|text)\/(?:java|ecma)script/i;
+const entryBytes = await get(asset, scriptContent);
+if (compare) {
+  assert(entryBytes.equals(await readFile('dist' + asset)), 'The entry JavaScript bytes differ from this build.');
+  const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'));
+  const bundles = [...new Set(Object.values(manifest).flatMap(chunk => [chunk.file, ...(chunk.css ?? [])]))]
+    .filter(file => file && /\.(js|css)$/.test(file) && '/' + file !== asset);
+  assert(bundles.some(file => file.includes('/CanvasContainer-')), 'The build manifest must include the optional Arcade.');
+  for (let i = 0; i < bundles.length; i += 4) {
+    await Promise.all(bundles.slice(i, i + 4).map(async file => {
+      const bytes = await get('/' + file, file.endsWith('.css') ? /text\/css/i : scriptContent);
+      assert(bytes.equals(await readFile('dist/' + file)), `Live lazy bundle differs from this build: ${file}`);
+    }));
+  }
+  for (const name of ['televisionVintage', 'speakerSmall', 'pottedPlant']) {
+    const path = '/arcade-props/' + name + '.glb';
+    const bytes = await get(path, /(?:model\/gltf-binary|application\/octet-stream)/i);
+    assert.equal(bytes.toString('ascii', 0, 4), 'glTF', `Invalid Arcade prop: ${path}`);
+    assert(bytes.equals(await readFile('dist' + path)), `Live Arcade prop differs from this build: ${path}`);
+  }
+}
 
 for (let i = 0; i < projectRoutes.length; i += 4) {
   await Promise.all(projectRoutes.slice(i, i + 4).map(async ({ id, slug, title }) => {
@@ -194,4 +214,4 @@ if (compare) {
     }
   }
 }
-console.log(`Verified ${checked.length} responses: homepage, current bundle, ${projectRoutes.length} case pages, text index, résumé, social image and configured media.`);
+console.log(`Verified ${checked.length} responses: homepage, current client bundles, ${projectRoutes.length} case pages, text index, résumé, social image and configured media.`);

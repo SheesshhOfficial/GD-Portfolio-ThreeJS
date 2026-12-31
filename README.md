@@ -80,8 +80,8 @@ Run `npm run verify`, then `npm run preview`. Open the case on a phone-width
 viewport, confirm the Network panel shows no MP4 until Play, and use Enter on
 the Play button to start video. Check that native controls work, switching
 cases stops the clip, and the text-only case links to the correct file.
-After deployment, `npm run verify:live -- --compare-dist` verifies the served MP4
-and poster bytes against the build, and checks an HTTP 206 byte range for every MP4.
+After deployment, `npm run verify:live -- --compare-dist` verifies the served entry, lazy JS/CSS bundles, Arcade models, MP4s and posters
+against the build, and checks an HTTP 206 byte range for every MP4.
 
 The optional Playwright regression suite can also exercise deliberate failures
 without touching production. Against a local preview, run
