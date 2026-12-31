@@ -31,3 +31,13 @@
 .implementation-flow{margin-top:1.6rem}.implementation-flow>p{margin:.45rem 0 .8rem;color:var(--muted);font-size:.93rem}.implementation-flow code{overflow-wrap:anywhere;font-size:.9em}.implementation-flow h4{font-size:1rem;margin:.5rem 0}.implementation-flow .flow+p{margin-top:.8rem}
 
 @media(max-width:520px){.bar-inner{display:block;min-height:0;padding:.4rem 0}.bar .brand{display:inline-flex;align-items:baseline;gap:.48rem}.bar .brand span{display:inline;white-space:nowrap;font-size:.62rem}.bar nav{justify-content:flex-start;gap:0 .8rem}.bar nav a{min-height:44px}}
+
+/* Preserve readable text and full-width actions at narrow widths and text zoom. */
+.wrap{overflow-wrap:anywhere}
+.actions a,.media-file,.evidence .primary,.other-games a{max-width:100%;white-space:normal}
+.hero-proof dt,.hero-proof dd{min-width:0}
+@media(max-width:520px){
+  .hero-proof{grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+  .bar .brand{flex-wrap:wrap}
+  .bar .brand span{white-space:normal}
+}

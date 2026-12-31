@@ -83,7 +83,7 @@ export function plainWorkPage(): string {
   <link rel="icon" href="/favicon.svg">
   <style>
   :root{color:#283124;background:#f1f1e8;font:100%/1.6 system-ui,sans-serif}
-  body{margin:0}main{margin:auto;max-width:64rem;padding:2rem clamp(1rem,5vw,4rem)}
+  body{margin:0}main{margin:auto;max-width:64rem;padding:2rem clamp(1rem,5vw,4rem);overflow-wrap:anywhere}
   header{max-width:47rem;margin-bottom:2rem}h1{font-size:clamp(2.1rem,7vw,4rem);line-height:1.06;margin:.5rem 0}
   h2{border-top:1px solid #9ba891;padding-top:1rem;margin:2rem 0 1rem}
   h3,p{margin:.25rem 0 .7rem}article{background:#fafaf4;padding:1rem 1.15rem;margin:.7rem 0;border:1px solid #aeb9a2;border-radius:.3rem}

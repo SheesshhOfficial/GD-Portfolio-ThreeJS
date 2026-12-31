@@ -100,6 +100,17 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         plain.close()
         print(f"{width}px: deep links, focus, all three cabinet routes and static fallback verified.", flush=True)
 
+    for width, size in ((280, "100%"), (320, "200%")):
+        page = browser.new_page(viewport={"width": width, "height": 568}, java_script_enabled=False)
+        for path in ("/work/", *GAMES.values()):
+            page.goto(base + path, wait_until="load")
+            page.evaluate("(size)=>document.documentElement.style.setProperty('font-size',size,'important')", size)
+            overflow = page.locator("html").evaluate("node=>node.scrollWidth")
+            assert overflow <= width, (path, width, size, overflow)
+        page.close()
+        print(f"{width}px at {size} text: all three games and the archive reflow without horizontal overflow.", flush=True)
+
+
 
 if __name__ == "__main__":
     arguments = argparse.ArgumentParser()
