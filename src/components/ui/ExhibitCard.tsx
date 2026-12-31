@@ -51,8 +51,8 @@ export function ExhibitCard(){
  const url=new URL(projectPath(exhibit.id),window.location.origin).href;
  const copy=async()=>{try{await navigator.clipboard.writeText(url);setShareStatus('Technical breakdown link copied.');}catch{setShareStatus('Copy the project address below.');}};
  const index=ALL_EXHIBITS.findIndex(item=>item.id===exhibit.id),next=ALL_EXHIBITS[(index+1)%ALL_EXHIBITS.length];
- return <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="study-title">
-  <div ref={card} className={styles.page} inert={state.isBreakdownOpen}>
+ return <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="study-title" inert={state.isBreakdownOpen} aria-hidden={state.isBreakdownOpen || undefined}>
+  <div ref={card} className={styles.page}>
    <div className={styles.toolbar}><button onClick={handleClose}>← Back to portfolio</button><span>THE WORK / {exhibit.shortId}</span><button ref={close} onClick={handleClose} aria-label="Close Exhibit Card">✕</button></div>
    <div className={styles.hero}>
     {clip&&!supportingClip

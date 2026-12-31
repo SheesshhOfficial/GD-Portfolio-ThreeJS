@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { EXHIBITS_MAP, EXHIBIT_TRANSFORM } from '../../data/exhibits';
 import { BlueprintFlowDiagram } from '../diagrams/BlueprintFlowDiagram';
@@ -33,24 +33,22 @@ export const TransformationBreakdownDrawer: React.FC<TransformationBreakdownDraw
 
   const exhibit = state.activeExhibitId ? EXHIBITS_MAP[state.activeExhibitId] || EXHIBIT_TRANSFORM : EXHIBIT_TRANSFORM;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (state.isBreakdownOpen) {
       if (document.activeElement && document.activeElement !== document.body) {
         cachedTriggerRef.current = document.activeElement as HTMLElement;
       }
-      const timer = setTimeout(() => {
-        closeButtonRef.current?.focus();
-      }, 50);
-      return () => clearTimeout(timer);
+      closeButtonRef.current?.focus({ preventScroll: true });
     }
   }, [state.isBreakdownOpen]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!state.isBreakdownOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        e.stopImmediatePropagation?.();
+        e.preventDefault();
+        e.stopImmediatePropagation();
         e.stopPropagation();
         handleClose();
         return;
@@ -58,9 +56,9 @@ export const TransformationBreakdownDrawer: React.FC<TransformationBreakdownDraw
 
       if (e.key === 'Tab') {
         if (!drawerRef.current) return;
-        const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
+        const focusable = Array.from(drawerRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+        )).filter(element => element.getClientRects().length > 0 && !element.closest('[inert]'));
         if (focusable.length === 0) return;
 
         const first = focusable[0];
@@ -99,7 +97,7 @@ export const TransformationBreakdownDrawer: React.FC<TransformationBreakdownDraw
             ? cachedTriggerRef.current
             : null);
     if (target && typeof target.focus === 'function') {
-      setTimeout(() => target.focus(), 10);
+      requestAnimationFrame(() => { if (target.isConnected) target.focus(); });
     }
   };
 
@@ -161,7 +159,7 @@ export const TransformationBreakdownDrawer: React.FC<TransformationBreakdownDraw
           </button>
         </div>
 
-        <div className={styles.content}>
+        <div className={styles.content} tabIndex={0} role="region" aria-label="Technical breakdown details">
           {/* Section 1: Inspected Implementation Steps or Submission Specifications */}
           <section className={styles.section}>
             <h3 className={styles.sectionHeading}>

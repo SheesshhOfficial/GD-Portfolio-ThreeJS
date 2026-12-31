@@ -2,7 +2,7 @@ import React from 'react';
 
 export const BlueprintFlowDiagram: React.FC = () => {
   return (
-    <div style={{ width: '100%', overflowX: 'auto', background: '#080d14', borderRadius: '8px', padding: '1rem', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
+    <div tabIndex={0} role="region" aria-label="Scrollable prop disguise diagram" style={{ width: '100%', overflowX: 'auto', background: '#080d14', borderRadius: '8px', padding: '1rem', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
       <svg
         viewBox="0 0 960 490"
         fill="none"

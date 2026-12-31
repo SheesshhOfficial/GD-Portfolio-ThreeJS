@@ -8,7 +8,7 @@ import React from 'react';
  */
 export const IKRetargeterDiagram: React.FC = () => {
   return (
-    <div
+    <div tabIndex={0} role="region" aria-label="Scrollable IK retargeting diagram"
       style={{
         background: '#080d14',
         border: '1px solid rgba(56, 189, 248, 0.25)',
@@ -149,7 +149,7 @@ export const IKRetargeterDiagram: React.FC = () => {
  */
 export const RagdollPhysicsDiagram: React.FC = () => {
   return (
-    <div
+    <div tabIndex={0} role="region" aria-label="Scrollable ragdoll physics diagram"
       style={{
         background: '#080d14',
         border: '1px solid rgba(56, 189, 248, 0.25)',
@@ -256,7 +256,7 @@ export const RagdollPhysicsDiagram: React.FC = () => {
  */
 export const HardSurfaceSubmissionDiagram: React.FC = () => {
   return (
-    <div
+    <div tabIndex={0} role="region" aria-label="Scrollable hard-surface modeling diagram"
       style={{
         background: '#080d14',
         border: '1px solid rgba(245, 158, 11, 0.35)',
@@ -346,7 +346,7 @@ export const HardSurfaceSubmissionDiagram: React.FC = () => {
  */
 export const UVTexturingSubmissionDiagram: React.FC = () => {
   return (
-    <div
+    <div tabIndex={0} role="region" aria-label="Scrollable UV and texturing diagram"
       style={{
         background: '#080d14',
         border: '1px solid rgba(245, 158, 11, 0.35)',
