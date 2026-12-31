@@ -8,3 +8,10 @@
 .learning-map figcaption{display:block;padding:0;letter-spacing:0;font-size:.8rem}
 .learning-game{padding:1rem}
 .learning-game h3{margin:.4rem 0;font-size:1.2rem}
+
+.learning-example{border-top:1px solid var(--line);padding-top:.6rem;margin-top:.8rem}
+.learning-example strong{font-size:.82rem;color:var(--olive)}
+.learning-example p{margin:.3rem 0 0}
+.learning-example [lang="mr"]{font-family:"Nirmala UI","Noto Sans Devanagari","Kohinoor Devanagari",sans-serif;font-size:1.15rem;font-weight:650}
+.sample-tiles{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
+.sample-tile{border:1px solid var(--line);border-radius:.25rem;padding:.18rem .35rem;background:var(--white)}
