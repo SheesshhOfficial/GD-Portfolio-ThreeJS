@@ -117,13 +117,30 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
 
     for width, size in ((280, "100%"), (320, "200%")):
         page = browser.new_page(viewport={"width": width, "height": 568}, java_script_enabled=False)
-        for path in ("/work/", *GAMES.values()):
+        for path in ("/work/", *GAMES.values(), "/projects/physics-ragdoll/",
+                     "/projects/ik-retargeting/", "/projects/prop-disguise/"):
             page.goto(base + path, wait_until="load")
             page.evaluate("(size)=>document.documentElement.style.setProperty('font-size',size,'important')", size)
             overflow = page.locator("html").evaluate("node=>node.scrollWidth")
             assert overflow <= width, (path, width, size, overflow)
         page.close()
-        print(f"{width}px at {size} text: all three games and the archive reflow without horizontal overflow.", flush=True)
+        print(f"{width}px at {size} text: game showcases, representative technical cases and archive reflow.", flush=True)
+
+    zoomed = browser.new_page(viewport={"width":320,"height":568})
+    zoomed.goto(base + "/?view=gallery#selected-work", wait_until="load")
+    featured = zoomed.get_by_role("navigation", name="Game showcases")
+    expect(featured.get_by_role("link")).to_have_count(3)
+    zoomed.evaluate("document.documentElement.style.setProperty('font-size','200%','important')")
+    assert zoomed.locator(".portfolio-gallery").evaluate("n=>n.scrollWidth<=n.clientWidth")
+    assert featured.get_by_role("link").evaluate_all(
+        """links=>links.every(link=> {
+            const area=link.getBoundingClientRect();
+            return [...link.querySelectorAll('.gallery-featured-copy, .gallery-featured-copy p, .gallery-featured-copy strong')]
+              .every(item=>item.getBoundingClientRect().right<=area.right+1 && item.scrollWidth<=item.clientWidth+1);
+        })"""
+    )
+    zoomed.close()
+    print("320px at 200% text: all three Gallery feature descriptions stay within their cards.", flush=True)
 
 
 def validate_startup_recovery(base, browser):

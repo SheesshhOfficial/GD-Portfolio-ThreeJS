@@ -147,7 +147,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           ${metadata(title,description,`/projects/${project.slug}/`,origin,indexing,share)}
           <style>
           :root{background:#f1f1e8;color:#283124;font:100%/1.6 system-ui,sans-serif}
-          body{margin:0}main{max-width:51rem;margin:auto;padding:1rem clamp(1rem,5vw,3.5rem) 3rem}
+          body{margin:0}main{max-width:51rem;margin:auto;padding:1rem clamp(1rem,5vw,3.5rem) 3rem;overflow-wrap:anywhere}
           a{color:#334b28;text-underline-offset:.18em}a:focus-visible{outline:2px solid #516840;outline-offset:4px}
           .shortcuts{display:flex;flex-wrap:wrap;gap:.25rem 1rem;border-bottom:1px solid #aeb9a2;margin-bottom:1.4rem}
           .shortcuts a,.watch a{min-height:44px;display:inline-flex;align-items:center}
