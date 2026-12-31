@@ -177,6 +177,52 @@ def validate_gallery_player(base, browser):
     print("Gallery video: playback error, keyboard retry, resume and Close focus verified.", flush=True)
 
 
+def validate_slow_panels(base, browser):
+    # A late dynamic import must not reopen a panel that was cancelled.
+    scenarios = (
+        ("DirectNavigationMenu", "#direct-portfolio-btn", "Opening work index…", "direct-navigation-menu"),
+        ("StudioPanel", 'button:has-text("About")', "Opening About…", "studio-panel-title"),
+        ("ExhibitCard", '#gallery-project-results a[href="/projects/prop-disguise/"]', "Opening study…", "study-title"),
+        ("TransformationBreakdownDrawer", "#inspect-transform-btn", "Opening architecture…", "transformation-breakdown-drawer"),
+        ("StudioTour", ".gallery-footer button", "Opening cabinet tour…", "arcade-tour-heading"),
+    )
+    for chunk, selector, heading, mounted_id in scenarios:
+        page = browser.new_page(viewport={"width": 320, "height": 568}, reduced_motion="reduce")
+        if chunk == "StudioTour":
+            page.add_init_script('''const original = HTMLCanvasElement.prototype.getContext;
+                HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+                  return kind.startsWith('webgl') ? null : original.call(this, kind, ...args);
+                };''')
+        delayed = []
+        page.route(f"**/assets/{chunk}-*.js", lambda route: delayed.append(route))
+        page.goto(base + "/?view=gallery#project-index")
+        if chunk == "TransformationBreakdownDrawer":
+            page.locator('#gallery-project-results a[href="/projects/prop-disguise/"]').click()
+        origin = page.url
+        trigger = page.locator(selector).first
+        trigger.focus()
+        page.keyboard.press("Enter")
+        loading = page.get_by_role("dialog", name=heading, exact=True)
+        cancel = loading.get_by_role("button", name="Cancel", exact=True)
+        expect(cancel).to_be_focused()
+        assert delayed, f"The {chunk} request should be held for this test."
+        page.keyboard.press("Tab")
+        expect(cancel).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(loading).to_have_count(0)
+        if chunk == "StudioTour":
+            expect(page.locator("#view-mode-toggle-btn")).to_be_focused()
+        else:
+            expect(page).to_have_url(origin)
+            expect(trigger).to_be_focused()
+        with page.expect_response(lambda response: f"/assets/{chunk}-" in response.url):
+            for route in delayed:
+                route.continue_()
+        expect(page.locator(f"#{mounted_id}")).to_have_count(0)
+        page.close()
+    print("Five held lazy panels cancel by keyboard, contain focus and stay closed when their code arrives.", flush=True)
+
+
 def validate_all_case_media(base, browser):
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.goto(base + "/work/", wait_until="domcontentloaded")
@@ -279,15 +325,17 @@ if __name__ == "__main__":
     arguments.add_argument("--browser", choices=("chromium", "firefox", "webkit"), default="chromium")
     arguments.add_argument("--executable", help="Optional locally installed browser executable.")
     arguments.add_argument("--media", action="store_true", help="Also test playback on a browser with H.264 support.")
+    arguments.add_argument("--slow-panels", action="store_true",
+                           help="Check cancellation while the portfolio's lazy panel bundles are held.")
     arguments.add_argument("--all-case-media", action="store_true",
                            help="Decode every clip linked from the technical cases in a single browser.")
     arguments.add_argument("--rendered-arcade", action="store_true",
                            help="Check the actual WebGL Arcade with Chromium software rendering.")
     opts = arguments.parse_args()
-    if opts.rendered_arcade and (opts.browser != "chromium" or opts.media or opts.all_case_media):
-        arguments.error("--rendered-arcade requires Chromium and is separate from the media checks")
-    if opts.media and opts.all_case_media:
-        arguments.error("--all-case-media is a separate check from --media")
+    if opts.rendered_arcade and opts.browser != "chromium":
+        arguments.error("--rendered-arcade requires Chromium")
+    if sum((opts.rendered_arcade, opts.media, opts.all_case_media, opts.slow_panels)) > 1:
+        arguments.error("Choose one specialized browser check per run.")
     expect.set_options(timeout=18000)
     with sync_playwright() as playwright:
         if opts.browser == "chromium":
@@ -306,6 +354,8 @@ if __name__ == "__main__":
             validate_rendered_arcade(opts.base.rstrip("/"), browser)
         elif opts.all_case_media:
             validate_all_case_media(opts.base.rstrip("/"), browser)
+        elif opts.slow_panels:
+            validate_slow_panels(opts.base.rstrip("/"), browser)
         else:
             validate(opts.base.rstrip("/"), browser, opts.media, simulate_no_webgl=opts.browser == "webkit")
             validate_startup_recovery(opts.base.rstrip("/"), browser)
