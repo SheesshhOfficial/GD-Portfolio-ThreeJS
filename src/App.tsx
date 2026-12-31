@@ -65,6 +65,16 @@ const PortfolioApp: React.FC = () => {
     });
   }, [dispatch]);
   usePendingDialogCancel(state.isBreakdownOpen, 'transformation-breakdown-drawer', cancelArchitectureOpening);
+  const cancelTourOpening = useCallback(() => {
+    // If the GPU probe has not settled, return to Gallery so a late fallback
+    // cannot reopen the text tour after the visitor cancelled.
+    if (studioReady && state.webglSupported) dispatch({ type: 'SET_TOUR_STEP', payload: null });
+    else dispatch({ type: 'SET_VIEW_MODE', payload: '2d' });
+    requestAnimationFrame(() => {
+      (document.getElementById('arcade-start-tour') || document.getElementById('view-mode-toggle-btn'))?.focus();
+    });
+  }, [dispatch, studioReady, state.webglSupported]);
+  usePendingDialogCancel(state.tourStep !== null && !backgroundBlocked, 'arcade-tour-heading', cancelTourOpening);
 
   // The lightweight gallery needs neither a GPU probe nor the Studio bundle.
   useEffect(() => {
@@ -101,7 +111,9 @@ const PortfolioApp: React.FC = () => {
 
       {/* Global Top Bar Navigation */}
       <TopBar onPanelOpenChange={setPanelOpen} />
-      <Suspense fallback={null}>{state.tourStep!==null&&<StudioTour blocked={backgroundBlocked} />}</Suspense>
+      <Suspense fallback={state.tourStep !== null && !backgroundBlocked ? <PendingDialog title="Opening cabinet tour…" onCancel={cancelTourOpening} /> : null}>
+        {state.tourStep !== null && <StudioTour blocked={backgroundBlocked} />}
+      </Suspense>
 
       {/* Direct Navigation Drawer Overlay */}
       <Suspense fallback={state.isDirectMenuOpen ? <PendingDialog title="Opening work index…" onCancel={cancelWorkOpening} /> : null}>
