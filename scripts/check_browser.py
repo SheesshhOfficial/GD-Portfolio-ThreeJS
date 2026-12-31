@@ -155,6 +155,20 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
             assert set(media_responses) == {GAMES["Prop Hunt"] + "prop-hunt-trailer.mp4"}
         page.close()
 
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.goto(base + "/?view=gallery#selected-work")
+        gallery = page.locator(".portfolio-gallery")
+        chosen = page.get_by_role("navigation", name="Game showcases").locator('a[href="/games/undead-overtime/"]')
+        chosen.scroll_into_view_if_needed()
+        chosen.focus()
+        original_scroll = gallery.evaluate("node=>node.scrollTop")
+        page.keyboard.press("Enter")
+        expect(page.get_by_role("heading", name="Undead Overtime.", exact=True)).to_be_visible()
+        page.go_back()
+        expect(chosen).to_be_focused()
+        assert abs(gallery.evaluate("node=>node.scrollTop") - original_scroll) <= 2
+        page.close()
+
         plain = browser.new_page(viewport={"width": width, "height": height}, java_script_enabled=False)
         plain.goto(base + "/")
         plain.keyboard.press("Tab")

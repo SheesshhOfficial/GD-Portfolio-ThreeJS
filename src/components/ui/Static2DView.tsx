@@ -50,6 +50,7 @@ const galleryFragmentIds = new Set(['main-content','selected-work','project-inde
 export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   const { state, dispatch } = usePortfolio();
   const filter = state.galleryFilter;
+  const gallery = useRef<HTMLElement>(null);
   const initialFragmentApplied = useRef(false);
   useEffect(() => {
     if (blocked || initialFragmentApplied.current) return;
@@ -65,9 +66,40 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
     }
   }, [blocked]);
 
+  useEffect(() => {
+    if (blocked) return;
+    const restore = () => {
+      const saved = window.history.state?.portfolioGalleryReturn;
+      const root = gallery.current;
+      if (!root || typeof saved?.id !== 'string' || !Number.isFinite(saved.top)) return;
+      const { portfolioGalleryReturn: _, ...rest } = window.history.state;
+      window.history.replaceState(rest, '');
+      const anchor = document.getElementById(saved.id);
+      if (!(anchor instanceof HTMLAnchorElement) || !root.contains(anchor)) return;
+      root.scrollTop = saved.top;
+      const bounds = anchor.getBoundingClientRect(), container = root.getBoundingClientRect();
+      const topPadding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      if (bounds.bottom <= container.top + topPadding || bounds.top >= container.bottom) {
+        anchor.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+      anchor.focus({ preventScroll: true });
+    };
+    const wasBack = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward';
+    if (wasBack) restore();
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) restore(); };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, [blocked]);
+
+  const rememberGameLink = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isPlainClick(event) || !gallery.current || !event.currentTarget.id) return;
+    const id = event.currentTarget.id === 'gallery-demo-full-game' ? 'gallery-hero-game' : event.currentTarget.id;
+    const portfolioGalleryReturn = { id, top: gallery.current.scrollTop };
+    window.history.replaceState({ ...window.history.state, portfolioGalleryReturn }, '');
+  };
+
   const [query, setQuery] = useState('');
   const [recordedOnly, setRecordedOnly] = useState(false);
-  const gallery = useRef<HTMLElement>(null);
   useEffect(() => {
     const root = gallery.current;
     if (!root) return;
@@ -147,7 +179,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
         <p>I build gameplay systems in Unity and Unreal. Explore a multiplayer prototype, two Marathi learning games, and the systems behind them.</p>
       </div>
       <div className="gallery-intro-actions">
-        <a className="gallery-tour gallery-primary-link" href={propHuntGamePath}>Explore Prop Hunt <PortfolioIcon /></a>
+        <a id="gallery-hero-game" className="gallery-tour gallery-primary-link" href={propHuntGamePath} onClick={rememberGameLink}>Explore Prop Hunt <PortfolioIcon /></a>
         {featuredDemo && <a className="gallery-tour" ref={demoLink} href={projectClipPath(featuredDemo, 'mp4')}
           aria-expanded={demoOpen} aria-controls={demoOpen ? 'featured-demo' : undefined} onClick={watchDemo}>Watch disguise test <PortfolioIcon /></a>}
         <a className="gallery-tour" href="#selected-work">Selected work <PortfolioIcon direction="down" /></a>
@@ -167,7 +199,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           </div>
           <ProjectVideo clip={featuredDemo} ref={demoPlayer} />
           <nav className="gallery-proof-links" aria-label="Prop Hunt demo links">
-            <a href={propHuntGamePath}>View the full Prop Hunt game <PortfolioIcon /></a>
+            <a id="gallery-demo-full-game" onClick={rememberGameLink} href={propHuntGamePath}>View the full Prop Hunt game <PortfolioIcon /></a>
             <a href={projectPath(featuredDemoId)} onClick={event => openProject(event, featuredDemoId)}>Read the disguise breakdown <PortfolioIcon /></a>
             <a href={projectClipPath(featuredDemo, 'mp4')}>Open MP4 directly <PortfolioIcon /></a>
           </nav>
@@ -184,7 +216,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
             const clip = project.id === featuredDemoId ? featuredDemo : undefined;
             const label = clip ? 'In-engine still' : project.id === 'EX-UO-DEPOT' ? 'Mission schematic' : 'Learning schematic';
             return (
-              <a key={project.id} href={showcase ?? projectPath(project.id)} onClick={event => { if (!showcase) openProject(event, project.id); }}>
+              <a id={`gallery-game-${project.id}`} key={project.id} href={showcase ?? projectPath(project.id)} onClick={event => { if (showcase) rememberGameLink(event); else openProject(event, project.id); }}>
                 <div className="gallery-featured-art">
                   {clip
                     ? <img src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} decoding="async" />
