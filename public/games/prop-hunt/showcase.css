@@ -43,3 +43,5 @@
 }
 
 .clip-list-title{font-size:clamp(1.2rem,3vw,1.45rem);margin:1.2rem 0 .55rem}
+
+.hero-disguise-image{position:relative}.hero-disguise-image:after{content:"";position:absolute;inset:0 auto 0 50%;width:2px;background:var(--white);pointer-events:none}.hero-disguise img{aspect-ratio:840/236;width:100%;display:block;object-fit:contain}.hero-disguise figcaption{display:flex;flex-direction:column;padding:0;gap:0;letter-spacing:0}.hero-disguise-labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hero-disguise-labels span{padding:.5rem .65rem}.hero-disguise-labels span+span{border-left:1px solid var(--line)}.hero-disguise figcaption small{padding:.45rem .65rem;border-top:1px solid var(--line);font-size:.72rem;font-weight:550}

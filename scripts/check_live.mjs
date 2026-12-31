@@ -83,6 +83,8 @@ if (compare) assert.equal(textIndex, await readFile('dist/work/index.html', 'utf
 const propHunt = (await get('/games/prop-hunt/', /text\/html/i)).toString('utf8');
 assert(propHunt.includes('<title>Prop Hunt | Game Showcase by Ashish Ranjan</title>'));
 assert(propHunt.includes('How a round plays') && propHunt.includes('/projects/prop-disguise/'));
+assert(propHunt.includes('Before · Traffic cone') && propHunt.includes('After · Wooden crate'));
+assert(propHunt.includes('Two cropped frames from one in-engine take'));
 assert(propHunt.includes('Read what happens in the trailer') && propHunt.includes('Spatial taunt test'));
 assert(propHunt.includes('data-trailer-time="17"') && propHunt.includes('blue Moroccan vase'));
 assert(propHunt.includes('data-trailer-time="24"') && propHunt.includes('runtime logs, not visible HUD'));
@@ -104,6 +106,7 @@ assert.equal(showcaseImage, '/games/prop-hunt/prop-hunt-trailer.webp', 'Missing 
 if (compare) assert.equal(propHunt, await readFile('dist/games/prop-hunt/index.html', 'utf8'), 'The live Prop Hunt page differs from this local build.');
 for (const [path, type] of [
   ['/games/prop-hunt/showcase.css', /text\/css/i],
+  ['/games/prop-hunt/prop-disguise-before-after.webp', /^image\/webp/i],
   ['/games/prop-hunt/showcase.js', /(?:application|text)\/(?:java|ecma)script/i],
   ['/games/prop-hunt/prop-hunt-trailer.mp4', /^video\/mp4/i],
   [showcaseImage, /^image\/webp/i],
@@ -116,7 +119,8 @@ const depotPath='/games/undead-overtime/';
 const depotPage=(await get(depotPath,/text\/html/i)).toString('utf8');
 assert(depotPage.includes('<title>Undead Overtime | Game Showcase by Ashish Ranjan</title>'));
 assert(depotPage.includes('not a Depot trailer or co-op footage'));
-assert(depotPage.includes('What I built') && depotPage.includes('two processes on the same PC'));
+assert(depotPage.includes('What I built') && depotPage.includes('Two Windows game processes on one PC.'));
+assert(depotPage.includes('HostMissionTeamSizeTests.cs#L18-L43') && depotPage.includes('simulated players, not network clients'));
 assert(depotPage.includes('/projects/undead-overtime/') && depotPage.includes('NATIVE_ACCEPTANCE_A063050.md'));
 assert.deepEqual([...depotPage.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),[robotsMode]);
 await get(depotPath+'depot.css',/text\/css/i);
