@@ -252,9 +252,25 @@ def validate_rendered_arcade(base, browser):
             expect(tour.get_by_text("The 3D room isn’t available", exact=False)).to_have_count(0)
         tour.get_by_role("button", name="Exit cabinet tour").click()
         expect(renderer).to_be_visible()
+        page.get_by_role("button", name="Start cabinet tour").click()
+        tour.get_by_role("button", name="NIPUN Tarang").click()
+        chosen = tour.get_by_role("link", name="Open NIPUN Tarang")
+        expect(chosen).to_have_attribute("href", GAMES["NIPUN Tarang"])
+        canvas.evaluate('''c=>{
+          const extension=c.getContext('webgl2')?.getExtension('WEBGL_lose_context');
+          if(!extension)throw new Error('WebGL software test lacks the context loss extension');
+          extension.loseContext();
+        }''')
+        expect(tour.get_by_text("The 3D room isn’t available", exact=False)).to_be_visible()
+        expect(canvas).to_have_count(0)
+        expect(chosen).to_be_visible()
+        chosen.click()
+        expect(page.get_by_role("heading", name="NIPUN Tarang.", exact=True)).to_be_visible()
+        page.go_back()
+        expect(chosen).to_be_visible()
         assert not errors, errors
         page.close()
-        print(f"{width}px: WebGL canvas, all three cabinet routes and 3D Back verified.", flush=True)
+        print(f"{width}px: all three rendered cabinets, WebGL loss fallback and Browser Back verified.", flush=True)
 
 
 if __name__ == "__main__":
