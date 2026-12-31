@@ -1,4 +1,4 @@
-import { projectForId, projectRoutes, propHuntGamePath } from '../src/data/projectRoutes';
+import { projectForId, projectRoutes, propHuntGamePath, gameShowcasePath } from '../src/data/projectRoutes';
 import { featuredProjects } from '../src/data/featuredProjects';
 import { EXHIBITS_MAP } from '../src/data/exhibits';
 import { projectClipPath, projectVideoForId, supplementalProjectVideoForId } from '../src/data/projectVideos';
@@ -38,6 +38,14 @@ export function plainFeaturedProof(): string {
     <figcaption><p><strong>Prop Hunt · Replicated disguises</strong><br>Watch a cone become a crate. In the same-PC test, both players saw the same disguise.</p>
     <p><a href="${propHuntGamePath}">Explore the full Prop Hunt game</a><br><a href="${escape(projectClipPath(clip, 'mp4'))}">Watch the disguise demo (MP4)</a></p></figcaption>
   </figure>`;
+}
+
+function plainGameShowcases(): string {
+  const links=featuredProjects.flatMap(project=>{
+    const path=gameShowcasePath(project.id);
+    return path ? [`<a href="${escape(path)}">${escape(project.title)}</a>`] : [];
+  });
+  return links.length ? `<section aria-labelledby="game-showcases"><h2 id="game-showcases" tabindex="-1">Game showcases</h2><nav aria-labelledby="game-showcases">${links.join('')}</nav></section>` : '';
 }
 
 export function plainWorkPage(): string {
@@ -99,6 +107,6 @@ export function plainWorkPage(): string {
   <a href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf">Download game-dev résumé (PDF)</a>
   <a href="${escape(portfolioEmailLink)}">Email Ashish</a>
   <a href="/">Interactive portfolio</a></nav></header>
-  ${plainFeaturedProof()}${plainFeaturedProjects()}
-  <h2>Full project archive</h2><nav class="work-sections" aria-label="Project sections">${jumpLinks.join('')}</nav>${demoIndex}${catalogue}</main></body></html>`;
+  ${plainFeaturedProof()}${plainGameShowcases()}${plainFeaturedProjects()}
+  <h2>Technical breakdowns</h2><nav class="work-sections" aria-label="Project sections">${jumpLinks.join('')}</nav>${demoIndex}${catalogue}</main></body></html>`;
 }

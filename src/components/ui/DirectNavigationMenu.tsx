@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { EXHIBIT_INDEX } from '../../data/exhibits';
+import { gameShowcasePath } from '../../data/projectRoutes';
+import { featuredProjects } from '../../data/featuredProjects';
 import { EvidenceStatus } from '../../types/portfolio';
 import styles from './DirectNavigationMenu.module.css';
 
@@ -125,14 +127,24 @@ export const DirectNavigationMenu: React.FC = () => {
           {/* Recruiter Overview & Fast Stats */}
           <div className={styles.recruiterHeader}>
             <div className={styles.recruiterStats}>
-              <span className={styles.statPill}><strong>{EXHIBIT_INDEX.length}</strong> Studies &amp; Snapshots</span>
+              <span className={styles.statPill}><strong>{EXHIBIT_INDEX.length}</strong> Technical breakdowns</span>
               <span className={styles.statPill}><strong>3</strong> Technical Pillars</span>
               <span className={styles.statPillHighlight}>Unity / Unreal Engine / Blender</span>
             </div>
             <p className={styles.recruiterSummary}>
-              Select a study to explore its approach, inspected evidence and contribution boundaries. Project snapshots identify recordings still needed.
+              Open a game for its premise and evidence. Choose a technical breakdown for a specific mechanic or workflow.
             </p>
           </div>
+
+          <nav className={styles.gameShowcases} aria-label="Game showcases">
+            <h3>Game showcases</h3>
+            <ul>
+              {featuredProjects.map(project => {
+                const path = gameShowcasePath(project.id);
+                return path ? <li key={project.id}><a href={path}>{project.title}</a></li> : null;
+              })}
+            </ul>
+          </nav>
 
           {/* Pillar 1: Verified Gameplay Systems Exhibits */}
           <section className={styles.section}>

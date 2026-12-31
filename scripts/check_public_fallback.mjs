@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { projectRoutes, projectPath, propHuntGamePath, relatedPropHuntProjects } from '../src/data/projectRoutes.ts';
+import { projectRoutes, projectPath, propHuntGamePath, gameShowcaseRoutes, relatedPropHuntProjects } from '../src/data/projectRoutes.ts';
 import { featuredProjects } from '../src/data/featuredProjects.ts';
 import { projectClipPath, projectVideoForId, supplementalProjectVideoForId } from '../src/data/projectVideos.ts';
 
@@ -84,6 +84,10 @@ for (const page of [home, work]) {
   assert(!/<video\b/i.test(page));
 }
 assert(work.includes(`href="/${resume}"`));
+const gameNav=work.match(/<nav aria-labelledby="game-showcases">([\s\S]*?)<\/nav>/)?.[1] ?? '';
+for(const game of gameShowcaseRoutes) assert(gameNav.includes(`href="${game.path}"`));
+assert.equal([...gameNav.matchAll(/href=/g)].length,gameShowcaseRoutes.length);
+
 const textCases = new Map([...work.matchAll(/<article id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)].map(([, slug, article]) => [slug, article]));
 for (const { slug } of projectRoutes) {
   assert(textCases.get(slug)?.includes('<h4>Contribution and credits</h4>'), `Missing credits in text case for ${slug}`);
