@@ -177,6 +177,38 @@ def validate_gallery_player(base, browser):
     print("Gallery video: playback error, keyboard retry, resume and Close focus verified.", flush=True)
 
 
+def validate_all_case_media(base, browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.goto(base + "/work/", wait_until="domcontentloaded")
+    links = page.locator('article a[href^="/projects/"]')
+    paths = sorted(set(link.get_attribute("href") for link in links.all()))
+    assert paths, "The text-only archive must link to the technical cases."
+    count = 0
+    for path in paths:
+        page.goto(base + path, wait_until="domcontentloaded")
+        for video in page.locator("main video").all():
+            video.scroll_into_view_if_needed()
+            assert video.evaluate("v=>v.paused && v.currentTime===0 && v.preload==='none'"), path
+            dimensions = video.evaluate('''v=>new Promise((resolve,reject)=>{
+              v.muted=true;
+              const finish=(error)=>{
+                clearTimeout(timer);
+                v.removeEventListener('timeupdate',check);
+                v.pause();
+                if(error)reject(error);
+                else resolve([v.videoWidth,v.videoHeight]);
+              };
+              const check=()=>{if(v.currentTime>=.08)finish();};
+              const timer=setTimeout(()=>finish(new Error('Video did not start: '+v.currentSrc)),12000);
+              v.addEventListener('timeupdate',check);
+              v.play().then(check).catch(finish);
+            })''')
+            assert all(value > 0 for value in dimensions), (path, dimensions)
+            count += 1
+    page.close()
+    print(f"Decoded {count} native case clips across {len(paths)} technical pages at 390px.", flush=True)
+
+
 def validate_rendered_arcade(base, browser):
     # An opt-in route check: unlike the fallback suite, require a live canvas.
     for width, height in ((390, 844), (1366, 850)):
@@ -231,11 +263,15 @@ if __name__ == "__main__":
     arguments.add_argument("--browser", choices=("chromium", "firefox", "webkit"), default="chromium")
     arguments.add_argument("--executable", help="Optional locally installed browser executable.")
     arguments.add_argument("--media", action="store_true", help="Also test playback on a browser with H.264 support.")
+    arguments.add_argument("--all-case-media", action="store_true",
+                           help="Decode every clip linked from the technical cases in a single browser.")
     arguments.add_argument("--rendered-arcade", action="store_true",
                            help="Check the actual WebGL Arcade with Chromium software rendering.")
     opts = arguments.parse_args()
-    if opts.rendered_arcade and (opts.browser != "chromium" or opts.media):
-        arguments.error("--rendered-arcade requires Chromium and is separate from --media")
+    if opts.rendered_arcade and (opts.browser != "chromium" or opts.media or opts.all_case_media):
+        arguments.error("--rendered-arcade requires Chromium and is separate from the media checks")
+    if opts.media and opts.all_case_media:
+        arguments.error("--all-case-media is a separate check from --media")
     expect.set_options(timeout=18000)
     with sync_playwright() as playwright:
         if opts.browser == "chromium":
@@ -252,6 +288,8 @@ if __name__ == "__main__":
         browser = getattr(playwright, opts.browser).launch(**options)
         if opts.rendered_arcade:
             validate_rendered_arcade(opts.base.rstrip("/"), browser)
+        elif opts.all_case_media:
+            validate_all_case_media(opts.base.rstrip("/"), browser)
         else:
             validate(opts.base.rstrip("/"), browser, opts.media, simulate_no_webgl=opts.browser == "webkit")
             validate_startup_recovery(opts.base.rstrip("/"), browser)
