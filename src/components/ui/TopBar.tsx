@@ -63,7 +63,7 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
             });
           }}
           title={!state.webglSupported ? 'Open the text Arcade tour (no 3D required)' : `Switch to ${state.viewMode === '3d' ? '2D Gallery' : '3D Studio'} view`}
-          aria-label={!state.webglSupported ? 'Open text Arcade tour' : `Switch to ${state.viewMode === '3d' ? '2D Gallery' : '3D Studio'} view`}
+          aria-label={!state.webglSupported ? 'Open text Arcade tour' : state.viewMode === '3d' ? 'Gallery view: open the 2D portfolio' : 'Arcade view: open the 3D room'}
         >
           <span className={styles.btnLabel}>
             {!state.webglSupported

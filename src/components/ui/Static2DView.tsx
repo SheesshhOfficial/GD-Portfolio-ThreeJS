@@ -206,14 +206,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           )}
           <div className="gallery-grid">
             {visible.map(({ item, clip }) => {
-              return <a
-                className={`gallery-project pillar-${item.pillarId}`}
-                key={item.id}
-                href={projectPath(item.id)}
-                aria-labelledby={`gallery-title-${item.id}`}
-                aria-describedby={clip ? `gallery-media-${item.id}` : undefined}
-                onClick={event => openProject(event, item.id)}
-              >
+              return <article className={`gallery-project pillar-${item.pillarId}`} key={item.id}>
                 <div className="gallery-art">
                   {clip&&clip.placement!=='supporting'
                     ? <img className="gallery-video-still" src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" />
@@ -222,11 +215,11 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
                 </div>
                 <div className="gallery-project-info">
                   <p>{item.category}</p>
-                  <h3 id={`gallery-title-${item.id}`}>{item.shortTitle}<span aria-hidden="true"><PortfolioIcon /></span></h3>
+                  <h3><a className="gallery-card-link" href={projectPath(item.id)} aria-describedby={clip ? `gallery-media-${item.id}` : undefined} onClick={event => openProject(event, item.id)}>{item.shortTitle}</a><span aria-hidden="true"><PortfolioIcon /></span></h3>
                   <p className="gallery-description">{clip?.shortCaption ?? item.subtitle}</p>
                   <span className="gallery-evidence">{item.badgeLabel}</span>
                 </div>
-              </a>;
+              </article>;
             })}
           </div>
         </div>
