@@ -2,6 +2,7 @@ import { PortfolioIcon } from './PortfolioIcon';
 import React, { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import styles from './TopBar.module.css';
+import { PendingDialog, usePendingDialogCancel } from './PendingDialog';
 const StudioPanel = lazy(()=>import('./StudioPanel'));
 
 type Panel = 'about' | 'services' | 'settings';
@@ -19,6 +20,7 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
     onPanelOpenChange(false);
     requestAnimationFrame(() => trigger.current?.focus());
   }, [onPanelOpenChange]);
+  usePendingDialogCancel(panel !== null, 'studio-panel-title', closePanel);
 
   return (
     <header className={styles.topBar} role="banner">
@@ -82,7 +84,9 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
         </button>
 
       </nav>
-      <Suspense fallback={null}>{panel && <StudioPanel mode={panel} onClose={closePanel} />}</Suspense>
+      <Suspense fallback={panel ? <PendingDialog title={panel === 'about' ? 'Opening About…' : panel === 'services' ? 'Opening Services…' : 'Opening Settings…'} onCancel={closePanel} /> : null}>
+        {panel && <StudioPanel mode={panel} onClose={closePanel} />}
+      </Suspense>
     </header>
   );
 };

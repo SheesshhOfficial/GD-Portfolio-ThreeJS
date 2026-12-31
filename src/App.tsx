@@ -1,9 +1,10 @@
-import React, { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { TopBar } from './components/ui/TopBar';
 import { CinematicSkipButton } from './components/ui/CinematicSkipButton';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { StudioLanding } from './components/ui/StudioLanding';
+import { PendingDialog, usePendingDialogCancel } from './components/ui/PendingDialog';
 
 // Lazy-load direct navigation menu drawer
 const DirectNavigationMenu = lazy(() =>
@@ -43,22 +44,11 @@ const PortfolioApp: React.FC = () => {
   const [panelOpen, setPanelOpen] = useState(false);
   const backgroundBlocked = panelOpen || state.isDirectMenuOpen || !!state.activeExhibitId;
 
-  const cancelWorkOpening = () => {
+  const cancelWorkOpening = useCallback(() => {
     dispatch({ type: 'SET_DIRECT_MENU', payload: false });
     requestAnimationFrame(() => document.getElementById('direct-portfolio-btn')?.focus());
-  };
-
-  useLayoutEffect(() => {
-    if (!state.isDirectMenuOpen) return;
-    const cancelPending = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || document.getElementById('direct-navigation-menu')) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      cancelWorkOpening();
-    };
-    window.addEventListener('keydown', cancelPending);
-    return () => window.removeEventListener('keydown', cancelPending);
-  }, [state.isDirectMenuOpen, dispatch]);
+  }, [dispatch]);
+  usePendingDialogCancel(state.isDirectMenuOpen, 'direct-navigation-menu', cancelWorkOpening);
 
   // The lightweight gallery needs neither a GPU probe nor the Studio bundle.
   useEffect(() => {
@@ -97,12 +87,7 @@ const PortfolioApp: React.FC = () => {
       <Suspense fallback={null}>{state.tourStep!==null&&<StudioTour blocked={backgroundBlocked} />}</Suspense>
 
       {/* Direct Navigation Drawer Overlay */}
-      <Suspense fallback={state.isDirectMenuOpen ? <div className="study-loading work-index-pending" role="dialog" aria-modal="true" aria-labelledby="pending-work-title">
-        <div className="work-loading-card">
-          <h2 id="pending-work-title">Opening work index…</h2>
-          <button type="button" onClick={cancelWorkOpening} autoFocus>Cancel</button>
-        </div>
-      </div> : null}>
+      <Suspense fallback={state.isDirectMenuOpen ? <PendingDialog title="Opening work index…" onCancel={cancelWorkOpening} /> : null}>
         {state.isDirectMenuOpen && <DirectNavigationMenu />}
       </Suspense>
 
