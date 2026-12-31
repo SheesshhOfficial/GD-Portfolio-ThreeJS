@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
+import { PortfolioProvider, projectHistoryDepth, projectTrigger, usePortfolio } from './context/PortfolioContext';
 import { TopBar } from './components/ui/TopBar';
 import { CinematicSkipButton } from './components/ui/CinematicSkipButton';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -49,6 +49,15 @@ const PortfolioApp: React.FC = () => {
     requestAnimationFrame(() => document.getElementById('direct-portfolio-btn')?.focus());
   }, [dispatch]);
   usePendingDialogCancel(state.isDirectMenuOpen, 'direct-navigation-menu', cancelWorkOpening);
+  const cancelStudyOpening = useCallback(() => {
+    const returnsThroughHistory = projectHistoryDepth() > 0;
+    const original = projectTrigger();
+    dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: null });
+    if (!returnsThroughHistory) requestAnimationFrame(() => {
+      (original?.isConnected && !original.closest('[inert]') ? original : document.getElementById('direct-portfolio-btn'))?.focus();
+    });
+  }, [dispatch]);
+  usePendingDialogCancel(Boolean(state.activeExhibitId), 'study-title', cancelStudyOpening);
 
   // The lightweight gallery needs neither a GPU probe nor the Studio bundle.
   useEffect(() => {
@@ -74,7 +83,7 @@ const PortfolioApp: React.FC = () => {
     dispatch({ type: 'SET_WEBGL_SUPPORTED', payload: false });
   };
 
-  const studyLoading=<div className="study-loading" role="status">Opening study…</div>;
+  const studyLoading=state.activeExhibitId ? <PendingDialog title="Opening study…" onCancel={cancelStudyOpening} /> : null;
   return (
     <>
       {/* Accessible skip link */}
@@ -131,7 +140,7 @@ const PortfolioApp: React.FC = () => {
           </div>
 
           {/* Interactive Exhibit Card (Overlaid above Canvas) */}
-          <Suspense fallback={state.activeExhibitId?studyLoading:null}>
+          <Suspense fallback={studyLoading}>
             {state.activeExhibitId && <ExhibitCard />}
           </Suspense>
 
@@ -150,7 +159,7 @@ const PortfolioApp: React.FC = () => {
           >
             <Static2DView blocked={backgroundBlocked} />
           </Suspense>
-          <Suspense fallback={state.activeExhibitId?studyLoading:null}>
+          <Suspense fallback={studyLoading}>
             {state.activeExhibitId && <ExhibitCard />}
           </Suspense>
           <Suspense fallback={null}>
