@@ -116,6 +116,16 @@ assert.deepEqual([...depotPage.matchAll(/<meta name="robots" content="([^"]+)"/g
 await get(depotPath+'depot.css',/text\/css/i);
 if (compare) assert.equal(depotPage, await readFile('dist'+depotPath+'index.html','utf8'), 'The live Undead Overtime page differs from this local build.');
 
+const nipunPath='/games/nipun-tarang/';
+const nipunPage=(await get(nipunPath,/text\/html/i)).toString('utf8');
+assert(nipunPage.includes('<title>NIPUN Tarang | Game Showcase by Ashish Ranjan</title>'));
+assert(nipunPage.includes('Flying Math') && nipunPage.includes('Shabd Machine'));
+assert(nipunPage.includes('Client source, artwork, recordings, and builds'));
+assert(!/<(?:video|audio|canvas|img)\b/i.test(nipunPage), 'Keep client media out of the public NIPUN game page.');
+assert.deepEqual([...nipunPage.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),[robotsMode]);
+await get(nipunPath+'learning.css',/text\/css/i);
+if (compare) assert.equal(nipunPage, await readFile('dist'+nipunPath+'index.html','utf8'), 'The live NIPUN page differs from this local build.');
+
 const pdf = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
 const pdfResponse = await get('/' + pdf, /application\/pdf/i);
 assert.deepEqual(pdfResponse, await readFile('public/' + pdf),

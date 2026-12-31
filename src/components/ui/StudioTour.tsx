@@ -14,7 +14,7 @@ const chapters = [
   {
     project: featuredProjects[1],
     title: 'Two games for learning in Marathi.',
-    text: 'Flying Math and Shabd Machine turn arithmetic and word-building into play. This public case uses a schematic, not client footage.',
+    text: 'Flying Math and Shabd Machine turn arithmetic and word-building into play. The game showcase uses original schematics, not client footage.',
   },
   {
     project: featuredProjects[2],

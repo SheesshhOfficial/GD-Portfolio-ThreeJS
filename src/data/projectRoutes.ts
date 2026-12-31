@@ -1,7 +1,9 @@
 export const propHuntGamePath = '/games/prop-hunt/';
 export const undeadOvertimeGamePath = '/games/undead-overtime/';
+export const nipunTarangGamePath = '/games/nipun-tarang/';
 export const gameShowcaseRoutes = [
   { id: 'EX-PH-TRANSFORM', path: propHuntGamePath },
+  { id: 'EX-NT-LEARNING', path: nipunTarangGamePath },
   { id: 'EX-UO-DEPOT', path: undeadOvertimeGamePath },
 ] as const;
 export function gameShowcasePath(id: string) {

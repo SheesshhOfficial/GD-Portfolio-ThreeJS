@@ -3,6 +3,7 @@
   "rewrites": [
     { "source": "/games/prop-hunt", "destination": "/games/prop-hunt/index.html" },
     { "source": "/games/undead-overtime", "destination": "/games/undead-overtime/index.html" },
+    { "source": "/games/nipun-tarang", "destination": "/games/nipun-tarang/index.html" },
     { "source": "/work", "destination": "/work/index.html" },
     {
       "source": "/projects/:slug",
