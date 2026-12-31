@@ -1,6 +1,6 @@
 """Optional keyboard and route smoke test for a running Vite preview."""
 import argparse
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -78,6 +78,26 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
             expect(page.get_by_role("heading", name=name + ".", exact=True)).to_be_visible()
             assert page.locator("html").evaluate("node=>node.scrollWidth") == width
             expect(page.get_by_role("navigation", name="Other game showcases").get_by_role("link")).to_have_count(2)
+            slug = path.strip("/").split("/")[-1]
+            return_url = f"/?view=studio&cabinet={slug}"
+            # Test explicit game-page links with no same-tab return state.
+            fresh = browser.new_page(viewport={"width": width, "height": height})
+            if simulate_no_webgl:
+                fresh.add_init_script("""const getContext = HTMLCanvasElement.prototype.getContext;
+                    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+                      return kind.startsWith('webgl') ? null : getContext.call(this, kind, ...args);
+                    };""")
+            for label in ("Back to Arcade", "Return to the Arcade"):
+                fresh.goto(base + path)
+                direct_return = fresh.get_by_role("link", name=label, exact=True)
+                expect(direct_return).to_have_attribute("href", return_url)
+                direct_return.focus()
+                fresh.keyboard.press("Enter")
+                fresh.wait_for_url(lambda url: parse_qs(urlparse(url).query).get("cabinet") == [slug])
+                chosen = fresh.get_by_role("region", name="Cabinet tour")
+                expect(chosen.get_by_role("link", name=f"Open {name}")).to_be_in_viewport()
+                expect(chosen.get_by_role("button", name=name)).to_have_attribute("aria-current", "step")
+            fresh.close()
             page.go_back()
             expect(tour.get_by_role("link", name=f"Open {name}")).to_be_visible()
 
