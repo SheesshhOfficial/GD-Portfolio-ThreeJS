@@ -111,6 +111,41 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         print(f"{width}px at {size} text: all three games and the archive reflow without horizontal overflow.", flush=True)
 
 
+def validate_gallery_player(base, browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    clip = "**/portfolio-media/project-clips/prop-disguise.mp4"
+    fail_request = lambda route: route.abort()
+    page.route(clip, fail_request)
+    page.goto(base + "/?view=gallery", wait_until="load")
+    watch = page.get_by_role("link", name="Watch disguise test")
+    watch.focus()
+    page.keyboard.press("Enter")
+    demo = page.get_by_role("region", name="Prop Hunt disguise test")
+    retry = demo.get_by_role("button", name="Try playing again", exact=False)
+    expect(retry).to_be_focused()
+    expect(demo.get_by_role("link", name="Open the MP4 directly")).to_be_visible()
+    page.unroute(clip, fail_request)
+    page.keyboard.press("Enter")
+    video = demo.locator("video")
+    page.wait_for_function(
+        "()=>{const v=document.querySelector('#featured-demo video');"
+        "return v && !v.paused && v.currentTime>.3}"
+    )
+    before = video.evaluate("v=>{v.pause();return v.currentTime}")
+    watch.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_function(
+        "(before)=>{const v=document.querySelector('#featured-demo video');"
+        "return v && !v.paused && v.currentTime>before+.05}",
+        arg=before,
+    )
+    page.keyboard.press("Escape")
+    expect(watch).to_be_focused()
+    expect(demo).to_have_count(0)
+    page.close()
+    print("Gallery video: playback error, keyboard retry, resume and Close focus verified.", flush=True)
+
+
 def validate_rendered_arcade(base, browser):
     # An opt-in route check: unlike the fallback suite, require a live canvas.
     for width, height in ((390, 844), (1366, 850)):
@@ -176,4 +211,6 @@ if __name__ == "__main__":
             validate_rendered_arcade(opts.base.rstrip("/"), browser)
         else:
             validate(opts.base.rstrip("/"), browser, opts.media, simulate_no_webgl=opts.browser == "webkit")
+            if opts.media:
+                validate_gallery_player(opts.base.rstrip("/"), browser)
         browser.close()

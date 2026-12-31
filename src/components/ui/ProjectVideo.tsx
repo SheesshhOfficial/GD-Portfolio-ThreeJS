@@ -15,8 +15,9 @@ export function ProjectVideo({ clip, ref }: { clip: ProjectVideoData; ref?: Ref<
   const source = projectClipPath(clip, 'mp4');
   const poster = projectClipPath(clip, 'webp');
   const frameAtNativeAspect = clip.nativeFrame || clip.width < clip.height;
-  const playLabel = clip.stereoAudio ? 'Play with stereo audio' : 'Play project video';
-  const playAccessibleLabel = clip.stereoAudio ? 'Play with stereo audio' : 'Play video';
+  const playLabel = hasError
+    ? (clip.stereoAudio ? 'Retry with stereo audio' : 'Try playing again')
+    : (clip.stereoAudio ? 'Play with stereo audio' : 'Play video');
   useLayoutEffect(() => {
     if (loaded) player.current?.focus({ preventScroll: true });
     else if (hasError) playButton.current?.focus({ preventScroll: true });
@@ -36,8 +37,15 @@ export function ProjectVideo({ clip, ref }: { clip: ProjectVideoData; ref?: Ref<
   };
   useImperativeHandle(ref, () => ({
     playOrFocus: () => {
-      if (loaded) player.current?.focus({ preventScroll: true });
-      else play();
+      const video = player.current;
+      if (!loaded) {
+        play();
+        return;
+      }
+      video?.focus({ preventScroll: true });
+      // Repeated use of the Gallery's Watch link should resume a paused clip,
+      // without assigning its source again or losing the current position.
+      if (video?.paused) void video.play().catch(() => { /* Keep native controls available. */ });
     },
   }), [loaded, source]);
 
@@ -51,8 +59,8 @@ export function ProjectVideo({ clip, ref }: { clip: ProjectVideoData; ref?: Ref<
         style={frameAtNativeAspect ? { aspectRatio: `${clip.width} / ${clip.height}` } : undefined}>
       {!loaded && <>
         <img src={poster} alt="" width={clip.width} height={clip.height} decoding="async" />
-        <button ref={playButton} type="button" onClick={play} aria-label={`${playAccessibleLabel}: ${clip.label}`}>
-          <span aria-hidden="true">▶</span> {hasError && !clip.stereoAudio ? 'Try playing again' : playLabel}
+        <button ref={playButton} type="button" onClick={play} aria-label={`${playLabel}: ${clip.label}`}>
+          <span aria-hidden="true">▶</span> {playLabel}
         </button>
       </>}
       <video ref={player} hidden={!loaded} controls playsInline preload="none"
