@@ -1,6 +1,6 @@
 import {readFileSync,existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {projectRoutes} from '../src/data/projectRoutes.ts';
+import {projectRoutes,propHuntGamePath} from '../src/data/projectRoutes.ts';
 import {projectClipPath,projectVideoForId} from '../src/data/projectVideos.ts';
 const output=process.argv[2]||'dist';
 const status=JSON.parse(readFileSync(`${output}/launch-status.json`,'utf8'));
@@ -31,13 +31,22 @@ for(const project of projectRoutes){
   if(status.searchIndexing)assert.ok(html.includes('name="robots" content="index,follow"'));
   else assert.ok(html.includes('name="robots" content="noindex,follow"'));
 }
+const showcase=readFileSync(`${output}${propHuntGamePath}index.html`,'utf8');
+const robotMode=status.searchIndexing?'index,follow':'noindex,follow';
+assert.deepEqual([...showcase.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),[robotMode]);
+assert.ok(showcase.includes(`rel="canonical" href="${status.canonicalOrigin}${propHuntGamePath}"`));
+assert.ok(showcase.includes(`name="twitter:image" content="${status.canonicalOrigin}${propHuntGamePath}prop-hunt-trailer.webp"`));
+assert.ok(!showcase.includes('GAME_LAUNCH_METADATA_START'));
 const image=readFileSync(`${output}/social-preview.png`);
 assert.equal(image.subarray(1,4).toString(),'PNG');
 assert.equal(image.readUInt32BE(16),1200);assert.equal(image.readUInt32BE(20),630);
 assert.ok(existsSync(`${output}/robots.txt`));
 if(status.searchIndexing){
   const map=readFileSync(`${output}/sitemap.xml`,'utf8');
-  assert.equal((map.match(/<loc>/g)||[]).length,projectRoutes.length+1);
+  assert.equal((map.match(/<loc>/g)||[]).length,projectRoutes.length+2);
+  assert.ok(map.includes(`${propHuntGamePath}</loc>`));
   for(const project of projectRoutes)assert.ok(map.includes(`/projects/${project.slug}/</loc>`));
+}else{
+  assert.ok(!existsSync(`${output}/sitemap.xml`));
 }
 console.log(`Launch checks passed: ${projectRoutes.length} project documents, social image, metadata, root asset paths and robots. Public origin: ${status.publicOriginConfigured?'configured':'pending'}; search indexing: ${status.searchIndexing?'enabled':'disabled'}.`);

@@ -37,6 +37,15 @@ function metadata(title:string,description:string,path:string,origin:string,inde
     <meta property="og:url" content="${url}" /><link rel="canonical" href="${url}" />
     <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,...(url?{url}:{}),about:{'@type':'Person',name:'Ashish Ranjan',jobTitle:'Gameplay Programmer',sameAs:['https://github.com/SheesshhOfficial','https://www.linkedin.com/in/sheesshh/']}}).replace(/</g,'\\u003c')}</script>`;
 }
+const gameShowcases = [{
+  path: propHuntGamePath,
+  title: 'Prop Hunt | Game Showcase by Ashish Ranjan',
+  description: 'Asymmetric hide-and-seek, real Unreal gameplay, and a breakdown of the game systems.',
+  share: {
+    path: '/games/prop-hunt/prop-hunt-trailer.webp', width: 960, height: 540, type: 'image/webp',
+    alt: 'The Prop Hunt Gameplay Showcase title over two wooden crates in the Unreal level.',
+  },
+}];
 const selectedBreakdowns: ReadonlySet<string> = new Set(['EX-PH-TRANSFORM', 'EX-UO-DEPOT', 'EX-NT-LEARNING']);
 const renderRecording = (clip: ProjectVideo) => {
   const mp4=escape(projectClipPath(clip,'mp4'));
@@ -130,9 +139,16 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           ${relatedList}</article></main></body></html>`;
         const directory=resolve(output,'projects',project.slug);mkdirSync(directory,{recursive:true});writeFileSync(resolve(directory,'index.html'),page);
       }
+      for (const game of gameShowcases) {
+        const pagePath=resolve(output,game.path.slice(1),'index.html');
+        const page=readFileSync(pagePath,'utf8');
+        const managedHead=/<!-- GAME_LAUNCH_METADATA_START -->[\s\S]*?<!-- GAME_LAUNCH_METADATA_END -->/g;
+        if ([...page.matchAll(managedHead)].length!==1) throw new Error(`Expected one managed launch metadata block: ${game.path}`);
+        writeFileSync(pagePath,page.replace(managedHead,()=>metadata(game.title,game.description,game.path,origin,indexing,game.share)));
+      }
       const workDir=resolve(output,'work');mkdirSync(workDir,{recursive:true});writeFileSync(resolve(workDir,'index.html'),plainWorkPage());
       writeFileSync(resolve(output,'robots.txt'),`User-agent: *\nAllow: /\n${indexing?`Sitemap: ${origin}/sitemap.xml\n`:''}`);
-      if(indexing)writeFileSync(resolve(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/',...projectRoutes.map(project=>`/projects/${project.slug}/`)].map(path=>`<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>`);
+      if(indexing)writeFileSync(resolve(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/',...gameShowcases.map(game=>game.path),...projectRoutes.map(project=>`/projects/${project.slug}/`)].map(path=>`<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>`);
       writeFileSync(resolve(output,'launch-status.json'),JSON.stringify({publicOriginConfigured:!!origin,canonicalOrigin:origin || publicSiteOrigin,searchIndexing:indexing,projectPages:projectRoutes.length,physicalPhoneTest:'pending'},null,2));
     },
   };

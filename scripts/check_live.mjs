@@ -86,6 +86,9 @@ assert(propHunt.includes('How a round plays') && propHunt.includes('/projects/pr
 assert(propHunt.includes('Read what happens in the trailer') && propHunt.includes('Spatial taunt test'));
 assert(!/<video[^>]*\bautoplay\b/i.test(propHunt), 'Showcase videos should play only on request.');
 assert(propHunt.includes('name="twitter:card" content="summary_large_image"'), 'Missing large social card for Prop Hunt.');
+const launchStatus = JSON.parse((await get('/launch-status.json', /application\/json/i)).toString('utf8'));
+const robotsMode = launchStatus.searchIndexing ? 'index,follow' : 'noindex,follow';
+assert.deepEqual([...propHunt.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]), [robotsMode], 'Prop Hunt must follow the site-wide indexing policy.');
 const showcaseImage = shareTags(propHunt).find(path => path.endsWith('/prop-hunt-trailer.webp'));
 assert.equal(showcaseImage, '/games/prop-hunt/prop-hunt-trailer.webp', 'Missing actual in-engine trailer still in the share preview.');
 if (compare) assert.equal(propHunt, await readFile('dist/games/prop-hunt/index.html', 'utf8'), 'The live Prop Hunt page differs from this local build.');
