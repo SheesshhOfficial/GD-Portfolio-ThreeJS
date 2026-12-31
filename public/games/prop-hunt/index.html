@@ -108,6 +108,16 @@
 <li><a href="/projects/round-lifecycle/">Round and HUD logic</a><p>Round outcome rules, role indicators, and in-match HUD. The recorded check covers role assignment and timer reset, not the full results flow.</p></li>
 <li><a href="https://github.com/SheesshhOfficial/PropHuntUnrealEngine/blob/f2d58795ff410ba645dd278963e6565e236130e2/Source/SheeshhPropHuntYT/Private/VOIPLIB.cpp#L13-L43">C++ voice-packet helper</a><p>The helper calls Unreal’s voice interface to clear queued packets. The <a href="/projects/spatial-audio/">spatial-taunt recording</a> is a separate test, not live voice-chat verification.</p></li>
 </ul>
+<section class="implementation-flow" aria-labelledby="replication-title">
+<h3 id="replication-title">How a disguise reaches both players</h3>
+<p>A written summary of the inspected Blueprint flow, not a graph screenshot.</p>
+<ol class="flow">
+<li><span>01 / CLIENT</span><h4>Request a prop</h4><p>The input traces for a target and calls <code>ChangePropOnServer</code>.</p></li>
+<li><span>02 / SERVER</span><h4>Check the change</h4><p>The server checks the remaining changes and whether the target mesh is allowed.</p></li>
+<li><span>03 / CLIENTS</span><h4>Apply the selected mesh</h4><p><code>UpdateMeshMulticast</code> tells connected views to apply the selected mesh.</p></li>
+</ol>
+<p>The same-PC crate test verified that both views agreed. It did not verify separate-PC play or every mesh and collision case. <a class="media-file" href="/projects/prop-disguise/">Read the detailed disguise breakdown</a></p>
+</section>
 <p class="credit-note">The environment, prop meshes, HUD art, and audio cues are not presented as original assets. Individual implementation credit for the other showcased systems isn’t specified here.</p>
 </section>
 <section class="block evidence" id="evidence" tabindex="-1" aria-labelledby="evidence-title">

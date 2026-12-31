@@ -27,3 +27,5 @@
 .hero-proof{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:.35rem .8rem;margin:1.25rem 0 0;padding-top:.8rem;border-top:1px solid var(--line);font-size:.84rem;line-height:1.45}.hero-proof dt{font-weight:760}.hero-proof dd{margin:0;min-width:0}.bar nav{justify-content:flex-end}
 
 .other-games{display:flex;flex-basis:100%;flex-wrap:wrap;gap:.15rem .85rem;align-items:center;border-top:1px solid var(--line);padding-top:.45rem}.other-games a{display:inline-flex;align-items:center;min-height:44px}
+
+.implementation-flow{margin-top:1.6rem}.implementation-flow>p{margin:.45rem 0 .8rem;color:var(--muted);font-size:.93rem}.implementation-flow code{overflow-wrap:anywhere;font-size:.9em}.implementation-flow h4{font-size:1rem;margin:.5rem 0}.implementation-flow .flow+p{margin-top:.8rem}
