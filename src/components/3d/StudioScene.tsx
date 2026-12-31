@@ -140,7 +140,7 @@ export function StudioScene({ economy = false }: { economy?: boolean }) {
     {!mobile && ready && allowCabinets && ARCADE_STATIONS.map((station, index) =>
       <Html key={station.id} position={[station.lookAt[0] + Math.sin(station.yaw)*.38, .48, station.lookAt[2] + Math.cos(station.yaw)*.38]} center zIndexRange={[5,0]}>
         <button className="arcade-hotspot" type="button" onClick={() => inspectCabinet(index)} aria-label={`Inspect ${station.name} cabinet`}>
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg> Inspect cabinet
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg> Inspect {station.name}
         </button>
       </Html>)}
   </>;
