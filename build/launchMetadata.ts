@@ -1,7 +1,7 @@
 import type {Plugin,ResolvedConfig} from 'vite';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {projectRoutes,propHuntGamePath,undeadOvertimeGamePath,nipunTarangGamePath,relatedPropHuntProjects} from '../src/data/projectRoutes';
+import {projectRoutes,gameShowcaseRoutes,propHuntGamePath,undeadOvertimeGamePath,nipunTarangGamePath,relatedPropHuntProjects} from '../src/data/projectRoutes';
 import {projectClipPath,projectVideoForId,supplementalProjectVideoForId,type ProjectVideo} from '../src/data/projectVideos';
 import {portfolioEmailLink} from '../src/data/contact';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
@@ -38,7 +38,7 @@ function metadata(title:string,description:string,path:string,origin:string,inde
     <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,...(url?{url}:{}),about:{'@type':'Person',name:'Ashish Ranjan',jobTitle:'Gameplay Programmer',sameAs:['https://github.com/SheesshhOfficial','https://www.linkedin.com/in/sheesshh/']}}).replace(/</g,'\\u003c')}</script>`;
 }
 const gameShowcases = [{
-  path: propHuntGamePath,
+  path: propHuntGamePath, label: 'Prop Hunt',
   title: 'Prop Hunt | Game Showcase by Ashish Ranjan',
   description: 'Asymmetric hide-and-seek, real Unreal gameplay, and a breakdown of the game systems.',
   share: {
@@ -46,7 +46,7 @@ const gameShowcases = [{
     alt: 'The Prop Hunt Gameplay Showcase title over two wooden crates in the Unreal level.',
   },
 }, {
-  path: undeadOvertimeGamePath,
+  path: undeadOvertimeGamePath, label: 'Undead Overtime',
   title: 'Undead Overtime | Game Showcase by Ashish Ranjan',
   description: 'A co-op Depot prototype: restore power, survive three waves, and extract together. Includes the pinned implementation and same-PC test evidence.',
   share: {
@@ -54,7 +54,7 @@ const gameShowcases = [{
     alt: 'Undead Overtime portfolio schematic: restore power, defend three waves, then extract together.',
   },
 }, {
-  path: nipunTarangGamePath,
+  path: nipunTarangGamePath, label: 'NIPUN Tarang',
   title: 'NIPUN Tarang | Game Showcase by Ashish Ranjan',
   description: 'Two Marathi learning games made in Unity: Flying Math and Shabd Machine. Explore the game loops, contributions, and scope of public evidence.',
   share: {
@@ -161,7 +161,15 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
         const page=readFileSync(pagePath,'utf8');
         const managedHead=/<!-- GAME_LAUNCH_METADATA_START -->[\s\S]*?<!-- GAME_LAUNCH_METADATA_END -->/g;
         if ([...page.matchAll(managedHead)].length!==1) throw new Error(`Expected one managed launch metadata block: ${game.path}`);
-        writeFileSync(pagePath,page.replace(managedHead,()=>metadata(game.title,game.description,game.path,origin,indexing,game.share)));
+        const footerMarker='<!-- OTHER_GAME_SHOWCASES -->';
+        if (page.split(footerMarker).length !== 2) throw new Error(`Expected one other-games footer: ${game.path}`);
+        const otherGameLinks = gameShowcaseRoutes.flatMap(route => {
+          const other = gameShowcases.find(item=>item.path===route.path);
+          return other && other.path!==game.path ? [`<a href="${escape(other.path)}">${escape(other.label)}</a>`] : [];
+        }).join('');
+        const footer=`<nav class="other-games" aria-label="Other game showcases"><strong>More from the Arcade</strong>${otherGameLinks}</nav>`;
+        writeFileSync(pagePath,page.replace(managedHead,()=>metadata(game.title,game.description,game.path,origin,indexing,game.share)).replace(footerMarker,footer));
+
       }
       const workDir=resolve(output,'work');mkdirSync(workDir,{recursive:true});writeFileSync(resolve(workDir,'index.html'),plainWorkPage());
       writeFileSync(resolve(output,'robots.txt'),`User-agent: *\nAllow: /\n${indexing?`Sitemap: ${origin}/sitemap.xml\n`:''}`);
