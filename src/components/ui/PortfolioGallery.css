@@ -97,4 +97,4 @@
 .gallery-proof figure{margin:.6rem 0 .25rem}
 .gallery-proof figcaption{display:grid;gap:.3rem;padding:.55rem 0;color:#46563d;font-size:.86rem;line-height:1.55}
 
-.gallery-project{position:relative}.gallery-card-link{color:inherit;text-decoration:none}.gallery-card-link:hover{text-decoration:underline;text-underline-offset:.2em}.gallery-card-link::after{content:"";position:absolute;inset:0;z-index:1}
+.gallery-project{position:relative}.gallery-card-link{color:inherit;text-decoration:none}.gallery-card-link:hover{text-decoration:underline;text-underline-offset:.2em}.gallery-card-link:focus-visible{outline:2px solid #516840;outline-offset:3px;text-decoration:underline;text-underline-offset:.2em}.gallery-card-link::after{content:"";position:absolute;inset:0;z-index:1}
