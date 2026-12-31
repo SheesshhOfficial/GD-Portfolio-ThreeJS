@@ -396,6 +396,72 @@ def validate_all_case_media(base, browser):
     print(f"Decoded {count} native case clips across {len(paths)} technical pages at 390px.", flush=True)
 
 
+def validate_failure_paths(base, browser):
+    for bundle, opener, title, action, href in (
+        ("DirectNavigationMenu", "#direct-portfolio-btn", "work index", "Open the text portfolio", "/work/"),
+        ("StudioPanel", 'button:has-text("About")', "About", "Open the text portfolio", "/work/"),
+        ("ExhibitCard", '#gallery-project-results a[href="/projects/prop-disguise/"]', "study",
+         "Open the static case", "/projects/prop-disguise/"),
+        ("TransformationBreakdownDrawer", "#inspect-transform-btn", "architecture",
+         "Read the evidence notes", "/projects/prop-disguise/#case-scope"),
+    ):
+        page = browser.new_page(viewport={"width": 320, "height": 568}, reduced_motion="reduce")
+        page.route(f"**/assets/{bundle}-*.js", lambda route: route.abort())
+        page.goto(base + "/?view=gallery")
+        if bundle == "TransformationBreakdownDrawer":
+            page.locator('#gallery-project-results a[href="/projects/prop-disguise/"]').click()
+        trigger = page.locator(opener).first
+        trigger.click()
+        failed = page.get_by_role("dialog", name="Couldn’t open " + title)
+        close = failed.get_by_role("button", name="Close", exact=True)
+        fallback = failed.get_by_role("link", name=action, exact=True)
+        expect(close).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(fallback).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(close).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(failed).to_have_count(0)
+        expect(trigger).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(fallback).to_have_attribute("href", href)
+        fallback.click()
+        expect(page).to_have_url(base + href)
+        page.close()
+
+    for path, media, chapter, start in (
+        ("/games/prop-hunt/", "**/games/prop-hunt/prop-hunt-trailer.mp4", '[data-trailer-time="17"]', 17),
+        ("/projects/physics-ragdoll/", "**/physics-ragdoll.mp4", None, 0),
+    ):
+        page = browser.new_page(viewport={"width": 320, "height": 568})
+        page.goto(base + path)
+        video = page.locator("main video").first
+        assert video.evaluate("v=>v.paused && v.preload==='none'"), path
+        def unavailable(route):
+            route.fulfill(status=503, body="Deliberate transient failure in this test")
+        page.route(media, unavailable)
+        if chapter:
+            link = page.locator(chapter)
+            link.evaluate("node=>node.closest('details').open=true")
+            link.focus()
+            page.keyboard.press("Enter")
+        else:
+            video.scroll_into_view_if_needed()
+            video.evaluate("v=>{v.muted=true;v.play().catch(()=>{})}")
+        retry = page.get_by_role("button", name="Retry playback", exact=True)
+        expect(retry).to_be_visible()
+        page.unroute(media, unavailable)
+        retry.focus()
+        page.keyboard.press("Enter")
+        expect(video).to_be_focused()
+        expect(retry).to_have_count(0)
+        page.wait_for_function("(s)=>{const v=document.querySelector('main video');"
+                               "return !v.paused&&v.currentTime>s+.05&&v.currentTime<s+2}", arg=start)
+        expect(page).to_have_url(base + path)
+        page.close()
+    print("Rejected panels preserve focus and static access; native clips recover from HTTP 503 without navigating away.", flush=True)
+
+
 def validate_rendered_arcade(base, browser):
     # An opt-in route check: unlike the fallback suite, require a live canvas.
     for width, height in ((390, 844), (1366, 850)):
@@ -476,12 +542,14 @@ if __name__ == "__main__":
                            help="Check cancellation while the portfolio's lazy panel bundles are held.")
     arguments.add_argument("--all-case-media", action="store_true",
                            help="Decode every clip linked from the technical cases in a single browser.")
+    arguments.add_argument("--failure-paths", action="store_true",
+                           help="Check rejected panel bundles and retrying interrupted native videos.")
     arguments.add_argument("--rendered-arcade", action="store_true",
                            help="Check the actual WebGL Arcade with Chromium software rendering.")
     opts = arguments.parse_args()
     if opts.rendered_arcade and opts.browser != "chromium":
         arguments.error("--rendered-arcade requires Chromium")
-    if sum((opts.rendered_arcade, opts.media, opts.all_case_media, opts.slow_panels)) > 1:
+    if sum((opts.rendered_arcade, opts.media, opts.all_case_media, opts.slow_panels, opts.failure_paths)) > 1:
         arguments.error("Choose one specialized browser check per run.")
     expect.set_options(timeout=18000)
     with sync_playwright() as playwright:
@@ -501,6 +569,8 @@ if __name__ == "__main__":
             validate_rendered_arcade(opts.base.rstrip("/"), browser)
         elif opts.all_case_media:
             validate_all_case_media(opts.base.rstrip("/"), browser)
+        elif opts.failure_paths:
+            validate_failure_paths(opts.base.rstrip("/"), browser)
         elif opts.slow_panels:
             validate_slow_panels(opts.base.rstrip("/"), browser)
         else:
