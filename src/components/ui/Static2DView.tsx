@@ -5,7 +5,7 @@ import { usePortfolio } from '../../context/PortfolioContext';
 import { ALL_EXHIBITS } from '../../data/exhibits';
 import { featuredProjects } from '../../data/featuredProjects';
 import { portfolioEmailLink, portfolioLinkedIn } from '../../data/contact';
-import { projectForId, projectPath, propHuntGamePath } from '../../data/projectRoutes';
+import { projectForId, projectPath, propHuntGamePath, gameShowcasePath } from '../../data/projectRoutes';
 import { ProjectArtwork } from './ProjectArtwork';
 import { ProjectVideo, type ProjectVideoHandle } from './ProjectVideo';
 import { projectClipPath, projectVideoForId } from '../../data/projectVideos';
@@ -13,6 +13,11 @@ import './PortfolioGallery.css';
 
 const featuredDemoId = 'EX-PH-TRANSFORM';
 const featuredDemo = projectVideoForId(featuredDemoId);
+const gameDescriptions = {
+  'EX-PH-TRANSFORM': 'Disguise yourself among props or hunt what looks out of place. Includes native clips and same-PC test scope.',
+  'EX-NT-LEARNING': 'Flying Math and Shabd Machine teach arithmetic and Marathi word-building through play.',
+  'EX-UO-DEPOT': 'Restore power, defend three waves, and extract together. See the same-PC mission evidence.',
+};
 
 function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -107,28 +112,27 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
       )}
       <section id="selected-work" tabIndex={-1} className="gallery-featured-section" aria-labelledby="gallery-featured-title">
         <div className="gallery-featured-heading">
-          <h2 id="gallery-featured-title">Selected work</h2>
-          <a href="#project-index">Browse project index <PortfolioIcon direction="down" /></a>
+          <h2 id="gallery-featured-title">Game showcases</h2>
+          <a href="#project-index">Browse technical breakdowns <PortfolioIcon direction="down" /></a>
         </div>
         <nav className="gallery-featured" aria-labelledby="gallery-featured-title">
           {featuredProjects.map(project => {
-            const clip = projectVideoForId(project.id);
-            const supporting = clip?.placement === 'supporting';
-            const mediaLabel = supporting ? 'Systems schematic' : clip ? 'In-engine still' : 'Learning schematic';
-            const caseLabel = supporting ? 'Read case & test notes' : clip ? 'Open demo & case study' : 'Read case study';
+            const showcase = gameShowcasePath(project.id);
+            const clip = project.id === featuredDemoId ? featuredDemo : undefined;
+            const label = clip ? 'In-engine still' : project.id === 'EX-UO-DEPOT' ? 'Mission schematic' : 'Learning schematic';
             return (
-              <a key={project.id} href={projectPath(project.id)} onClick={event => openProject(event, project.id)}>
+              <a key={project.id} href={showcase ?? projectPath(project.id)} onClick={event => { if (!showcase) openProject(event, project.id); }}>
                 <div className="gallery-featured-art">
-                  {clip && !supporting
+                  {clip
                     ? <img src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} decoding="async" />
                     : <ProjectArtwork id={project.id} />}
-                  <span className="gallery-featured-media-type">{mediaLabel}</span>
+                  <span className="gallery-featured-media-type">{label}</span>
                 </div>
                 <div className="gallery-featured-copy">
                   <small>{project.discipline}</small>
                   <strong>{project.title}</strong>
-                  <p>{project.description}</p>
-                  <span className="gallery-featured-cta">{caseLabel} <PortfolioIcon /></span>
+                  <p>{gameDescriptions[project.id]}</p>
+                  <span className="gallery-featured-cta">Explore the game <PortfolioIcon /></span>
                 </div>
               </a>
             );
@@ -136,7 +140,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
         </nav>
       </section>
       <section id="project-index" tabIndex={-1} className="gallery-index" aria-labelledby="gallery-index-title">
-        <h2 id="gallery-index-title">Project archive</h2>
+        <h2 id="gallery-index-title">Technical breakdowns</h2>
         <div className="gallery-search">
           <label htmlFor="portfolio-project-search">Find a project or skill</label>
           <div>
@@ -166,7 +170,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           </nav>
         </div>
         <div className="gallery-results-header">
-          <p className="gallery-result-count" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'}{recordedOnly ? ' with video' : ''}</p>
+          <p className="gallery-result-count" role="status">{visible.length} {visible.length === 1 ? 'breakdown' : 'breakdowns'}{recordedOnly ? ' with video' : ''}</p>
           <details className="gallery-evidence-guide">
             <summary>How to read the evidence labels</summary>
             <ul>
