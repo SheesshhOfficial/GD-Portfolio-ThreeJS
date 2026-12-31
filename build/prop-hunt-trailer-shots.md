@@ -8,9 +8,9 @@ Silent. 960 × 540 at 30 fps. The source clips and trims are listed below. Every
 | Hide in plain sight | `prop-disguise.mp4` | 00.00–06.00 | Crate and pottery disguise sequence; not a standalone continuous match |
 | Leave a decoy | `decoy-placement.mp4` | 02.05–08.20 | Separate cone-decoy test |
 | Hunter role | `hunter-combat.mp4` | 00.00–02.30 | Aiming and one muzzle effect; no hit or damage claim |
-| Disguise variants | `prop-disguise-textured-swaps.mp4` | 00.55–05.15 | Two local swap takes; no replication claim for these variants |
+| Disguise variants | `prop-disguise-textured-swaps.mp4` | 00.55–05.15 | Blue Moroccan vase and Egyptian sarcophagus; two local takes, no replication claim |
 | Start a round | `round-lifecycle-opening-reset.mp4` | 01.15–03.95 | Same-PC role assignment test; added evidence text is not the captured HUD |
-| Reset after timeout | `round-lifecycle-opening-reset.mp4` | 06.40–09.60 | Separate same-PC timer reset test; not full round or winner evidence |
+| Reset after timeout | `round-lifecycle-opening-reset.mp4` | 06.40–09.60 | Separate same-PC late-round view and editorial reset card; timer values come from runtime logs, not the captured HUD |
 | End card | Title only | — | Explicitly separate in-engine takes |
 
 Poster: `prop-disguise.mp4`, source frame at 01.76, with editorial title. Trailer does not verify a full match, hit damage, online matchmaking, cross-PC networking, asset authorship, or a downloadable release.

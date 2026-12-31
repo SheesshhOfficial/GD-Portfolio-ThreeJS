@@ -84,6 +84,9 @@ const propHunt = (await get('/games/prop-hunt/', /text\/html/i)).toString('utf8'
 assert(propHunt.includes('<title>Prop Hunt | Game Showcase by Ashish Ranjan</title>'));
 assert(propHunt.includes('How a round plays') && propHunt.includes('/projects/prop-disguise/'));
 assert(propHunt.includes('Read what happens in the trailer') && propHunt.includes('Spatial taunt test'));
+assert(propHunt.includes('data-trailer-time="17"') && propHunt.includes('blue Moroccan vase'));
+assert(propHunt.includes('data-trailer-time="24"') && propHunt.includes('runtime logs, not visible HUD'));
+
 assert(!/<video[^>]*\bautoplay\b/i.test(propHunt), 'Showcase videos should play only on request.');
 assert.equal([...propHunt.matchAll(/<video[^>]*\bloading="lazy"/g)].length,7,'The seven secondary video posters should defer near the viewport.');
 const heroProof = propHunt.match(/<dl class="hero-proof">([\s\S]*?)<\/dl>/)?.[1] ?? '';
