@@ -26,6 +26,8 @@ default script checks the text Arcade fallback. Run it separately with
 `--rendered-arcade` in Chromium to verify a real WebGL canvas, the three cabinet
 routes, and Browser Back with software rendering at phone and desktop widths.
 This does not measure camera motion quality, GPU performance, or physical-device playback.
+After a build, `python scripts/check_static_links.py` also checks internal links,
+fragment targets, and duplicate IDs in the static output without a browser.
 
 ## Editing
 
