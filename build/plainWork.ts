@@ -48,7 +48,10 @@ function plainGameShowcases(): string {
   return links.length ? `<section aria-labelledby="game-showcases"><h2 id="game-showcases" tabindex="-1">Game showcases</h2><nav aria-labelledby="game-showcases">${links.join('')}</nav></section>` : '';
 }
 
-export function plainWorkPage(): string {
+export const plainWorkTitle = 'Gameplay programming work — Ashish Ranjan';
+export const plainWorkDescription = 'Browse three game showcases and 18 technical breakdowns, with in-engine recordings, tested results, and source links where available.';
+
+export function plainWorkPage(shareMetadata: string): string {
   const groups = [[1, 'Gameplay & systems'], [2, 'Technical art'], [3, '3D pipeline']] as const;
   const demoLinks = projectRoutes.flatMap(route => {
     const clip = projectVideoForId(route.id);
@@ -78,8 +81,9 @@ export function plainWorkPage(): string {
   }).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex,follow">
-  <title>Gameplay programming work — Ashish Ranjan</title>
+  <title>${escape(plainWorkTitle)}</title>
+  <meta name="description" content="${escape(plainWorkDescription)}">
+  ${shareMetadata}
   <link rel="icon" href="/favicon.svg">
   <style>
   :root{color:#283124;background:#f1f1e8;font:100%/1.6 system-ui,sans-serif}
@@ -102,7 +106,7 @@ export function plainWorkPage(): string {
   .work-demos a{display:inline-flex;align-items:center;min-height:44px}
   article:target{border-color:#577047;box-shadow:inset 3px 0 #577047}
   </style></head><body><main><header><p class="label">ASHISH RANJAN · PORTFOLIO</p>
-  <h1>Gameplay programming</h1><p>Playable prototypes and client gameplay work in Unity/C# and Unreal Engine/Blueprints.</p>
+  <h1>Gameplay programming</h1><p>${escape(plainWorkDescription)}</p>
   <nav aria-label="Portfolio shortcuts">
   <a href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf">Download game-dev résumé (PDF)</a>
   <a href="${escape(portfolioEmailLink)}">Email Ashish</a>

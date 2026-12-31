@@ -5,7 +5,7 @@ import {browserStudyPath,projectRoutes,gameShowcaseRoutes,propHuntGamePath,undea
 import {formatClipTime,projectClipPath,projectVideoForId,supplementalProjectVideoForId,type ProjectVideo} from '../src/data/projectVideos';
 import {portfolioEmailLink} from '../src/data/contact';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
-import { plainContribution, plainFeaturedProjects, plainFeaturedProof, plainWorkPage } from './plainWork';
+import { plainContribution, plainFeaturedProjects, plainFeaturedProof, plainWorkPage, plainWorkTitle, plainWorkDescription } from './plainWork';
 import {webpDimensions} from './webpDimensions';
 
 const publicSiteOrigin='https://gd-portfolio-omega.vercel.app';
@@ -17,7 +17,7 @@ const portfolioShareImage: ShareImage = {
   path:'/social-preview.png?v=2',width:1200,height:630,type:'image/png',
   alt:'Ashish Ranjan gameplay programming portfolio with an olive cube sculpture',
 };
-function metadata(title:string,description:string,path:string,origin:string,indexing:boolean,share=portfolioShareImage){
+function metadata(title:string,description:string,path:string,origin:string,indexing:boolean,share=portfolioShareImage,structuredData=true){
   const publicOrigin=origin || publicSiteOrigin;
   const url=escape(`${publicOrigin}${path}`);
   const image=escape(`${publicOrigin}${share.path}`);
@@ -36,7 +36,7 @@ function metadata(title:string,description:string,path:string,origin:string,inde
     <meta name="twitter:image" content="${image}" />
     <meta name="twitter:image:alt" content="${escape(share.alt)}" />
     <meta property="og:url" content="${url}" /><link rel="canonical" href="${url}" />
-    <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,...(url?{url}:{}),about:{'@type':'Person',name:'Ashish Ranjan',jobTitle:'Gameplay Programmer',sameAs:['https://github.com/SheesshhOfficial','https://www.linkedin.com/in/sheesshh/']}}).replace(/</g,'\\u003c')}</script>`;
+    ${structuredData ? `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,...(url?{url}:{}),about:{'@type':'Person',name:'Ashish Ranjan',jobTitle:'Gameplay Programmer',sameAs:['https://github.com/SheesshhOfficial','https://www.linkedin.com/in/sheesshh/']}}).replace(/</g,'\\u003c')}</script>` : ''}`;
 }
 const gameShowcases = [{
   path: propHuntGamePath, label: 'Prop Hunt',
@@ -198,7 +198,11 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
         writeFileSync(pagePath,page.replace(managedHead,()=>metadata(game.title,game.description,game.path,origin,indexing,game.share)).replace(footerMarker,footer));
 
       }
-      const workDir=resolve(output,'work');mkdirSync(workDir,{recursive:true});writeFileSync(resolve(workDir,'index.html'),plainWorkPage());
+      const workDir=resolve(output,'work');mkdirSync(workDir,{recursive:true});
+      // The archive provides a separate share card but stays non-indexed so
+      // search results prefer the individual case and game showcase pages.
+      const workMetadata=metadata(plainWorkTitle,plainWorkDescription,'/work/',origin,false,portfolioShareImage,false);
+      writeFileSync(resolve(workDir,'index.html'),plainWorkPage(workMetadata));
       writeFileSync(resolve(output,'robots.txt'),`User-agent: *\nAllow: /\n${indexing?`Sitemap: ${origin}/sitemap.xml\n`:''}`);
       if(indexing)writeFileSync(resolve(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/',...gameShowcases.map(game=>game.path),...projectRoutes.map(project=>`/projects/${project.slug}/`)].map(path=>`<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>`);
       writeFileSync(resolve(output,'launch-status.json'),JSON.stringify({publicOriginConfigured:!!origin,canonicalOrigin:origin || publicSiteOrigin,searchIndexing:indexing,projectPages:projectRoutes.length,physicalPhoneTest:'pending'},null,2));

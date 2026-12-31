@@ -70,6 +70,12 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         for term in ("multiplayer", "server rpc"):
             search.fill(term)
             expect(page.locator('#gallery-project-results a[href="/projects/prop-disguise/"]')).to_be_visible()
+        for subgame in ("Flying Math", "Shabd Machine"):
+            search.fill(subgame)
+            nipun = page.locator('#gallery-project-results a[href="/projects/nipun-tarang/"]')
+            expect(nipun).to_be_visible()
+            expect(nipun.locator("xpath=ancestor::article")).to_contain_text(subgame)
+            expect(page.get_by_role("status").filter(has_text="1 breakdown")).to_be_visible()
         search.fill("work-that-does-not-exist")
         expect(page.get_by_role("heading", name="No matching breakdowns")).to_be_visible()
         page.get_by_role("button", name="Show all breakdowns", exact=True).click()

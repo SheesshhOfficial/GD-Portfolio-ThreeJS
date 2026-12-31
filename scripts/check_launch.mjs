@@ -66,6 +66,13 @@ for(const game of gameShowcaseRoutes){
   }
 
 }
+const work=readFileSync(`${output}/work/index.html`,'utf8');
+const workUrl=`${status.canonicalOrigin}/work/`;
+assert.ok(work.includes(`rel="canonical" href="${workUrl}"`));
+assert.ok(work.includes(`property="og:url" content="${workUrl}"`));
+assert.ok(work.includes('name="description" content="Browse three game showcases and 18 technical breakdowns'));
+assert.ok(work.includes(`name="twitter:image" content="${status.canonicalOrigin}/social-preview.png?v=2"`));
+assert.deepEqual([...work.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),['noindex,follow']);
 const image=readFileSync(`${output}/social-preview.png`);
 assert.equal(image.subarray(1,4).toString(),'PNG');
 assert.equal(image.readUInt32BE(16),1200);assert.equal(image.readUInt32BE(20),630);

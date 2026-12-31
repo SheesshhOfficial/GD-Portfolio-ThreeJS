@@ -143,9 +143,10 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   const matches = galleryExhibits.flatMap(item => {
     const route = projectForId(item.id);
     const clip = projectVideoForId(route?.id);
-    const text = [route?.slug, route?.title, item.title, item.shortTitle, item.subtitle, item.engine, item.category, clip?.shortCaption, searchKeywords[route?.id ?? ''], ...item.tools].join(' ').toLowerCase();
+    const experience = featuredProjects.find(project => project.id === item.id)?.description;
+    const text = [route?.slug, route?.title, item.title, item.shortTitle, item.subtitle, item.engine, item.category, experience, clip?.shortCaption, searchKeywords[route?.id ?? ''], ...item.tools].join(' ').toLowerCase();
     if (!terms.every(term => text.includes(term))) return [];
-    return [{ item, clip }];
+    return [{ item, clip, experience }];
   });
   const inDiscipline = ({ item }: (typeof matches)[number], pillar: number) => pillar === 0 || item.pillarId === pillar;
   const recordedCount = matches.filter(match => match.clip && inDiscipline(match, filter)).length;
@@ -282,7 +283,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
             </div>
           )}
           <div className="gallery-grid">
-            {visible.map(({ item, clip }) => {
+            {visible.map(({ item, clip, experience }) => {
               return <article className={`gallery-project pillar-${item.pillarId}`} key={item.id}>
                 <div className="gallery-art">
                   {clip&&clip.placement!=='supporting'
@@ -293,7 +294,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
                 <div className="gallery-project-info">
                   <p>{item.category}</p>
                   <h3><a className="gallery-card-link" href={projectPath(item.id)} aria-describedby={clip ? `gallery-media-${item.id}` : undefined} onClick={event => openProject(event, item.id)}>{item.shortTitle}</a><span aria-hidden="true"><PortfolioIcon /></span></h3>
-                  <p className="gallery-description">{clip?.shortCaption ?? item.subtitle}</p>
+                  <p className="gallery-description">{clip?.shortCaption ?? experience ?? item.subtitle}</p>
                   <span className="gallery-evidence">{item.badgeLabel}</span>
                 </div>
               </article>;
