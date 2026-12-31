@@ -88,6 +88,13 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
     transformIndexHtml(html){return html.replace('<!-- LAUNCH_METADATA -->',metadata(homeTitle,homeDescription,'/',origin,indexing));},
     writeBundle(){
       const output=resolve(config.root,config.build.outDir);
+      // The default deployment runs the Vite build, not the separate verification script.
+      const disguisePair=readFileSync(resolve(output,`.${propHuntGamePath}prop-disguise-before-after.webp`));
+      if(disguisePair.length<20||disguisePair.length>=40*1024||
+        disguisePair.toString('ascii',0,4)!=='RIFF'||disguisePair.toString('ascii',8,12)!=='WEBP'||
+        disguisePair.readUInt32LE(4)+8!==disguisePair.length) {
+        throw new Error('Prop Hunt comparison must be a complete WebP under 40 KiB.');
+      }
       const home=readFileSync(resolve(output,'index.html'),'utf8');
       const plainMarker='<!-- PLAIN_PROJECT_CONTENT -->';
       const projectIndex=plainFeaturedProof()+plainFeaturedProjects();
