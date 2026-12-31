@@ -72,7 +72,7 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
   };
 
   return (
-    <section className="studio-tour arcade-tour" aria-labelledby="arcade-tour-heading" inert={blocked}>
+    <section className="studio-tour arcade-tour" aria-labelledby="arcade-tour-heading" inert={blocked} data-mode={state.webglSupported ? 'room' : 'text'}>
       <header className="arcade-tour-header">
         <h2 id="arcade-tour-heading">Cabinet tour</h2>
         <p><span aria-hidden="true" /> {step + 1} of {chapters.length}</p>
@@ -84,23 +84,6 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
           onClick={() => dispatch({ type: 'SET_TOUR_STEP', payload: null })}
         >×</button>
       </header>
-      <nav aria-label="Tour cabinets">
-        <ol className="arcade-tour-tabs">
-          {chapters.map(({ project }, index) => (
-            <li key={project.id}>
-              <button type="button" aria-current={index === step ? 'step' : undefined} onClick={() => move(index)}>
-                <span aria-hidden="true">0{index + 1}</span>{project.title}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <div className="arcade-tour-story" aria-live="polite" aria-atomic="true">
-        <p className="arcade-tour-discipline">{chapter.project.discipline}</p>
-        <h3>{chapter.title}</h3>
-        <p>{chapter.text}</p>
-      </div>
-      {!state.webglSupported && <p className="arcade-tour-fallback">The 3D room isn’t available on this device. You can still open each project.</p>}
       <a className="arcade-tour-open" href={showcase ?? projectPath(chapter.project.id)} onClick={event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (showcase) {
@@ -110,11 +93,30 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
         event.preventDefault();
         restoreFocus.current = false;
         dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: chapter.project.id });
-      }}>Open {chapter.project.title} <PortfolioIcon /></a>
-      <footer className="arcade-tour-footer">
-        <button type="button" aria-disabled={step === 0} onClick={() => move(step - 1)}><span aria-hidden="true">←</span> Previous</button>
-        <button type="button" aria-disabled={step === chapters.length - 1} onClick={() => move(step + 1)}>Next <span aria-hidden="true">→</span></button>
-      </footer>
+      }}><span>Open {chapter.project.title}</span> <PortfolioIcon /></a>
+      <div className="arcade-tour-content">
+        <nav aria-label="Tour cabinets">
+          <ol className="arcade-tour-tabs">
+            {chapters.map(({ project }, index) => (
+              <li key={project.id}>
+                <button type="button" aria-current={index === step ? 'step' : undefined} onClick={() => move(index)}>
+                  <span aria-hidden="true">0{index + 1}</span><span className="arcade-tab-label">{project.title}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="arcade-tour-story" aria-live="polite" aria-atomic="true">
+          <p className="arcade-tour-discipline">{chapter.project.discipline}</p>
+          <h3>{chapter.title}</h3>
+          <p>{chapter.text}</p>
+        </div>
+        {!state.webglSupported && <p className="arcade-tour-fallback">The 3D room isn’t available on this device. You can still open each project.</p>}
+        <footer className="arcade-tour-footer">
+          <button type="button" aria-disabled={step === 0} onClick={() => move(step - 1)}><span aria-hidden="true">←</span> Previous</button>
+          <button type="button" aria-disabled={step === chapters.length - 1} onClick={() => move(step + 1)}>Next <span aria-hidden="true">→</span></button>
+        </footer>
+      </div>
     </section>
   );
 }

@@ -9,8 +9,9 @@
   bottom: max(28px, env(safe-area-inset-bottom));
   width: min(400px, 41vw);
   max-height: calc(100dvh - 94px);
-  overflow: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 1rem 1.1rem;
   border: 1px solid var(--tour-line);
   border-radius: 7px;
@@ -46,7 +47,7 @@
 
 .arcade-tour-header {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: .65rem;
   margin-bottom: .72rem;
@@ -54,6 +55,8 @@
 
 .arcade-tour-header h2 {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--tour-ink);
   font-size: 1rem;
   line-height: 1.2;
@@ -84,9 +87,18 @@
   line-height: 1;
 }
 
+.arcade-tour-header, .arcade-tour .arcade-tour-open { flex-shrink: 0; }
+.arcade-tour .arcade-tour-open { align-self: flex-start; }
+.arcade-tour-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .2rem;
+}
+
 .arcade-tour-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
   gap: .35rem;
   list-style: none;
 }
@@ -145,6 +157,8 @@
   display: inline-flex;
   align-items: center;
   gap: .65rem;
+  margin-bottom: .6rem;
+  max-width: 100%;
   padding: .55rem .85rem;
   border-color: #374b2a;
   background: #374b2a;
@@ -152,10 +166,18 @@
   text-decoration: none;
 }
 
+.arcade-tour-open > span, .arcade-tour-tabs button .arcade-tab-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.arcade-tour-tabs button > span[aria-hidden="true"], .arcade-tour-open > svg { flex-shrink: 0; }
+.arcade-tour-tabs button .arcade-tab-label { color: inherit; font-size: inherit; }
+
 .arcade-tour .arcade-tour-open:hover { background: #536845; }
 
 .arcade-tour-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: .5rem;
   margin-top: .75rem;
@@ -163,7 +185,7 @@
   border-top: 1px solid var(--tour-line);
 }
 
-.arcade-tour-footer button { padding: .4rem .7rem; }
+.arcade-tour-footer button { max-width: 100%; padding: .4rem .7rem; overflow-wrap: anywhere; }
 .arcade-tour-footer button > span { margin-inline: .12rem; }
 
 @media (max-width: 760px) {
@@ -175,6 +197,7 @@
     max-height: min(56dvh, calc(100dvh - 76px));
     padding: .55rem .7rem;
   }
+  .arcade-tour[data-mode="text"] { max-height: calc(100dvh - 76px); }
   .arcade-tour-header { margin-bottom: .35rem; }
   .arcade-tour-story { padding-block: .5rem; }
   .arcade-tour-story h3 { font-size: 1.2rem; }
