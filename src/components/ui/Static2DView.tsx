@@ -76,11 +76,12 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
       <div className="gallery-intro">
         <p className="eyebrow">GAMEPLAY PORTFOLIO</p>
         <h1>Ashish Ranjan.<br /><em>Gameplay programmer.</em></h1>
-        <p>I build gameplay systems in Unity and Unreal. See two Marathi learning games, a tested local multiplayer mechanic, and how the systems work.</p>
+        <p>I build gameplay systems in Unity and Unreal. Explore a multiplayer prototype, two Marathi learning games, and the systems behind them.</p>
       </div>
       <div className="gallery-intro-actions">
-        {featuredDemo && <a className="gallery-tour gallery-primary-link" ref={demoLink} href={projectClipPath(featuredDemo, 'mp4')}
-          aria-expanded={demoOpen} aria-controls={demoOpen ? 'featured-demo' : undefined} onClick={watchDemo}>Watch Prop Hunt demo <PortfolioIcon /></a>}
+        <a className="gallery-tour gallery-primary-link" href={propHuntGamePath}>Explore Prop Hunt <PortfolioIcon /></a>
+        {featuredDemo && <a className="gallery-tour" ref={demoLink} href={projectClipPath(featuredDemo, 'mp4')}
+          aria-expanded={demoOpen} aria-controls={demoOpen ? 'featured-demo' : undefined} onClick={watchDemo}>Watch disguise test <PortfolioIcon /></a>}
         <a className="gallery-tour" href="#selected-work">Selected work <PortfolioIcon direction="down" /></a>
         <a className="gallery-tour" href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf" download>Résumé (PDF) <PortfolioIcon direction="down" /></a>
         <a className="gallery-tour gallery-contact-link" href={portfolioEmailLink}>Email Ashish <PortfolioIcon /></a>
@@ -93,7 +94,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           closeDemo();
         }}>
           <div className="gallery-proof-heading">
-            <h2 id="featured-demo-title">Prop Hunt demo</h2>
+            <h2 id="featured-demo-title">Prop Hunt disguise test</h2>
             <button type="button" onClick={closeDemo}>Close demo</button>
           </div>
           <ProjectVideo clip={featuredDemo} ref={demoPlayer} />
@@ -104,7 +105,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           </nav>
         </section>
       )}
-      <section id="selected-work" className="gallery-featured-section" aria-labelledby="gallery-featured-title">
+      <section id="selected-work" tabIndex={-1} className="gallery-featured-section" aria-labelledby="gallery-featured-title">
         <div className="gallery-featured-heading">
           <h2 id="gallery-featured-title">Selected work</h2>
           <a href="#project-index">Browse project index <PortfolioIcon direction="down" /></a>
@@ -134,7 +135,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
           })}
         </nav>
       </section>
-      <section id="project-index" className="gallery-index" aria-labelledby="gallery-index-title">
+      <section id="project-index" tabIndex={-1} className="gallery-index" aria-labelledby="gallery-index-title">
         <h2 id="gallery-index-title">Project archive</h2>
         <div className="gallery-search">
           <label htmlFor="portfolio-project-search">Find a project or skill</label>
