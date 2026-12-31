@@ -85,7 +85,7 @@ function portfolioReducer(state: PortfolioState, action: PortfolioAction): Portf
     case 'SET_TOUR_STEP': {
       const step=action.payload===null?null:Math.max(0,Math.min(2,action.payload));
       return {...state,tourStep:step,activeExhibitId:null,isBreakdownOpen:false,isDirectMenuOpen:false,isEntranceActive:false,
-        viewMode:step===null?state.viewMode:(state.webglSupported?'3d':'2d'),cameraFocus:stationForTourStep(step)};
+        viewMode:step===null || (state.tourStep!==null && state.viewMode==='2d') ? state.viewMode : (state.webglSupported?'3d':'2d'),cameraFocus:stationForTourStep(step)};
     }
     case 'SET_GALLERY_FILTER': return {...state,galleryFilter:action.payload};
     case 'SYNC_ROUTE': {

@@ -113,6 +113,26 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
             page.go_back()
             expect(tour.get_by_role("link", name=f"Open {name}")).to_be_visible()
 
+        # Reload a text Arcade link, then move between cabinets without
+        # loading 3D or tabbing to the obscured Gallery behind the tour.
+        page.goto(base + "/?view=gallery&cabinet=nipun-tarang")
+        expect(tour).to_have_attribute("data-mode", "text")
+        expect(page.locator(".portfolio-gallery")).to_have_attribute("inert", "")
+        next_cabinet = tour.get_by_role("button", name="Next")
+        next_cabinet.focus()
+        page.keyboard.press("Enter")
+        expect(tour.get_by_role("link", name="Open Undead Overtime")).to_be_visible()
+        expect(page).to_have_url(base + "/?view=gallery&cabinet=undead-overtime")
+        expect(page.locator("#studio-renderer canvas")).to_have_count(0)
+        for _ in range(14):
+            page.keyboard.press("Tab")
+            assert not page.evaluate("()=>document.activeElement?.closest('.portfolio-gallery,.skip-link') !== null")
+        tour.get_by_role("button", name="Exit cabinet tour").focus()
+        page.keyboard.press("Escape")
+        expect(tour).to_have_count(0)
+        expect(page.locator("#view-mode-toggle-btn")).to_be_focused()
+        assert page.locator(".portfolio-gallery").get_attribute("inert") is None
+
         media_responses.clear()
         page.goto(base + GAMES["Prop Hunt"], wait_until="load")
         # WebKit may announce deferred media as synthetic status-0 responses.

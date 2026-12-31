@@ -63,6 +63,7 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
 
   if (state.tourStep === null) return null;
   const step = state.tourStep;
+  const textTour = state.viewMode === '2d';
   const chapter = chapters[step];
   const showcase = gameShowcasePath(chapter.project.id);
   const move = (index: number) => {
@@ -72,7 +73,7 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
   };
 
   return (
-    <section className="studio-tour arcade-tour" aria-labelledby="arcade-tour-heading" inert={blocked} data-mode={state.webglSupported ? 'room' : 'text'}>
+    <section className="studio-tour arcade-tour" aria-labelledby="arcade-tour-heading" inert={blocked} data-mode={textTour ? 'text' : 'room'}>
       <header className="arcade-tour-header">
         <h2 id="arcade-tour-heading">Cabinet tour</h2>
         <p><span aria-hidden="true" /> {step + 1} of {chapters.length}</p>
@@ -111,7 +112,9 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
           <h3>{chapter.title}</h3>
           <p>{chapter.text}</p>
         </div>
-        {!state.webglSupported && <p className="arcade-tour-fallback">The 3D room isn’t available on this device. You can still open each project.</p>}
+        {textTour && <p className="arcade-tour-fallback">{state.webglSupported
+          ? 'You’re using the text Arcade. Open any project without loading the 3D room.'
+          : 'The 3D room isn’t available on this device. You can still open each project.'}</p>}
         <footer className="arcade-tour-footer">
           <button type="button" aria-disabled={step === 0} onClick={() => move(step - 1)}><span aria-hidden="true">←</span> Previous</button>
           <button type="button" aria-disabled={step === chapters.length - 1} onClick={() => move(step + 1)}>Next <span aria-hidden="true">→</span></button>

@@ -43,6 +43,8 @@ const PortfolioApp: React.FC = () => {
   const [studioReady, setStudioReady] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const backgroundBlocked = panelOpen || state.isDirectMenuOpen || !!state.activeExhibitId;
+  // The floating text tour can cover Gallery links on a narrow screen.
+  const galleryBlocked = backgroundBlocked || (state.viewMode === '2d' && state.tourStep !== null);
 
   const cancelWorkOpening = useCallback(() => {
     dispatch({ type: 'SET_DIRECT_MENU', payload: false });
@@ -105,7 +107,7 @@ const PortfolioApp: React.FC = () => {
   return (
     <>
       {/* Accessible skip link */}
-      <a href="#main-content" className="skip-link" inert={backgroundBlocked}>
+      <a href="#main-content" className="skip-link" inert={galleryBlocked}>
         Skip to main content
       </a>
 
@@ -177,7 +179,7 @@ const PortfolioApp: React.FC = () => {
               <div className="study-loading" role="status">Opening project gallery…</div>
             }
           >
-            <Static2DView blocked={backgroundBlocked} />
+            <Static2DView blocked={galleryBlocked} />
           </Suspense>
           <Suspense fallback={studyLoading}>
             {state.activeExhibitId && <ExhibitCard />}
