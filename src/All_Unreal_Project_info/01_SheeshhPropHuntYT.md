@@ -162,10 +162,10 @@ Content/
 The prop player's character Blueprint. Contains the core disguise and decoy system logic.
 
 **Key systems inspected:**
-- `IA_ChangeProp` → `SphereTraceSingle` → `ChangePropOnServer` (Server RPC)
+- `IA_ChangeProp` → parameterless `ChangePropOnServer` (Server RPC) → server-side `SphereTraceSingle` after the allowance check
 - `PropChangesLeft` (max 10) resource accounting
-- `Array_Contains(PropAllowedMesh)` validation
-- `UpdateMeshMulticast` → `SetStaticMesh` replication
+- Allow-listed mesh or actor tagged `Prop`, with a guard against applying the current mesh again
+- Approved mesh stored → `UpdateMeshMulticast` → `SetStaticMesh` on server and relevant clients. After dispatch the server spends a disguise use and resets decoy allowance.
 - `MeshWithFAlsePivot` array → `K2_SetRelativeLocation` pivot correction
 - `IA_SpawnProp` → `Spawnproponserver` → `SpawnActor(BP_SPawnedProp)` decoy system
 - `SpawnPropsLeft` (max 5) decoy resource accounting

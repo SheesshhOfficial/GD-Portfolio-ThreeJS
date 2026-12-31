@@ -173,29 +173,27 @@ export const TransformStoryboardSvg: React.FC = () => {
         <rect x="0" y="0" width="295" height="268" rx="4" fill="rgba(15, 23, 42, 0.7)" stroke="#1e293b" />
         <rect x="0" y="0" width="295" height="24" rx="4 4 0 0" fill="#0369a1" />
         <text x="10" y="16" fill="#f8fafc" fontSize="10" fontWeight="700" fontFamily="sans-serif">
-          HOST VIEW: PROP POV (SphereTraceSingle)
+          PLAYER INPUT AND SERVER CHECK
         </text>
 
-        {/* Reticle & Trace Visual */}
-        <circle cx="147" cy="90" r="32" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 2" fill="none" />
-        <circle cx="147" cy="90" r="4" fill="#38bdf8" />
-        <line x1="147" y1="58" x2="147" y2="122" stroke="#38bdf8" strokeWidth="1" />
-        <line x1="115" y1="90" x2="179" y2="90" stroke="#38bdf8" strokeWidth="1" />
+        {/* Input signal, not an aim reticle or a measured trace path. */}
+        <rect x="62" y="72" width="171" height="42" rx="5" fill="#0b2941" stroke="#38bdf8" />
+        <text x="147" y="97" textAnchor="middle" fill="#cbeeff" fontSize="10" fontFamily="monospace">INPUT → SERVER</text>
 
         <text x="12" y="145" fill="#f8fafc" fontSize="9.5" fontWeight="600" fontFamily="sans-serif">
-          1. SphereTraceSingle on Interaction Channel
+          1. Input calls ChangePropOnServer
         </text>
         <text x="12" y="162" fill="#94a3b8" fontSize="8.5" fontFamily="sans-serif">
-          • Hits StaticMeshActor -&gt; Cast To SMActor
+          • Server checks uses, then traces for a mesh
         </text>
         <text x="12" y="177" fill="#94a3b8" fontSize="8.5" fontFamily="sans-serif">
-          • ChangePropOnServer reliable RPC dispatched
+          • Allow-listed mesh or Prop tag; reject current mesh
         </text>
         <text x="12" y="192" fill="#94a3b8" fontSize="8.5" fontFamily="sans-serif">
-          • PropChangesLeft decrements (Max: 10)
+          • After multicast, server spends a use
         </text>
         <text x="12" y="207" fill="#38bdf8" fontSize="8.5" fontFamily="sans-serif">
-          • IA_RotationLock: bUseControllerRotationYaw=false (orbit capture pending)
+          • Keep target acquisition distinct from camera controls
         </text>
 
         <rect x="10" y="222" width="275" height="36" rx="4" fill="rgba(2, 132, 199, 0.15)" stroke="rgba(2, 132, 199, 0.4)" />
@@ -203,7 +201,7 @@ export const TransformStoryboardSvg: React.FC = () => {
           VERIFIED: BP_propChar Graph
         </text>
         <text x="18" y="250" fill="#94a3b8" fontSize="8" fontFamily="monospace">
-          bUseControllerRotationYaw = false
+          Server trace order shown above
         </text>
       </g>
 
@@ -220,13 +218,13 @@ export const TransformStoryboardSvg: React.FC = () => {
         <rect x="118" y="118" width="58" height="6" rx="2" fill="#d97706" />
         {/* Floor Line */}
         <line x1="90" y1="124" x2="204" y2="124" stroke="#10b981" strokeWidth="2" />
-        <text x="210" y="127" fill="#10b981" fontSize="8" fontWeight="600" fontFamily="monospace">Z=0 Offset</text>
+        <text x="210" y="127" fill="#10b981" fontSize="8" fontWeight="600" fontFamily="monospace">Placement</text>
 
         <text x="12" y="145" fill="#f8fafc" fontSize="9.5" fontWeight="600" fontFamily="sans-serif">
           2. Multicast Replication &amp; Grounding
         </text>
         <text x="12" y="162" fill="#94a3b8" fontSize="8.5" fontFamily="sans-serif">
-          • UpdateMeshMulticast triggers across all clients
+          • UpdateMeshMulticast sends the approved mesh
         </text>
         <text x="12" y="177" fill="#94a3b8" fontSize="8.5" fontFamily="sans-serif">
           • SetStaticMesh updates PropMesh component
@@ -235,7 +233,7 @@ export const TransformStoryboardSvg: React.FC = () => {
           • MeshWithFAlsePivot array check
         </text>
         <text x="12" y="207" fill="#f59e0b" fontSize="8.5" fontFamily="sans-serif">
-          • K2_SetRelativeLocation offsets floating origin
+          • Fixed relative offsets exist; grounding untested
         </text>
 
         <rect x="10" y="222" width="275" height="36" rx="4" fill="rgba(16, 185, 129, 0.15)" stroke="rgba(16, 185, 129, 0.4)" />

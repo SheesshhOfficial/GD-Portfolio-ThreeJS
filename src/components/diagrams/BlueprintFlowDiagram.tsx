@@ -57,7 +57,7 @@ export const BlueprintFlowDiagram: React.FC = () => {
           <path d="M 0 6 Q 0 0, 6 0 L 164 0 Q 170 0, 170 6 L 170 28 L 0 28 Z" fill="#0284c7" />
           <text x="10" y="19" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="monospace">IA_ChangeProp</text>
           <text x="10" y="46" fill="#94a3b8" fontSize="9" fontFamily="sans-serif">Input: Enhanced Action</text>
-          <text x="10" y="62" fill="#38bdf8" fontSize="9" fontFamily="sans-serif">Trigger: Pressed (E)</text>
+          <text x="10" y="62" fill="#38bdf8" fontSize="9" fontFamily="sans-serif">Trigger: Triggered</text>
           <circle cx="160" cy="55" r="4.5" fill="#38bdf8" />
           <rect x="10" y="86" width="130" height="15" rx="3" fill="rgba(56, 189, 248, 0.15)" />
           <text x="15" y="97" fill="#7dd3fc" fontSize="8" fontWeight="600" fontFamily="monospace">VERIFIED_IMPL</text>
@@ -70,7 +70,7 @@ export const BlueprintFlowDiagram: React.FC = () => {
           <text x="10" y="19" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="monospace">ChangePropOnServer</text>
           <circle cx="8" cy="55" r="4.5" fill="#38bdf8" />
           <text x="18" y="58" fill="#94a3b8" fontSize="9" fontFamily="sans-serif">Reliable Server RPC</text>
-          <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">PropChangesLeft &gt; 0</text>
+          <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">Server: uses left &gt; 0</text>
           <circle cx="170" cy="55" r="4.5" fill="#38bdf8" />
           <rect x="10" y="86" width="140" height="15" rx="3" fill="rgba(56, 189, 248, 0.15)" />
           <text x="15" y="97" fill="#7dd3fc" fontSize="8" fontWeight="600" fontFamily="monospace">VERIFIED_IMPL (Max=10)</text>
@@ -82,8 +82,8 @@ export const BlueprintFlowDiagram: React.FC = () => {
           <path d="M 0 6 Q 0 0, 6 0 L 189 0 Q 195 0, 195 6 L 195 28 L 0 28 Z" fill="#0d9488" />
           <text x="10" y="19" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="monospace">SphereTraceSingle</text>
           <circle cx="8" cy="55" r="4.5" fill="#38bdf8" />
-          <text x="18" y="58" fill="#94a3b8" fontSize="9" fontFamily="sans-serif">Channel: Interaction</text>
-          <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">Hit: StaticMeshActor</text>
+          <text x="18" y="58" fill="#94a3b8" fontSize="9" fontFamily="sans-serif">Server-side sphere trace</text>
+          <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">Hit then cast to StaticMeshActor</text>
           <circle cx="185" cy="55" r="4.5" fill="#38bdf8" />
           <rect x="10" y="86" width="150" height="15" rx="3" fill="rgba(56, 189, 248, 0.15)" />
           <text x="15" y="97" fill="#7dd3fc" fontSize="8" fontWeight="600" fontFamily="monospace">VERIFIED_IMPL (Cast SMA)</text>
@@ -93,10 +93,10 @@ export const BlueprintFlowDiagram: React.FC = () => {
         <g transform="translate(745, 40)" filter="url(#shadow)">
           <rect width="185" height="120" rx="6" fill="#151d2a" stroke="#334155" strokeWidth="1.5" />
           <path d="M 0 6 Q 0 0, 6 0 L 179 0 Q 185 0, 185 6 L 185 28 L 0 28 Z" fill="#7c3aed" />
-          <text x="10" y="19" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="monospace">PropAllowedMesh</text>
+          <text x="10" y="19" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="monospace">Target eligibility</text>
           <circle cx="8" cy="55" r="4.5" fill="#38bdf8" />
-          <text x="18" y="58" fill="#94a3b8" fontSize="9" fontFamily="sans-serif">Array_Contains Check</text>
-          <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">Branch: True / Valid</text>
+          <text x="18" y="58" fill="#94a3b8" fontSize="9" fontFamily="sans-serif">Allow-listed mesh OR Prop tag</text>
+          <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">Reject same selected mesh</text>
           <circle cx="105" cy="115" r="4.5" fill="#10b981" />
           <rect x="10" y="94" width="140" height="15" rx="3" fill="rgba(56, 189, 248, 0.15)" />
           <text x="15" y="105" fill="#7dd3fc" fontSize="8" fontWeight="600" fontFamily="monospace">VERIFIED_IMPL</text>
@@ -108,7 +108,7 @@ export const BlueprintFlowDiagram: React.FC = () => {
           <path d="M 0 6 Q 0 0, 6 0 L 204 0 Q 210 0, 210 6 L 210 28 L 0 28 Z" fill="#059669" />
           <text x="10" y="19" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="monospace">UpdateMeshMulticast</text>
           <circle cx="8" cy="55" r="4.5" fill="#10b981" />
-          <text x="18" y="58" fill="#94a3b8" fontSize="9" fontFamily="sans-serif">Multicast RPC (All Clients)</text>
+          <text x="18" y="58" fill="#94a3b8" fontSize="9" fontFamily="sans-serif">Server and relevant clients</text>
           <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">Param: NewMesh (StaticMesh)</text>
           <circle cx="200" cy="55" r="4.5" fill="#10b981" />
           <rect x="10" y="86" width="150" height="15" rx="3" fill="rgba(56, 189, 248, 0.15)" />
@@ -122,7 +122,7 @@ export const BlueprintFlowDiagram: React.FC = () => {
           <text x="10" y="19" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="monospace">SetStaticMesh</text>
           <circle cx="8" cy="55" r="4.5" fill="#10b981" />
           <text x="18" y="58" fill="#94a3b8" fontSize="9" fontFamily="sans-serif">Target: PropMesh Component</text>
-          <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">New Mesh: Assigned</text>
+          <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">Assign approved mesh</text>
           <circle cx="190" cy="55" r="4.5" fill="#f59e0b" />
           <rect x="10" y="86" width="140" height="15" rx="3" fill="rgba(56, 189, 248, 0.15)" />
           <text x="15" y="97" fill="#7dd3fc" fontSize="8" fontWeight="600" fontFamily="monospace">VERIFIED_IMPL</text>
@@ -137,7 +137,7 @@ export const BlueprintFlowDiagram: React.FC = () => {
           <text x="18" y="58" fill="#fef3c7" fontSize="9" fontFamily="sans-serif">Check Array &amp; Apply Offset</text>
           <text x="18" y="74" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">K2_SetRelativeLocation</text>
           <rect x="10" y="86" width="170" height="15" rx="3" fill="rgba(245, 158, 11, 0.2)" />
-          <text x="15" y="97" fill="#fde68a" fontSize="8" fontWeight="600" fontFamily="monospace">VERIFIED_IMPL (Ground Offset)</text>
+          <text x="15" y="97" fill="#fde68a" fontSize="8" fontWeight="600" fontFamily="monospace">FIXED OFFSETS IN GRAPH</text>
         </g>
 
         {/* ================= NODE 8: Camera Decoupling (Parallel) ================= */}
@@ -145,7 +145,7 @@ export const BlueprintFlowDiagram: React.FC = () => {
           <rect width="360" height="75" rx="6" fill="#151d2a" stroke="#e11d48" strokeWidth="1.2" />
           <path d="M 0 6 Q 0 0, 6 0 L 354 0 Q 360 0, 360 6 L 360 24 L 0 24 Z" fill="#be123c" />
           <text x="10" y="16" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="monospace">IA_RotationLock (Yaw Decoupling)</text>
-          <text x="10" y="42" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">bUseControllerRotationYaw = false toggle configured; runtime orbit capture pending</text>
+          <text x="10" y="42" fill="#cbd5e1" fontSize="9" fontFamily="sans-serif">Yaw flag switches true or false; orbit was not tested</text>
           <rect x="10" y="53" width="140" height="15" rx="3" fill="rgba(244, 63, 94, 0.15)" />
           <text x="15" y="64" fill="#fda4af" fontSize="8" fontWeight="600" fontFamily="monospace">VERIFIED_IMPL</text>
         </g>

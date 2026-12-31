@@ -22,7 +22,7 @@ export const EXHIBIT_TRANSFORM: ExhibitData = {
   engine: 'Unreal Engine 5',
   tools: ['Blueprints', 'Enhanced Input', 'Unreal RPCs'],
   summary:
-    'Two local players saw the same cone-to-crate swap, and the disguise counter dropped from 10 to 9. The inspected Blueprint routes the target through a server request and multicasts the approved mesh change.',
+    'Two local players saw the same cone-to-crate swap, and the disguise counter dropped from 10 to 9. The inspected Blueprint lets the server find and validate the target, then multicasts the approved mesh.',
   mediaPlaceholders: [
     {
       id: 'PH-OVERVIEW',
@@ -43,21 +43,21 @@ export const EXHIBIT_TRANSFORM: ExhibitData = {
   ],
   steps: [
     {
-      title: 'Step 1: Input & Interaction Trace',
-      tag: 'Client Initiated',
-      desc: 'Enhanced Input Action IA_ChangeProp triggers SphereTraceSingle on the interaction trace channel to detect environmental static mesh actors.',
-      codeSnippet: 'IA_ChangeProp -> SphereTraceSingle(ECC_Interaction) -> Cast To StaticMeshActor',
+      title: 'Step 1: Input calls the server',
+      tag: 'Client initiated',
+      desc: 'Enhanced Input triggers ChangePropOnServer on the owning player. The request has no mesh or target argument.',
+      codeSnippet: 'IA_ChangeProp.Triggered -> ChangePropOnServer()',
     },
     {
-      title: 'Step 2: Server RPC & Resource Validation',
-      tag: 'Server RPC Execution',
-      desc: 'Client invokes reliable Server RPC ChangePropOnServer. The server queries PropChangesLeft bounded by MaxPropChanges = 10 and validates the targeted static mesh against PropAllowedMesh using Array_Contains.',
-      codeSnippet: 'ChangePropOnServer(Reliable) -> Check(PropChangesLeft > 0) -> Array_Contains(PropAllowedMesh)',
+      title: 'Step 2: The server finds and validates the target',
+      tag: 'Server authority',
+      desc: 'The server checks that the player has uses left before tracing for a target. The candidate must have an allow-listed mesh or the actor tag Prop. The graph also rejects reapplying the current mesh.',
+      codeSnippet: 'PropChangesLeft > 0 -> SphereTraceSingle -> eligible mesh or Prop tag -> different mesh',
     },
     {
       title: 'Step 3: Multicast Replication & Mesh Swap',
       tag: 'Multicast Event',
-      desc: 'After the inspected server-side checks pass, the server broadcasts UpdateMeshMulticast passing the new StaticMesh reference. Client proxies receive the event and call SetStaticMesh on their replicated PropMesh component.',
+      desc: 'After the inspected server-side checks pass, the server broadcasts UpdateMeshMulticast passing the new StaticMesh reference. The multicast applies the new StaticMesh on the server and relevant clients. After dispatch, the server decrements PropChangesLeft and restores the decoy allowance to its maximum.',
       codeSnippet: 'UpdateMeshMulticast(NetMulticast) -> PropMesh->SetStaticMesh(NewMesh)',
     },
     {
@@ -69,13 +69,13 @@ export const EXHIBIT_TRANSFORM: ExhibitData = {
     {
       title: 'Step 5: Camera Decoupling & Free Look',
       tag: 'Pawn Control',
-      desc: 'EnhancedInputAction IA_RotationLock toggles bUseControllerRotationYaw to false, decoupling controller yaw from actor rotation. Resulting runtime 360° camera orbit behavior remains capture pending.',
-      codeSnippet: 'IA_RotationLock -> Set bUseControllerRotationYaw = false (Yaw Decoupled; Orbit Capture Pending)',
+      desc: 'Separate from the disguise path, IA_RotationLock switches bUseControllerRotationYaw between true and false. The disguise test did not verify camera orbit behavior.',
+      codeSnippet: 'IA_RotationLock -> bUseControllerRotationYaw true or false',
     },
   ],
   boundaryTitle: 'What the local check established',
   boundaryDescription:
-    'The crate swap and remaining-use count matched in the local check. Mesh-specific offsets are present in the Blueprint; placement on uneven surfaces, dynamic capsule resizing, collision validation and separate-PC play were not tested.',
+    'The crate swap and remaining-use count matched in the local check. Mesh-specific offsets are present in the Blueprint; the tag fallback, repeated-mesh rejection, grounding, collision and separate-PC play were not tested.',
   provenanceNote:
     'The Blueprint uses existing environment, prop and audio assets. Credits for the environment, prop meshes and audio are not documented here.',
   authorshipStatus: 'Ashish lists the server RPC for disguise changes as his contribution. The claim refers to gameplay logic, not authorship of the displayed assets.',
@@ -318,21 +318,21 @@ export const EXHIBIT_LIFECYCLE: ExhibitData = {
     },
     {
       title: 'Step 2: Match Preparation Countdown',
-      tag: 'Replicated State',
-      desc: 'Server initiates round countdown timer, immobilizing hunters while props disperse and select disguise static meshes.',
-      codeSnippet: 'StartPrepTimer -> PropDispersalPhase -> FreezeSeekerMovement()',
+      tag: 'Server then client',
+      desc: 'The server starts match preparation. The inspected controller graph forwards the countdown to StartCountdownOnClient; the two-run recording checks timing, not every HUD update.',
+      codeSnippet: 'Server starts preparation -> StartCountdownOnClient'
     },
     {
       title: 'Step 3: UMG Main HUD Synchronization',
       tag: 'Client UI',
-      desc: 'BP_ThirdPersonPlayerController initializes UW_MainHUD, binding replicated alive prop counts, timer strings, and team icons.',
-      codeSnippet: 'CreateWidget(UW_MainHUD) -> Bind(AlivePropCount, RemainingTime, TeamAssignment)',
+      desc: 'The player controller holds a UW_MainHUD reference. Client notifications in the inspected graphs are distinct from widget bindings; the recording does not verify all live HUD values.',
+      codeSnippet: 'BP_ThirdPersonPlayerController -> UW_MainHUD reference'
     },
     {
       title: 'Step 4: Kill Feed Notification Replication',
-      tag: 'Multicast UI Event',
-      desc: 'Prop eliminations broadcast notifications across player controllers, dynamically instantiating WBP_KillFeedItem widgets in HUD scroll boxes.',
-      codeSnippet: 'BroadcastElimination -> Controller->AddKillFeedItem(EliminatedPlayer, HunterName)',
+      tag: 'Client HUD notification',
+      desc: 'The GameMode calls Client_ShowKillMessage on player controllers. The receiving controller forwards it to AddKillMessage. The clip does not show the kill feed.',
+      codeSnippet: 'GameMode -> Client_ShowKillMessage -> AddKillMessage'
     },
     {
       title: 'Step 5: End-of-Round Victory Resolution',
@@ -343,7 +343,7 @@ export const EXHIBIT_LIFECYCLE: ExhibitData = {
   ],
   boundaryTitle: 'Two local checks, not a complete match recording',
   boundaryDescription:
-    'Role assignment and a timer reset were observed in separate two-peer runs. The recording does not verify a winner screen, kill feed, complete HUD flow or online matchmaking.',
+    'Role assignment and a timer reset were observed in separate two-peer runs. The recording does not verify a winner screen, kill feed, complete HUD flow or online matchmaking. The Blueprint inspection shows Client_ShowKillMessage calling AddKillMessage; that is source evidence only.',
   provenanceNote:
     'GameMode and UMG Blueprints are part of the project. HUD textures and icons are not presented as original work.',
   authorshipStatus: 'Ashish lists round outcome rules, role indicators and in-match HUD work as his contributions. The footage verifies the narrower checks described above.',

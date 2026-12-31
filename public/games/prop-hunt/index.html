@@ -112,16 +112,16 @@
 <h3 id="replication-title">How a disguise reaches both players</h3>
 <p>A written summary of the inspected Blueprint flow, not a graph screenshot.</p>
 <ol class="flow">
-<li><span>01 / CLIENT</span><h4>Request a prop</h4><p>The input traces for a target and calls <code>ChangePropOnServer</code>.</p></li>
-<li><span>02 / SERVER</span><h4>Check the change</h4><p>The server checks the remaining changes and whether the target mesh is allowed.</p></li>
-<li><span>03 / CLIENTS</span><h4>Apply the selected mesh</h4><p><code>UpdateMeshMulticast</code> tells connected views to apply the selected mesh.</p></li>
+<li><span>01 / CLIENT</span><h4>Request a disguise</h4><p><code>IA_ChangeProp</code> calls <code>ChangePropOnServer</code> without sending a mesh.</p></li>
+<li><span>02 / SERVER</span><h4>Find and validate the target</h4><p>The server checks remaining uses, traces for the target, accepts an allow-listed mesh or an actor tagged <code>Prop</code>, and rejects a repeat of the current mesh.</p></li>
+<li><span>03 / MULTICAST</span><h4>Apply the new mesh</h4><p><code>UpdateMeshMulticast</code> sends the approved mesh for the server and relevant clients to apply.</p></li>
 </ol>
-<p>The same-PC crate test verified that both views agreed. It did not verify separate-PC play or every mesh and collision case. <a class="media-file" href="/projects/prop-disguise/">Read the detailed disguise breakdown</a></p>
+<p>In the same-PC crate test, both views agreed and the counter moved from 10 to 9. That run did not test the tag fallback, the same-mesh guard, ground alignment, or separate-PC play. <a class="media-file" href="/projects/prop-disguise/">Read the detailed disguise breakdown</a></p>
 </section>
 <p class="credit-note">The environment, prop meshes, HUD art, and audio cues are not presented as original assets. Individual implementation credit for the other showcased systems isn’t specified here.</p>
 </section>
 <section class="block evidence" id="evidence" tabindex="-1" aria-labelledby="evidence-title">
-<div><p class="eyebrow">05 / Build and evidence</p><h2 id="evidence-title">What’s verified</h2><p>The game’s source and notes are public. No downloadable build is linked here.</p><a class="primary" href="https://github.com/SheesshhOfficial/PropHuntUnrealEngine">View source and technical notes</a></div>
+<div><p class="eyebrow">05 / Build and evidence</p><h2 id="evidence-title">What’s verified</h2><p>The public repository contains C++ helpers and technical notes. It does not include the Blueprint assets or maps needed to open and play the game.</p><a class="primary" href="https://github.com/SheesshhOfficial/PropHuntUnrealEngine">View C++ samples and technical notes</a></div>
 <dl><dt>Observed</dt><dd>Same-PC disguise and decoy checks; separate captures for role assignment and firing effects; isolated costume and audio views. Timeout reset values come from runtime logs.</dd><dt>Not verified</dt><dd>Separate-PC play, live matchmaking, a full winner-to-rematch run, and damage replication.</dd><dt>Engine</dt><dd>The public project descriptor lists Unreal 5.7. Portfolio footage was recorded in Unreal 5.9.</dd></dl>
 </section>
 </main>

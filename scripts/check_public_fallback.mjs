@@ -115,8 +115,14 @@ for (const section of ['group-1', 'group-2', 'group-3']) {
   assert(work.includes(`href="#${section}"`) && work.includes(`id="${section}"`), `Missing text index jump target: ${section}`);
 }
 
+const disguiseCase = read('projects/prop-disguise/index.html');
+assert(disguiseCase.includes('The request has no mesh or target argument.'));
+assert(disguiseCase.includes('The server checks that the player has uses left before tracing for a target.'));
+assert(disguiseCase.includes('allow-listed mesh or the actor tag Prop'));
+assert(disguiseCase.includes('After dispatch, the server decrements PropChangesLeft'));
 const boundaryExamples = {
-  'prop-disguise': ['the same cone-to-crate swap', 'Mesh-specific offsets are present in the Blueprint', 'Credits for the environment, prop meshes and audio are not documented here'],
+  'prop-disguise': ['the same cone-to-crate swap', 'server find and validate the target', 'Mesh-specific offsets are present in the Blueprint', 'Credits for the environment, prop meshes and audio are not documented here'],
+  'round-lifecycle': ['Client_ShowKillMessage', 'AddKillMessage', 'does not verify a winner screen, kill feed'],
   'undead-overtime': ['Ashish’s documented gameplay work covers host-owned mission progression', 'revision a063050', 'does not establish separate-PC LAN', 'temporary prototype assets'],
   'nipun-tarang': ['Flying Math', 'Shabd Machine', 'Ashish Ranjan contributed Unity gameplay programming', 'Client source, artwork, recordings, and builds are not included'],
   'procedural-dungeons': ['42 room transforms in one layout and 43 in another', 'does not certify overlap-free layouts'],
