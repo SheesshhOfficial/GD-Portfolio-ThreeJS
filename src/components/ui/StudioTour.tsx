@@ -27,19 +27,23 @@ export default function StudioTour({ blocked = false }: { blocked?: boolean }) {
   const { state, dispatch } = usePortfolio();
   const closeButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(true);
+  const returnTarget = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const current = document.activeElement;
-    const original = current instanceof HTMLElement && current !== document.body && current !== document.documentElement ? current : null;
+    if (current instanceof HTMLElement && current !== document.body && current !== document.documentElement && !current.closest('.arcade-tour')) {
+      returnTarget.current = current;
+    }
     closeButton.current?.focus();
     return () => {
       if (!restoreFocus.current) return;
       requestAnimationFrame(() => {
-        if (document.activeElement !== document.body) return;
+        if (document.activeElement !== document.body && document.activeElement !== document.documentElement) return;
+        const original = returnTarget.current;
         if (original?.isConnected && original.getClientRects().length > 0) {
           original.focus();
         } else {
-          document.getElementById('arcade-start-tour')?.focus();
+          (document.getElementById('arcade-start-tour') || document.getElementById('view-mode-toggle-btn'))?.focus();
         }
       });
     };

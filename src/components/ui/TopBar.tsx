@@ -51,29 +51,30 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
         <button
           id="view-mode-toggle-btn"
           type="button"
-          className={`${styles.button} ${styles.modeButton} ${!state.webglSupported ? styles.disabledButton : ''}`}
-          disabled={!state.webglSupported}
+          className={`${styles.button} ${styles.modeButton}`}
           onClick={() => {
-            if (!state.webglSupported) return;
+            if (!state.webglSupported) {
+              dispatch({ type: 'SET_TOUR_STEP', payload: 0 });
+              return;
+            }
             dispatch({
               type: 'SET_VIEW_MODE',
               payload: state.viewMode === '3d' ? '2d' : '3d',
             });
           }}
-          aria-disabled={!state.webglSupported}
-          title={!state.webglSupported ? '3D Studio unavailable (WebGL 2.0 unsupported in this environment)' : `Switch to ${state.viewMode === '3d' ? '2D Gallery' : '3D Studio'} view`}
-          aria-label={!state.webglSupported ? '3D Studio unavailable: WebGL 2.0 is not supported in this browser' : `Switch to ${state.viewMode === '3d' ? '2D Gallery' : '3D Studio'} view`}
+          title={!state.webglSupported ? 'Open the text Arcade tour (no 3D required)' : `Switch to ${state.viewMode === '3d' ? '2D Gallery' : '3D Studio'} view`}
+          aria-label={!state.webglSupported ? 'Open text Arcade tour' : `Switch to ${state.viewMode === '3d' ? '2D Gallery' : '3D Studio'} view`}
         >
           <span className={styles.btnLabel}>
             {!state.webglSupported
-              ? 'View: 2D (3D Unavailable)'
+              ? 'Text Arcade'
               : state.viewMode === '3d'
               ? 'Gallery view'
               : 'Arcade view'}
           </span>
           <span className={styles.btnLabelShort}>
             {!state.webglSupported
-              ? '2D Only'
+              ? 'Arcade'
               : state.viewMode === '3d'
               ? 'Gallery'
               : 'Arcade'}

@@ -126,12 +126,17 @@ function portfolioReducer(state: PortfolioState, action: PortfolioAction): Portf
         isReducedMotion: action.payload,
         isEntranceActive: action.payload ? false : state.isEntranceActive,
       };
-    case 'SET_WEBGL_SUPPORTED':
+    case 'SET_WEBGL_SUPPORTED': {
+      const openTextTour = !action.payload && state.viewMode === '3d' && !state.activeExhibitId;
+      const tourStep = openTextTour ? state.tourStep ?? 0 : state.tourStep;
       return {
         ...state,
         webglSupported: action.payload,
         viewMode: action.payload ? state.viewMode : '2d',
+        tourStep,
+        cameraFocus: openTextTour ? stationForTourStep(tourStep) : state.cameraFocus,
       };
+    }
     case 'SET_CAMERA_FOCUS':
       return {
         ...state,
