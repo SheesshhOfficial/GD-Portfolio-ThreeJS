@@ -37,6 +37,15 @@ assert.deepEqual([...showcase.matchAll(/<meta name="robots" content="([^"]+)"/g)
 assert.ok(showcase.includes(`rel="canonical" href="${status.canonicalOrigin}${propHuntGamePath}"`));
 assert.ok(showcase.includes(`name="twitter:image" content="${status.canonicalOrigin}${propHuntGamePath}prop-hunt-trailer.webp"`));
 assert.ok(!showcase.includes('GAME_LAUNCH_METADATA_START'));
+const disguisePairPath = `${propHuntGamePath}prop-disguise-before-after.webp`;
+const disguisePair = readFileSync(output + disguisePairPath);
+assert.ok(disguisePair.length >= 20 && disguisePair.length < 40 * 1024, 'Expected a lightweight Prop Hunt image.');
+assert.equal(disguisePair.toString('ascii',0,4), 'RIFF');
+assert.equal(disguisePair.toString('ascii',8,12), 'WEBP');
+assert.equal(disguisePair.readUInt32LE(4) + 8, disguisePair.length, 'Prop Hunt WebP data is corrupt.');
+assert.deepEqual(disguisePair, readFileSync('public' + disguisePairPath), 'Prop Hunt image differs from its source asset.');
+assert.ok(showcase.includes(`src="${disguisePairPath}"`), 'Missing Prop Hunt native before/after image.');
+
 for(const game of gameShowcaseRoutes){
   const page=readFileSync(`${output}${game.path}index.html`,'utf8');
   assert.deepEqual([...page.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),[robotMode]);
