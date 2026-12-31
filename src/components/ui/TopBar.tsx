@@ -20,6 +20,10 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
     onPanelOpenChange(false);
     requestAnimationFrame(() => trigger.current?.focus());
   }, [onPanelOpenChange]);
+  const openStudy = (id: string) => {
+    dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: id, returnFocus: trigger.current });
+    closePanel();
+  };
   usePendingDialogCancel(panel !== null, 'studio-panel-title', closePanel);
 
   return (
@@ -85,7 +89,7 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
 
       </nav>
       <Suspense fallback={panel ? <PendingDialog title={panel === 'about' ? 'Opening About…' : panel === 'services' ? 'Opening Services…' : 'Opening Settings…'} onCancel={closePanel} /> : null}>
-        {panel && <StudioPanel mode={panel} onClose={closePanel} />}
+        {panel && <StudioPanel mode={panel} onClose={closePanel} onOpenStudy={openStudy} />}
       </Suspense>
     </header>
   );

@@ -24,7 +24,7 @@ export type PortfolioAction =
   | { type: 'SET_QUALITY'; payload: QualityMode }
   | { type: 'SET_MOTION_PAUSED'; payload: boolean }
   | { type: 'SET_VIEW_MODE'; payload: ViewMode }
-  | { type: 'SET_ACTIVE_EXHIBIT'; payload: string | null }
+  | { type: 'SET_ACTIVE_EXHIBIT'; payload: string | null; returnFocus?: HTMLElement | null }
   | { type: 'TOGGLE_DIRECT_MENU' }
   | { type: 'SET_DIRECT_MENU'; payload: boolean }
   | { type: 'SET_REDUCED_MOTION'; payload: boolean }

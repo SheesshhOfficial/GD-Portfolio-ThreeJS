@@ -193,9 +193,9 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
         // case (even after following Related cases) can resume the cabinet.
         const origin=document.activeElement;
         window.history.replaceState({...window.history.state,portfolioTourReturn:state.tourStep},'',window.location.href);
-        projectReturnFocus=state.isDirectMenuOpen
+        projectReturnFocus=action.returnFocus ?? (state.isDirectMenuOpen
           ? document.getElementById('direct-portfolio-btn')
-          : origin instanceof HTMLElement&&origin!==document.body&&!origin.closest('[role="dialog"]') ? origin : null;
+          : origin instanceof HTMLElement&&origin!==document.body&&!origin.closest('[role="dialog"]') ? origin : null);
       }
       url.pathname=projectPath(action.payload);
       url.hash='';

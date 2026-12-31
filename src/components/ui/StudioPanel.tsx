@@ -2,10 +2,11 @@ import { PortfolioIcon } from './PortfolioIcon';
 import { useEffect, useRef, useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { portfolioEmail, portfolioEmailLink, portfolioLinkedIn } from '../../data/contact';
+import { projectPath } from '../../data/projectRoutes';
 import './StudioPanel.css';
 
-type Props = { mode: 'about' | 'services' | 'settings'; onClose: () => void };
-export default function StudioPanel({mode,onClose}: Props) {
+type Props = { mode: 'about' | 'services' | 'settings'; onClose: () => void; onOpenStudy: (id: string) => void };
+export default function StudioPanel({mode,onClose,onOpenStudy}: Props) {
   const {state,dispatch} = usePortfolio();
   const panel = useRef<HTMLDivElement>(null);
   const [metrics,setMetrics] = useState({fps:'—',calls:'—',triangles:'—',mode:'Waiting for scene'});
@@ -43,7 +44,11 @@ export default function StudioPanel({mode,onClose}: Props) {
         <p className="panel-lead">Have a game idea, a mechanic to explore, or a pipeline problem? Let’s discuss a focused first step.</p>
         <div className="service-list">
           <article><span>01 / PROTOTYPING</span><h3>Unreal gameplay prototypes</h3><p>Discuss a small interaction, a mechanic, or a greybox gameplay loop.</p><dl><dt>Possible scope</dt><dd>Inputs, interaction rules, and a playable test scene.</dd><dt>Possible handover</dt><dd>A scoped prototype and notes explaining setup and limitations.</dd></dl></article>
-          <article><span>02 / GAMEPLAY LOGIC</span><h3>Blueprint system work</h3><p>Discuss readable logic for gameplay interactions, combat flow, or round state.</p><dl><dt>Possible scope</dt><dd>A defined system, its edge cases, and an agreed test checklist.</dd><dt>Possible handover</dt><dd>Blueprint overview, integration notes, and an explanation of tradeoffs.</dd></dl><button onClick={()=>{dispatch({type:'SET_ACTIVE_EXHIBIT',payload:'EX-PH-COMBAT'});onClose();}}>See the inspected combat study <PortfolioIcon /></button></article>
+          <article><span>02 / GAMEPLAY LOGIC</span><h3>Blueprint system work</h3><p>Discuss readable logic for gameplay interactions, combat flow, or round state.</p><dl><dt>Possible scope</dt><dd>A defined system, its edge cases, and an agreed test checklist.</dd><dt>Possible handover</dt><dd>Blueprint overview, integration notes, and an explanation of tradeoffs.</dd></dl><a className="service-case-link" href={projectPath('EX-PH-COMBAT')} onClick={event=>{
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onOpenStudy('EX-PH-COMBAT');
+        }}>See the Hunter firing study <PortfolioIcon /></a></article>
           <article><span>03 / VISUAL WORKFLOWS</span><h3>Technical art & asset integration</h3><p>Discuss a Blender-to-Unreal workflow, character asset setup, or material integration.</p><dl><dt>Possible scope</dt><dd>A small workflow review or asset integration task.</dd><dt>Possible handover</dt><dd>Setup notes and an agreed asset validation checklist.</dd></dl><a className="service-case-link" href="/work/#group-2">Browse technical art studies <PortfolioIcon /></a></article>
         </div>
         <p className="service-boundary">These are enquiry areas and possible deliverables, not claims of completed client engagements. Final scope, availability, authorship examples and delivery terms will be agreed after reviewing your brief.</p>

@@ -44,6 +44,18 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         page.keyboard.press("Escape")
         expect(trigger).to_be_focused()
 
+        services = page.get_by_role("button", name="Services", exact=True)
+        services.focus()
+        page.keyboard.press("Enter")
+        service_case = page.get_by_role("dialog").get_by_role("link", name="See the Hunter firing study")
+        expect(service_case).to_have_attribute("href", "/projects/hunter-combat/")
+        service_case.focus()
+        page.keyboard.press("Enter")
+        expect(page.get_by_role("dialog")).to_contain_text("Hunter")
+        page.wait_for_url("**/projects/hunter-combat/**")
+        page.keyboard.press("Escape")
+        expect(services).to_be_focused()
+
         search = page.get_by_role("searchbox", name="Find a project or skill")
         search.fill("prop-disguise")
         expect(page.get_by_role("status").filter(has_text="1 breakdown")).to_be_visible()
