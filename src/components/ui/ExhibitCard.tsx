@@ -51,9 +51,9 @@ export function ExhibitCard(){
  const url=new URL(projectPath(exhibit.id),window.location.origin).href;
  const copy=async()=>{try{await navigator.clipboard.writeText(url);setShareStatus('Technical breakdown link copied.');}catch{setShareStatus('Copy the project address below.');}};
  const index=ALL_EXHIBITS.findIndex(item=>item.id===exhibit.id),next=ALL_EXHIBITS[(index+1)%ALL_EXHIBITS.length];
- return <aside className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="study-title">
+ return <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="study-title">
   <div ref={card} className={styles.page} inert={state.isBreakdownOpen}>
-   <header className={styles.toolbar}><button onClick={handleClose}>← Back to portfolio</button><span>THE WORK / {exhibit.shortId}</span><button ref={close} onClick={handleClose} aria-label="Close Exhibit Card">✕</button></header>
+   <div className={styles.toolbar}><button onClick={handleClose}>← Back to portfolio</button><span>THE WORK / {exhibit.shortId}</span><button ref={close} onClick={handleClose} aria-label="Close Exhibit Card">✕</button></div>
    <div className={styles.hero}>
     {clip&&!supportingClip
       ? <ProjectVideo key={clip.slug} clip={clip}/>
@@ -74,6 +74,6 @@ export function ExhibitCard(){
    </div>
    <footer className={styles.footer}><button onClick={handleClose}>← All portfolio work</button><button onClick={()=>dispatch({type:'SET_ACTIVE_EXHIBIT',payload:next.id})}>Next study: {next.shortTitle} →</button></footer>
   </div>
- </aside>;
+ </div>;
 }
 export default ExhibitCard;

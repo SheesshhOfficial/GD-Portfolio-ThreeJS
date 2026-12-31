@@ -287,3 +287,5 @@
 .gameShowcases ul {display:flex;flex-wrap:wrap;gap:0 .95rem;list-style:none;padding:0;margin:0;}
 .gameShowcases a {display:inline-flex;align-items:center;min-height:44px;color:#354b2d;text-decoration:underline;text-underline-offset:.2em;}
 .gameShowcases a:focus-visible {outline:2px solid #516840;outline-offset:3px;}
+
+.statPill strong{color:#30462a}

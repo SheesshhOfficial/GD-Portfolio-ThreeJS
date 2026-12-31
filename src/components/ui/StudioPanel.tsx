@@ -37,7 +37,7 @@ export default function StudioPanel({mode,onClose}: Props) {
   },[mode]);
   return <div className="studio-panel-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
     <section ref={panel} role="dialog" aria-modal="true" aria-labelledby="studio-panel-title" className="studio-panel">
-      <header><span className="eyebrow">{mode==='about'?'THE PERSON BEHIND THE WORK':mode==='services'?'LET’S TALK ABOUT YOUR PROJECT':'MAKE YOURSELF COMFORTABLE'}</span><button aria-label="Close panel" onClick={onClose}>×</button></header>
+      <div className="studio-panel-header"><span className="eyebrow">{mode==='about'?'THE PERSON BEHIND THE WORK':mode==='services'?'LET’S TALK ABOUT YOUR PROJECT':'MAKE YOURSELF COMFORTABLE'}</span><button aria-label="Close panel" onClick={onClose}>×</button></div>
       {mode==='services'?<>
         <h2 id="studio-panel-title">From a brief<br />to <em>something playable.</em></h2>
         <p className="panel-lead">Have a game idea, a mechanic to explore, or a pipeline problem? Let’s discuss a focused first step.</p>
