@@ -1,13 +1,14 @@
 import { defineConfig,loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import {launchMetadata} from './build/launchMetadata';
+import {gallerySummary} from './build/gallerySummary';
 
 export default defineConfig(({mode})=>{
 const env=loadEnv(mode,process.cwd(),'');
 const productionHost=process.env.VERCEL_ENV==='production' ? process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined;
 const siteOrigin=process.env.SITE_URL||env.SITE_URL||(productionHost ? `https://${productionHost}` : '');
 return {
-  plugins: [react(),launchMetadata(siteOrigin,(process.env.SITE_INDEXING||env.SITE_INDEXING)==='true')],
+  plugins: [react(),gallerySummary(),launchMetadata(siteOrigin,(process.env.SITE_INDEXING||env.SITE_INDEXING)==='true')],
   server: {
     host: '127.0.0.1',
     port: 5173,

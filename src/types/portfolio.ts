@@ -91,3 +91,7 @@ export interface ExhibitIndexItem {
   evidenceStatus: EvidenceStatus;
   badgeLabel: string;
 }
+
+export type GalleryExhibit = Pick<ExhibitData,
+  'id' | 'title' | 'shortTitle' | 'subtitle' | 'category' | 'engine' | 'tools' | 'pillarId' | 'badgeLabel'
+>;

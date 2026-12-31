@@ -8,7 +8,7 @@ const manifest = JSON.parse(readFileSync(join(dist, '.vite/manifest.json'), 'utf
 const entry = 'index.html';
 const gallery = 'src/components/ui/Static2DView.tsx';
 const studio = 'src/components/3d/CanvasContainer.tsx';
-const budgetKiB = 120;
+const budgetKiB = 110;
 const names = new Set();
 const payloads = new Set();
 const visited = new Set();
@@ -30,7 +30,7 @@ for (const route of [gallery, studio]) {
 }
 includeStaticImports(entry);
 includeStaticImports(gallery);
-for (const name of ['CanvasContainer', 'three-vendor', 'r3f-vendor']) {
+for (const name of ['CanvasContainer', 'three-vendor', 'r3f-vendor', 'exhibits']) {
   assert(!names.has(name), `${name} must not load with the initial Gallery.`);
 }
 const html = readFileSync(join(dist, entry), 'utf8');
@@ -40,4 +40,4 @@ assert(!/\b(?:src|href)=["'][^"']*\/(?:CanvasContainer|three-vendor|r3f-vendor)-
 const bytes = [...payloads].reduce((total, file) => total + gzipSync(readFileSync(join(dist, file))).byteLength, 0);
 const size = (bytes / 1024).toFixed(1);
 assert(bytes <= budgetKiB * 1024, `Initial Gallery JS and CSS: ${size} KiB gzip exceeds ${budgetKiB} KiB.`);
-console.log(`Initial Gallery JS and CSS: ${size} KiB gzip across ${payloads.size} files (budget ${budgetKiB} KiB); Studio stays lazy.`);
+console.log(`Initial Gallery JS and CSS: ${size} KiB gzip across ${payloads.size} files (budget ${budgetKiB} KiB); Studio and the full evidence catalog stay lazy.`);

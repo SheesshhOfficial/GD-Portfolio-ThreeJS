@@ -2,7 +2,7 @@ import { PortfolioIcon } from './PortfolioIcon';
 import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
-import { ALL_EXHIBITS } from '../../data/exhibits';
+import galleryExhibits from 'virtual:portfolio-gallery-index';
 import { featuredProjects } from '../../data/featuredProjects';
 import { portfolioEmailLink, portfolioLinkedIn } from '../../data/contact';
 import { projectForId, projectPath, propHuntGamePath, gameShowcasePath } from '../../data/projectRoutes';
@@ -153,7 +153,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   const search = useRef<HTMLInputElement>(null);
   const clearSearch = () => { setQuery(''); search.current?.focus(); };
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = ALL_EXHIBITS.flatMap(item => {
+  const matches = galleryExhibits.flatMap(item => {
     const route = projectForId(item.id);
     const clip = projectVideoForId(route?.id);
     const text = [route?.slug, route?.title, item.title, item.shortTitle, item.subtitle, item.engine, item.category, clip?.shortCaption, searchKeywords[route?.id ?? ''], ...item.tools].join(' ').toLowerCase();
