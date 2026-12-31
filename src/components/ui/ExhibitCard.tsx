@@ -2,7 +2,7 @@ import { PortfolioIcon } from './PortfolioIcon';
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {usePortfolio,projectHistoryDepth,projectTrigger} from '../../context/PortfolioContext';
 import {ALL_EXHIBITS,EXHIBITS_MAP} from '../../data/exhibits';
-import {projectForId,projectPath,propHuntGamePath,relatedPropHuntProjects} from '../../data/projectRoutes';
+import {projectForId,projectPath,gameShowcasePath,propHuntGamePath,relatedPropHuntProjects} from '../../data/projectRoutes';
 import {OverviewStoryboardSvg,TransformStoryboardSvg} from '../diagrams/MediaStoryboardDiagrams';
 import {ProjectArtwork} from './ProjectArtwork';
 import {ProjectVideo} from './ProjectVideo';
@@ -41,6 +41,7 @@ export function ExhibitCard(){
  if(!exhibit)return null;
  const related=relatedPropHuntProjects(exhibit.id);
  const projectId=projectForId(exhibit.id)?.id;
+ const gamePath=(projectId && gameShowcasePath(projectId)) || (related.length ? propHuntGamePath : undefined);
  const clip=projectVideoForId(projectId);
  const supplement=supplementalProjectVideoForId(projectId);
  const supportingClip=clip?.placement==='supporting';
@@ -48,7 +49,7 @@ export function ExhibitCard(){
  const required=exhibit.evidenceStatus==='EVIDENCE_REQUIRED';
  const kind=['sheeshh-prop-hunt','EX-PH-TRANSFORM'].includes(exhibit.id)?'transform':exhibit.id==='EX-PH-COMBAT'?'combat':null;
  const url=new URL(projectPath(exhibit.id),window.location.origin).href;
- const copy=async()=>{try{await navigator.clipboard.writeText(url);setShareStatus('Project link copied.');}catch{setShareStatus('Copy the project address below.');}};
+ const copy=async()=>{try{await navigator.clipboard.writeText(url);setShareStatus('Technical breakdown link copied.');}catch{setShareStatus('Copy the project address below.');}};
  const index=ALL_EXHIBITS.findIndex(item=>item.id===exhibit.id),next=ALL_EXHIBITS[(index+1)%ALL_EXHIBITS.length];
  return <aside className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="study-title">
   <div ref={card} className={styles.page} inert={state.isBreakdownOpen}>
@@ -57,7 +58,7 @@ export function ExhibitCard(){
     {clip&&!supportingClip
       ? <ProjectVideo key={clip.slug} clip={clip}/>
       : <figure><ProjectArtwork id={exhibit.id}/><figcaption>Concept illustration, not captured gameplay</figcaption></figure>}
-    <div className={styles.intro}><p className={styles.eyebrow}>{exhibit.category}</p><h1 id="study-title">{exhibit.title}</h1><p className={styles.subtitle}>{exhibit.subtitle}</p><div className={styles.badges}><span>{exhibit.engine}</span><span>{exhibit.badgeLabel}</span></div><button className={styles.share} onClick={copy}>Copy project link <PortfolioIcon /></button><p className={styles.shareStatus} role="status">{shareStatus}</p>{shareStatus==='Copy the project address below.'&&<input aria-label="Project address" readOnly value={url} onFocus={e=>e.target.select()}/>}</div>
+    <div className={styles.intro}><p className={styles.eyebrow}>{exhibit.category}</p><h1 id="study-title">{exhibit.title}</h1><p className={styles.subtitle}>{exhibit.subtitle}</p><div className={styles.badges}><span>{exhibit.engine}</span><span>{exhibit.badgeLabel}</span></div><div className={styles.introActions}>{gamePath && <a className={styles.studyGameLink} href={gamePath}>Open the game showcase <PortfolioIcon /></a>}<button className={styles.share} onClick={copy}>Copy technical breakdown link <PortfolioIcon /></button></div><p className={styles.shareStatus} role="status">{shareStatus}</p>{shareStatus==='Copy the project address below.'&&<input aria-label="Project address" readOnly value={url} onFocus={e=>e.target.select()}/>}</div>
    </div>
    <div className={styles.content}>
     <article className={styles.main}>
@@ -69,7 +70,7 @@ export function ExhibitCard(){
      {supplement && <section aria-labelledby="additional-gameplay"><p className={styles.eyebrow}>SUPPLEMENTAL FOOTAGE</p><h2 id="additional-gameplay">More disguise examples</h2><ProjectVideo key={supplement.slug} clip={supplement}/></section>}
      {missingMedia.length>0 && <section><p className={styles.eyebrow}>{exhibit.evidenceLinks?'04':'03'} / SEE IT IN ACTION</p><h2>{clip ? 'Additional footage is pending.' : 'Footage is being prepared.'}</h2><p>{clip ? 'These recordings would verify details beyond the clip above.' : 'These slots describe the recording each study needs. The artwork above is conceptual.'}</p><div className={styles.media}>{missingMedia.map(media=><article key={media.id}><span className={styles.pending}>{required?'Source asset needed':'Recording pending'}</span><h3>{media.label}</h3><p>{media.description}</p>{['PH-OVERVIEW','PH-TRANSFORM'].includes(media.id)&&<details><summary>View capture storyboard</summary>{media.id==='PH-OVERVIEW'?<OverviewStoryboardSvg/>:<TransformStoryboardSvg/>}</details>}</article>)}</div></section>}
     </article>
-    <aside className={styles.notes} aria-label="Study evidence and credits"><section><p className={styles.eyebrow}>WHAT IS ESTABLISHED</p><h3>{exhibit.badgeLabel}</h3><p>{exhibit.boundaryDescription}</p>{exhibit.boundaryFormula&&<code>{exhibit.boundaryFormula}</code>}</section><section><p className={styles.eyebrow}>CONTRIBUTION & CREDITS</p><p>{exhibit.authorshipStatus}</p><details><summary>Source and provenance</summary><p>{exhibit.provenanceNote}</p></details></section>{related.length>0 && <section><h3>More from Sheeshh Prop Hunt</h3><ul className={styles.evidenceLinks}><li><a href={propHuntGamePath}>See the full Prop Hunt game <PortfolioIcon /></a></li>{related.map(project => <li key={project.id}><a href={projectPath(project.id)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();dispatch({type:'SET_ACTIVE_EXHIBIT',payload:project.id});}}>{EXHIBITS_MAP[project.id].shortTitle} <PortfolioIcon /></a></li>)}</ul></section>}</aside>
+    <aside className={styles.notes} aria-label="Study evidence and credits"><section><p className={styles.eyebrow}>WHAT IS ESTABLISHED</p><h3>{exhibit.badgeLabel}</h3><p>{exhibit.boundaryDescription}</p>{exhibit.boundaryFormula&&<code>{exhibit.boundaryFormula}</code>}</section><section><p className={styles.eyebrow}>CONTRIBUTION & CREDITS</p><p>{exhibit.authorshipStatus}</p><details><summary>Source and provenance</summary><p>{exhibit.provenanceNote}</p></details></section>{related.length>0 && <section><h3>More from Sheeshh Prop Hunt</h3><ul className={styles.evidenceLinks}>{related.map(project => <li key={project.id}><a href={projectPath(project.id)} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();dispatch({type:'SET_ACTIVE_EXHIBIT',payload:project.id});}}>{EXHIBITS_MAP[project.id].shortTitle} <PortfolioIcon /></a></li>)}</ul></section>}</aside>
    </div>
    <footer className={styles.footer}><button onClick={handleClose}>← All portfolio work</button><button onClick={()=>dispatch({type:'SET_ACTIVE_EXHIBIT',payload:next.id})}>Next study: {next.shortTitle} →</button></footer>
   </div>
