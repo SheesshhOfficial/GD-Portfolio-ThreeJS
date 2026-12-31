@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { PortfolioState, PortfolioAction, CameraFocus, QualityMode } from '../types/portfolio';
-import {cabinetSlug,cabinetStep,projectForPath,projectPath,projectForId} from '../data/projectRoutes';
+import {browserStudyForUrl,cabinetSlug,cabinetStep,projectForPath,projectPath,projectForId} from '../data/projectRoutes';
 
 function savedPreferences(): {quality: QualityMode; motionPaused: boolean} {
   try {
@@ -44,15 +44,16 @@ function urlGameStep(url: URL): number | null {
   return url.pathname === '/' ? cabinetStep(url.searchParams.get('cabinet')) : null;
 }
 const initialUrl = new URL(window.location.href);
-const returnGameStep = historyGameStep() ?? urlGameStep(initialUrl);
+const initialProject = projectForPath(initialUrl.pathname) ?? browserStudyForUrl(initialUrl);
+const returnGameStep = initialProject ? null : historyGameStep() ?? urlGameStep(initialUrl);
 
 const initialState: PortfolioState = {
   viewMode: viewForUrl(initialUrl),
-  activeExhibitId: projectForPath(window.location.pathname)?.id || null,
+  activeExhibitId: initialProject?.id || null,
   isDirectMenuOpen: false,
   isReducedMotion: checkInitialReducedMotion(),
   webglSupported: true,
-  cameraFocus: returnGameStep !== null ? stationForTourStep(returnGameStep) : getStationForExhibit(projectForPath(window.location.pathname)?.id||null),
+  cameraFocus: returnGameStep !== null ? stationForTourStep(returnGameStep) : getStationForExhibit(initialProject?.id || null),
   isEntranceActive: returnGameStep === null && !checkInitialReducedMotion(),
   isBreakdownOpen: false,
   quality: preferences.quality,
@@ -185,7 +186,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     if(action.type==='SET_ACTIVE_EXHIBIT'){
       const url=new URL(window.location.href);
       const depth=projectHistoryDepth();
-      const currentProject=projectForPath(url.pathname);
+      const currentProject=projectForPath(url.pathname) ?? browserStudyForUrl(url);
       // Set a fresh return target only on the first case, not as users browse
       // related studies. A drawer item disappears, so return to its trigger.
       if(action.payload&&!currentProject){
@@ -200,6 +201,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       url.pathname=projectPath(action.payload);
       url.hash='';
       url.searchParams.delete('cabinet');
+      url.searchParams.delete('study');
       url.searchParams.set('view',state.viewMode==='2d'?'gallery':'studio');
       if (!action.payload) {
         // Only go back when this tab opened a case from the actual portfolio.
@@ -231,7 +233,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   },[state.viewMode,state.activeExhibitId,state.tourStep]);
   useEffect(()=>{
     const sync=()=>{
-      const url=new URL(window.location.href),project=projectForPath(url.pathname);
+      const url=new URL(window.location.href),project=projectForPath(url.pathname) ?? browserStudyForUrl(url);
       const savedStep=window.history.state?.portfolioTourReturn;
       const savedTourStep = !project && state.activeExhibitId && Number.isInteger(savedStep) && savedStep>=0 && savedStep<=2
         ? savedStep as number : null;

@@ -2,7 +2,7 @@ import { PortfolioIcon } from './PortfolioIcon';
 import {lazy,Suspense,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
 import {usePortfolio,projectHistoryDepth,projectTrigger} from '../../context/PortfolioContext';
 import {ALL_EXHIBITS,EXHIBITS_MAP} from '../../data/exhibits';
-import {projectForId,projectPath,gameShowcasePath,propHuntGamePath,relatedPropHuntProjects} from '../../data/projectRoutes';
+import {browserStudyForUrl,browserStudyKind,projectForId,projectPath,gameShowcasePath,propHuntGamePath,relatedPropHuntProjects} from '../../data/projectRoutes';
 import {OverviewStoryboardSvg,TransformStoryboardSvg} from '../diagrams/MediaStoryboardDiagrams';
 import {ProjectArtwork} from './ProjectArtwork';
 import {ProjectVideo} from './ProjectVideo';
@@ -13,6 +13,7 @@ const InteractiveStudy=lazy(()=>import('../studies/InteractiveStudy'));
 export function ExhibitCard(){
  const {state,dispatch}=usePortfolio();
  const card=useRef<HTMLDivElement>(null),close=useRef<HTMLButtonElement>(null),origin=useRef<HTMLElement|null>(null);
+ const demoButton=useRef<HTMLButtonElement>(null);
  const [demoOpen,setDemoOpen]=useState(false),[shareStatus,setShareStatus]=useState('');
  const pauseCaseMedia=(except?:HTMLVideoElement)=>{
   card.current?.querySelectorAll('video').forEach(video=>{if(video!==except&&!video.paused)video.pause();});
@@ -22,10 +23,16 @@ export function ExhibitCard(){
  const handleClose=()=>{const returnsThroughHistory=projectHistoryDepth()>0;dispatch({type:'SET_ACTIVE_EXHIBIT',payload:null});if(returnsThroughHistory)return;requestAnimationFrame(()=>{const target=projectTrigger()||origin.current;(target?.isConnected&&target!==document.body?target:document.getElementById('direct-portfolio-btn'))?.focus();});};
  useLayoutEffect(()=>{
   if(!exhibit)return;
-  setDemoOpen(false);setShareStatus('');
+  const directStudy = browserStudyForUrl(new URL(window.location.href));
+  const requested = Boolean(directStudy && directStudy.id === projectForId(exhibit.id)?.id);
+  setDemoOpen(requested);setShareStatus('');
   if(!card.current?.contains(document.activeElement))origin.current=document.activeElement as HTMLElement;
   const previous=document.body.style.overflow;document.body.style.overflow='hidden';
-  card.current?.scrollTo(0,0);close.current?.focus({preventScroll:true});
+  card.current?.scrollTo(0,0);
+  if (requested && demoButton.current) {
+    demoButton.current.scrollIntoView({block:'start',behavior:'instant'});
+    demoButton.current.focus({preventScroll:true});
+  } else close.current?.focus({preventScroll:true});
   return()=>{document.body.style.overflow=previous;};
  },[exhibit]);
  useLayoutEffect(()=>{
@@ -57,7 +64,7 @@ export function ExhibitCard(){
  const supportingClip=clip?.placement==='supporting';
  const missingMedia=exhibit.mediaPlaceholders.filter(slot=>!clip?.covers?.includes(slot.id));
  const required=exhibit.evidenceStatus==='EVIDENCE_REQUIRED';
- const kind=['sheeshh-prop-hunt','EX-PH-TRANSFORM'].includes(exhibit.id)?'transform':exhibit.id==='EX-PH-COMBAT'?'combat':null;
+ const kind=browserStudyKind(exhibit.id);
  const url=new URL(projectPath(exhibit.id),window.location.origin).href;
  const copy=async()=>{try{await navigator.clipboard.writeText(url);setShareStatus('Technical breakdown link copied.');}catch{setShareStatus('Copy the project address below.');}};
  const index=ALL_EXHIBITS.findIndex(item=>item.id===exhibit.id),next=ALL_EXHIBITS[(index+1)%ALL_EXHIBITS.length];
@@ -75,7 +82,7 @@ export function ExhibitCard(){
    <div className={styles.content}>
     <article className={styles.main}>
      <section><p className={styles.eyebrow}>01 / THE STUDY</p><h2>{required?'What this study will show':'A closer look at the system.'}</h2><p className={styles.summary}>{exhibit.summary}</p><div className={styles.tools}>{exhibit.tools.map(tool=><span key={tool}>{tool}</span>)}</div></section>
-     {kind&&<section><button className={styles.demo} aria-expanded={demoOpen} aria-controls="browser-study" onClick={()=>setDemoOpen(!demoOpen)}>{demoOpen?'Close interactive study':'Try the interactive study'} <span>{demoOpen?'−':<PortfolioIcon />}</span></button>{demoOpen&&<div id="browser-study"><Suspense fallback={<p className={styles.loading} role="status">Opening browser study…</p>}><InteractiveStudy key={exhibit.id} kind={kind}/></Suspense></div>}</section>}
+     {kind&&<section><button ref={demoButton} className={styles.demo} aria-expanded={demoOpen} aria-controls="browser-study" onClick={()=>setDemoOpen(!demoOpen)}>{demoOpen?'Close interactive study':'Try the interactive study'} <span>{demoOpen?'−':<PortfolioIcon />}</span></button>{demoOpen&&<div id="browser-study"><Suspense fallback={<p className={styles.loading} role="status">Opening browser study…</p>}><InteractiveStudy key={exhibit.id} kind={kind}/></Suspense></div>}</section>}
      <section><p className={styles.eyebrow}>02 / HOW IT IS STRUCTURED</p><h2>{required?'Submission standards':'Technical notes, at your pace.'}</h2><p>Expand a section for the implementation detail and its limits.</p><div className={styles.steps}>{exhibit.steps.map((step,i)=><details key={exhibit.id+'-'+i} open={i===0?true:undefined}><summary><span>{String(i+1).padStart(2,'0')}</span>{step.title}</summary><div><p>{step.desc}</p>{step.codeSnippet&&<pre><code>{step.codeSnippet}</code></pre>}</div></details>)}</div>{(!exhibit.evidenceLinks || exhibit.mediaPlaceholders.length > 0) && <button className={styles.secondary} id={['sheeshh-prop-hunt','EX-PH-TRANSFORM'].includes(exhibit.id)?'inspect-transform-btn':'inspect-architecture-btn'} onClick={()=>dispatch({type:'SET_BREAKDOWN_OPEN',payload:true})}>{required?'Open full submission checklist':'Open architecture diagrams & evidence'} →</button>}</section>
      {exhibit.evidenceLinks && <section><p className={styles.eyebrow}>03 / PROJECT EVIDENCE</p><h2>Explore the evidence.</h2>{exhibit.evidenceIntro && <p>{exhibit.evidenceIntro}</p>}<ul className={styles.evidenceLinks}>{exhibit.evidenceLinks.map(link => <li key={link.href}><a href={link.href}>{link.label} <PortfolioIcon /></a></li>)}</ul></section>}
      {clip&&supportingClip && <section><p className={styles.eyebrow}>SUPPORTING PREVIEW</p><h2>Separate solo prototype: Survival Yard</h2><ProjectVideo key={clip.slug} clip={clip}/></section>}

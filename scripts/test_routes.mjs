@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
-import {cabinetSlug,cabinetStep,gameShowcaseRoutes,gameShowcasePath,projectRoutes,projectForId,projectForPath,projectPath,relatedPropHuntProjects} from '../src/data/projectRoutes.ts';
+import {browserStudyForUrl,browserStudyKind,browserStudyPath,cabinetSlug,cabinetStep,gameShowcaseRoutes,gameShowcasePath,projectRoutes,projectForId,projectForPath,projectPath,relatedPropHuntProjects} from '../src/data/projectRoutes.ts';
 assert.equal(new Set(projectRoutes.map(project=>project.slug)).size,projectRoutes.length);
 for(const project of projectRoutes){
   assert.equal(projectForPath(projectPath(project.id))?.id,project.id);
@@ -11,6 +11,20 @@ assert.equal(projectForId('EX-PH-ROUND')?.id,'EX-PH-LIFECYCLE');
 assert.equal(projectForPath('/projects/not-a-project/'),undefined);
 assert.equal(projectForPath('/projects/prop-disguise/extra'),undefined);
 assert.equal(projectPath(null),'/');
+const browserStudies = [
+  ['EX-PH-TRANSFORM', 'prop-disguise', 'transform'],
+  ['EX-PH-COMBAT', 'hunter-combat', 'combat'],
+];
+for (const [id, slug, kind] of browserStudies) {
+  const path = browserStudyPath(id);
+  assert.equal(path, `/?view=gallery&study=${slug}`);
+  assert.equal(browserStudyKind(id), kind);
+  assert.equal(browserStudyForUrl(new URL(path, 'https://example.test'))?.id, id);
+}
+for (const path of ['/?study=physics-ragdoll','/?study=prop-disguise/','/work/?study=prop-disguise','/?study=unknown']) {
+  assert.equal(browserStudyForUrl(new URL(path, 'https://example.test')), undefined);
+}
+assert.equal(browserStudyPath('EX-PH-AUDIO'), null);
 const related = relatedPropHuntProjects('sheeshh-prop-hunt');
 assert.equal(related.length,5);
 assert.equal(related.some(project=>project.slug==='prop-disguise'),false);

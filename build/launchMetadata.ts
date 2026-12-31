@@ -1,7 +1,7 @@
 import type {Plugin,ResolvedConfig} from 'vite';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {projectRoutes,gameShowcaseRoutes,propHuntGamePath,undeadOvertimeGamePath,nipunTarangGamePath,relatedPropHuntProjects} from '../src/data/projectRoutes';
+import {browserStudyPath,projectRoutes,gameShowcaseRoutes,propHuntGamePath,undeadOvertimeGamePath,nipunTarangGamePath,relatedPropHuntProjects} from '../src/data/projectRoutes';
 import {formatClipTime,projectClipPath,projectVideoForId,supplementalProjectVideoForId,type ProjectVideo} from '../src/data/projectVideos';
 import {portfolioEmailLink} from '../src/data/contact';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
@@ -127,11 +127,13 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
             <ol>${exhibit.steps.slice(0,breakdownSteps).map(step=>`<li><h3>${escape(step.title.replace(/^Step \d+: /,''))}</h3><p>${escape(step.desc)}</p></li>`).join('')}</ol></section>`
           : '';
         const depotAcceptance=project.id==='EX-UO-DEPOT' ? exhibit.evidenceLinks?.find(link=>link.label==='Read native acceptance notes') : undefined;
+        const studyPath=browserStudyPath(project.id);
         const quickLinks=[
           ...(project.id==='EX-NT-LEARNING' ? [`<a href="${nipunTarangGamePath}">Explore both NIPUN Tarang games</a>`] : []),
           ...(related.length ? [`<a href="${propHuntGamePath}">See the full Prop Hunt game</a>`] : []),
           ...(depotAcceptance ? [`<a href="${undeadOvertimeGamePath}">Explore the full Undead Overtime prototype</a>`,`<a href="${escape(depotAcceptance.href)}">Co-op test results</a>`] : []),
           ...(clip?.placement==='supporting' ? [] : recordings ? ['<a href="#case-recording">Watch the recording</a>'] : []),
+          ...(studyPath ? [`<a href="${escape(studyPath)}">Try the interactive browser study</a>`] : []),
           ...(breakdown ? ['<a href="#case-implementation">Technical breakdown</a>'] : []),
           '<a href="#case-scope">Evidence and scope</a>',
           ...(project.id==='EX-PG-DUNGEON' ? ['<a href="/projects/multiplayer-lobbies/">Related: local multiplayer and rejoin</a>'] : []),
@@ -171,6 +173,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           <header><p class="label">${escape(exhibit.engine)} · ${escape(exhibit.badgeLabel)}${chapterTitle}</p>${projectHeading.replace('<h1>', '<h1 id="case-title" tabindex="-1">')}</header>
           <h2>Project overview</h2><p>${escape(exhibit.summary)}</p>
           <nav class="case-jumps" aria-label="On this page">${quickLinks.join('')}</nav>
+          ${studyPath ? '<p>The browser study illustrates the system. It isn’t Unreal gameplay footage.</p>' : ''}
           ${plainContribution(exhibit,'h2')}
           ${recordings && clip?.placement!=='supporting' ? `<section class="watch" aria-labelledby="case-recording"><h2 id="case-recording" tabindex="-1">Recorded evidence</h2>${recordings}</section>` : ''}
           ${breakdown}

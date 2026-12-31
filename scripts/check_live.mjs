@@ -123,7 +123,8 @@ const depotPath='/games/undead-overtime/';
 const depotPage=(await get(depotPath,/text\/html/i)).toString('utf8');
 assert(depotPage.includes('<title>Undead Overtime | Game Showcase by Ashish Ranjan</title>'));
 assert(depotPage.includes('not a Depot trailer or co-op footage'));
-assert(depotPage.includes('What I built') && depotPage.includes('Two Windows game processes on one PC.'));
+assert(depotPage.includes('What I built') && depotPage.includes('Logged test result') &&
+  depotPage.includes('On one PC, a host and guest powered the depot, cleared three waves, and extracted together.'));
 assert(depotPage.includes('HostMissionTeamSizeTests.cs#L18-L43') && depotPage.includes('simulated players, not network clients'));
 assert(depotPage.includes('/projects/undead-overtime/') && depotPage.includes('NATIVE_ACCEPTANCE_A063050.md'));
 assert.deepEqual([...depotPage.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),[robotsMode]);
@@ -133,7 +134,9 @@ if (compare) assert.equal(depotPage, await readFile('dist'+depotPath+'index.html
 const nipunPath='/games/nipun-tarang/';
 const nipunPage=(await get(nipunPath,/text\/html/i)).toString('utf8');
 assert(nipunPage.includes('<title>NIPUN Tarang | Game Showcase by Ashish Ranjan</title>'));
-assert(nipunPage.includes('Flying Math') && nipunPage.includes('Shabd Machine'));
+assert(nipunPage.includes('In Flying Math, arithmetic answers help a bird clear obstacles.') &&
+  nipunPage.includes('In Shabd Machine, players build Marathi words from letter tiles.'));
+assert(nipunPage.includes('href="/projects/nipun-tarang/">Read the technical case'));
 assert(nipunPage.includes('Client source, artwork, recordings, and builds'));
 assert(!/<(?:video|audio|canvas|img)\b/i.test(nipunPage), 'Keep client media out of the public NIPUN game page.');
 assert.deepEqual([...nipunPage.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),[robotsMode]);
@@ -147,6 +150,10 @@ for (const [prefix, page] of [[depotPath,depotPage],[nipunPath,nipunPage]]) {
   assert.equal(bytes.readUInt32BE(16),1200);assert.equal(bytes.readUInt32BE(20),630);
   if(compare) assert.deepEqual(bytes,await readFile('dist'+share),`Live share image differs from build: ${prefix}`);
 }
+
+const casePlayerPath = '/portfolio-media/case-player.js';
+const casePlayer = await get(casePlayerPath, /(?:application|text)\/(?:java|ecma)script/i);
+if (compare) assert.deepEqual(casePlayer, await readFile('dist' + casePlayerPath), 'Live chapter controls differ from the tested player.');
 
 const pdf = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
 const pdfNoIndex = /(?:^|[,;\s])noindex(?:$|[,;\s])/i;

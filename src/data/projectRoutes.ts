@@ -49,6 +49,20 @@ export function projectForPath(path:string){return projectRoutes.find(project=>p
 export function projectPath(id:string|null){const project=projectForId(id);return project?`/projects/${project.slug}/`:'/';}
 
 
+export function browserStudyKind(id: string | null): 'transform' | 'combat' | null {
+  const project = projectForId(id);
+  return project?.id === 'EX-PH-TRANSFORM' ? 'transform' : project?.id === 'EX-PH-COMBAT' ? 'combat' : null;
+}
+export function browserStudyPath(id: string | null) {
+  const project = projectForId(id);
+  return project && browserStudyKind(project.id) ? `/?view=gallery&study=${project.slug}` : null;
+}
+export function browserStudyForUrl(url: URL) {
+  const slug = url.pathname === '/' ? url.searchParams.get('study') : null;
+  const project = slug ? projectForPath(`/projects/${slug}/`) : undefined;
+  return project && browserStudyKind(project.id) ? project : undefined;
+}
+
 export function relatedPropHuntProjects(id: string | null) {
   const current = projectForId(id);
   return current?.id.startsWith('EX-PH-')
