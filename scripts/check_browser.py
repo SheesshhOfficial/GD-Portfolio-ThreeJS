@@ -1,0 +1,105 @@
+"""Optional keyboard and route smoke test for a running Vite preview."""
+import argparse
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect, sync_playwright
+
+GAMES = {
+    "Prop Hunt": "/games/prop-hunt/",
+    "NIPUN Tarang": "/games/nipun-tarang/",
+    "Undead Overtime": "/games/undead-overtime/",
+}
+
+
+def validate(base, browser, with_media):
+    for width, height in ((320, 568), (1366, 850)):
+        page = browser.new_page(viewport={"width": width, "height": height})
+        requests = []
+        page.on("request", lambda request: requests.append(urlparse(request.url).path))
+        page.goto(base + "/?view=gallery#project-index", wait_until="load")
+        expect(page.locator("#project-index")).to_be_focused()
+        assert page.locator("html").evaluate("node=>node.scrollWidth") == width
+        assert not any("CanvasContainer" in path or path.endswith(".glb") for path in requests)
+
+        selected = page.get_by_role("navigation", name="Game showcases")
+        assert [link.get_attribute("href") for link in selected.get_by_role("link").all()] == list(GAMES.values())
+        trigger = page.locator("#direct-portfolio-btn")
+        trigger.focus()
+        page.keyboard.press("Enter")
+        drawer = page.get_by_role("dialog", name="Direct Portfolio Index")
+        expect(drawer.get_by_role("navigation", name="Game showcases").get_by_role("link")).to_have_count(3)
+        expect(drawer.get_by_text("18 Technical breakdowns")).to_be_visible()
+        expect(drawer.get_by_role("button", name="Close Direct Portfolio Index")).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(trigger).to_be_focused()
+
+        case = page.locator('#gallery-project-results a[href="/projects/undead-overtime/"]')
+        expect(case).to_have_accessible_name("Undead Overtime")
+        case.focus()
+        page.keyboard.press("Enter")
+        dialog = page.get_by_role("dialog")
+        expect(dialog.get_by_role("link", name="Open the game showcase")).to_have_attribute("href", GAMES["Undead Overtime"])
+        page.keyboard.press("Escape")
+        expect(case).to_be_focused()
+
+        page.goto(base + "/?view=studio", wait_until="load")
+        tour = page.get_by_role("region", name="Cabinet tour")
+        for name, path in GAMES.items():
+            tour.get_by_role("button", name=name).click()
+            open_game = tour.get_by_role("link", name=f"Open {name}")
+            expect(open_game).to_have_attribute("href", path)
+            open_game.click()
+            expect(page.get_by_role("heading", name=name + ".", exact=True)).to_be_visible()
+            assert page.locator("html").evaluate("node=>node.scrollWidth") == width
+            expect(page.get_by_role("navigation", name="Other game showcases").get_by_role("link")).to_have_count(2)
+            page.go_back()
+            expect(tour.get_by_role("link", name=f"Open {name}")).to_be_visible()
+
+        requests.clear()
+        page.goto(base + GAMES["Prop Hunt"], wait_until="load")
+        assert not any(path.endswith(".mp4") for path in requests)
+        if with_media:
+            page.locator(".shot-guide summary").click()
+            for label, second in (("Jump to Textured swaps, 17 seconds", 17),
+                                  ("Jump to Timeout reset notes, 24 seconds", 24)):
+                page.get_by_role("link", name=label).focus()
+                page.keyboard.press("Enter")
+                page.wait_for_function(
+                    "(s)=>{const v=document.querySelector('#trailer video');"
+                    "return v && !v.paused && v.currentTime>s+.03 && v.currentTime<s+2}",
+                    arg=second,
+                )
+            assert {path for path in requests if path.endswith(".mp4")} == {GAMES["Prop Hunt"] + "prop-hunt-trailer.mp4"}
+        page.close()
+
+        plain = browser.new_page(viewport={"width": width, "height": height}, java_script_enabled=False)
+        plain.goto(base + "/")
+        plain.keyboard.press("Tab")
+        expect(plain.get_by_role("link", name="Skip to main content")).to_be_focused()
+        plain.keyboard.press("Enter")
+        expect(plain.locator("#plain-profile")).to_be_focused()
+        plain.goto(base + "/work/")
+        expect(plain.get_by_role("navigation", name="Game showcases").get_by_role("link")).to_have_count(3)
+        expect(plain.locator("article")).to_have_count(18)
+        plain.close()
+        print(f"{width}px: deep links, focus, all three cabinet routes and static fallback verified.", flush=True)
+
+
+if __name__ == "__main__":
+    arguments = argparse.ArgumentParser()
+    arguments.add_argument("base", nargs="?", default="http://127.0.0.1:4173")
+    arguments.add_argument("--browser", choices=("chromium", "firefox"), default="chromium")
+    arguments.add_argument("--executable", help="Optional locally installed browser executable.")
+    arguments.add_argument("--media", action="store_true", help="Also test playback on a browser with H.264 support.")
+    opts = arguments.parse_args()
+    expect.set_options(timeout=18000)
+    with sync_playwright() as playwright:
+        if opts.browser == "chromium":
+            options = {"args": ["--no-sandbox", "--disable-webgl", "--autoplay-policy=no-user-gesture-required"]}
+        else:
+            options = {"firefox_user_prefs": {"webgl.disabled": True, "media.autoplay.default": 0}}
+        if opts.executable:
+            options["executable_path"] = opts.executable
+        browser = getattr(playwright, opts.browser).launch(**options)
+        validate(opts.base.rstrip("/"), browser, opts.media)
+        browser.close()

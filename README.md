@@ -18,6 +18,12 @@ npm run verify
 
 Before publishing, check a narrow phone viewport, keyboard navigation into and out of a case, and the Studio-to-Gallery switch. Local or cloud browser tests do not substitute for a physical phone check.
 
+For repeatable keyboard and routing checks, install Python Playwright and its
+Chromium browser, then run `python scripts/check_browser.py http://127.0.0.1:4173`
+against a running preview. Use `--media` where H.264 playback is available. The
+script checks the text Arcade fallback on purpose, leaving actual 3D camera
+motion and physical-device playback as separate checks.
+
 ## Editing
 
 - Add or update case data in `src/data/`; give navigable cases stable slugs in `src/data/projectRoutes.ts`.
