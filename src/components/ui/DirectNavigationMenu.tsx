@@ -71,7 +71,8 @@ export const DirectNavigationMenu: React.FC = () => {
 
   const handleClose = () => {
     dispatch({ type: 'SET_DIRECT_MENU', payload: false });
-    const target = originatingTriggerRef.current || document.getElementById('direct-portfolio-btn');
+    const original = originatingTriggerRef.current;
+    const target = original?.isConnected ? original : document.getElementById('direct-portfolio-btn');
     if (target && typeof target.focus === 'function') {
       setTimeout(() => target.focus(), 0);
     }
