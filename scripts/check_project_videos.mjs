@@ -53,6 +53,13 @@ for (const { id, slug } of projectRoutes) {
       assert(Number.isInteger(dimension) && dimension > 0 && dimension <= 1280, `Expected bounded media dimensions for ${slug}`);
     }
     const video = projectClipPath(clip, 'mp4');
+    let previousChapter = -1;
+    for (const chapter of clip.chapters ?? []) {
+      assert(Number.isInteger(chapter.at) && chapter.at > previousChapter && chapter.label.trim(),
+        `Expected distinct, ordered video chapters with names: ${slug}`);
+      assert(fallback.includes(`href="${video}#t=${chapter.at}"`), `Missing no-JS chapter link: ${slug}`);
+      previousChapter = chapter.at;
+    }
     for (const staticCase of [fallback, textCase]) {
       assert(staticCase.includes(`href="${video}"`), `Missing direct clip link for ${slug}`);
     }

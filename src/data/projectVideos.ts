@@ -61,6 +61,12 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     caption: 'In the first local Unreal Engine 5.9 test, the guest sees the host move in the generated dungeon. In a separate local session, a continuous host view shows the guest leave and reconnect by Direct IP without regenerating the layout. The tests did not cover lobby menus, Steam, online matchmaking, restoring player progress or synchronizing every furnishing.',
     width: 560,
     height: 768,
+    chapters: [
+      { at: 1, label: 'Movement in both views · first test' },
+      { at: 5, label: 'Two players connected · separate local test' },
+      { at: 7, label: 'Guest has left' },
+      { at: 10, label: 'Guest has rejoined' },
+    ],
   },
   'EX-VR-PROJECT': {
     slug: 'vr-workspace',
