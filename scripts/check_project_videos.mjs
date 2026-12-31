@@ -38,6 +38,9 @@ assert(projectVideos['EX-PH-TRANSFORM'] && supplemental?.slug === 'prop-disguise
 for (const { id, slug } of projectRoutes) {
   const clips = [projectVideos[id], supplementalProjectVideos[id]].filter(Boolean);
   const html = readFileSync(join(dist, 'projects', slug, 'index.html'), 'utf8');
+  const enhanced = clips.length>1 || clips.some(clip=>clip.chapters?.length);
+  assert.equal(html.includes('src="/portfolio-media/case-player.js"'), enhanced,
+    `Only cases with chapters or multiple players need the optional enhancement: ${slug}`);
   const fallback = html.match(/<article aria-labelledby="case-title">([\s\S]*?)<\/article>/)?.[1] ?? '';
   const textCase = work.match(new RegExp(`<article id="${slug}"[^>]*>([\\s\\S]*?)</article>`))?.[1] ?? '';
   assert(fallback && textCase, `Missing static case documents for ${slug}`);
@@ -55,6 +58,7 @@ for (const { id, slug } of projectRoutes) {
     const video = projectClipPath(clip, 'mp4');
     let previousChapter = -1;
     for (const chapter of clip.chapters ?? []) {
+      assert(fallback.includes(`data-case-time="${chapter.at}"`), `Missing in-page chapter time: ${slug}`);
       assert(Number.isInteger(chapter.at) && chapter.at > previousChapter && chapter.label.trim(),
         `Expected distinct, ordered video chapters with names: ${slug}`);
       assert(fallback.includes(`href="${video}#t=${chapter.at}"`), `Missing no-JS chapter link: ${slug}`);

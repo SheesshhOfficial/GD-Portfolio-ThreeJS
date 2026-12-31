@@ -71,11 +71,11 @@ const renderRecording = (clip: ProjectVideo) => {
   const mp4=escape(projectClipPath(clip,'mp4'));
   return `<figure class="case-recording" style="--recording-width:${Math.round(480 * clip.width / clip.height)}px">
     <figcaption><strong>${escape(clip.label)}</strong><p>${escape(clip.caption)}</p></figcaption>
-    <video controls playsinline preload="none" width="${clip.width}" height="${clip.height}" poster="${escape(projectClipPath(clip,'webp'))}" aria-label="${escape(clip.label)}">
+    <video controls playsinline preload="none" tabindex="0" width="${clip.width}" height="${clip.height}" poster="${escape(projectClipPath(clip,'webp'))}" aria-label="${escape(clip.label)}">
       <source src="${mp4}" type="video/mp4">${clip.captions ? `
       <track kind="captions" label="English" srclang="en" src="${escape(projectClipPath(clip,'en.vtt'))}">` : ''}
     </video>
-${clip.chapters?.length ? `<details class="recording-chapters"><summary>Jump to a view</summary><ol>${clip.chapters.map(chapter=>`<li><a href="${mp4}#t=${chapter.at}"><time datetime="PT${chapter.at}S">${formatClipTime(chapter.at)}</time> ${escape(chapter.label)}</a></li>`).join('')}</ol></details>` : ''}
+${clip.chapters?.length ? `<details class="recording-chapters"><summary>Jump to a view</summary><ol>${clip.chapters.map(chapter=>`<li><a href="${mp4}#t=${chapter.at}" data-case-time="${chapter.at}"><time datetime="PT${chapter.at}S">${formatClipTime(chapter.at)}</time> ${escape(chapter.label)}</a></li>`).join('')}</ol></details>` : ''}
     <a href="${mp4}">Open ${escape(clip.label)} (MP4)</a>
   </figure>`;
 };
@@ -118,7 +118,9 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
             return {path,...webpDimensions(readFileSync(output+path),path),type:'image/webp',alt:`Recording still: ${clip.label}`};
           })()
           : portfolioShareImage;
-        const recordings=[clip,supplementalProjectVideoForId(project.id)].map(item=>item?renderRecording(item):'').join('');
+        const clips=[clip,supplementalProjectVideoForId(project.id)].filter((item):item is ProjectVideo=>!!item);
+        const recordings=clips.map(renderRecording).join('');
+        const enhancePlayer=clips.length>1 || clips.some(item=>item.chapters?.length);
         const breakdownSteps=selectedBreakdowns.get(project.id) ?? 0;
         const breakdown=breakdownSteps && exhibit.steps.length
           ? `<section class="implementation" aria-labelledby="case-implementation"><h2 id="case-implementation" tabindex="-1">Technical breakdown</h2>
@@ -174,7 +176,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           ${breakdown}
           <h2 id="case-scope" tabindex="-1">Evidence and scope</h2><p>${escape(exhibit.boundaryDescription)}</p>${exhibit.evidenceIntro?`<p>${escape(exhibit.evidenceIntro)}</p>`:''}${exhibit.evidenceLinks?.length?`<ul>${exhibit.evidenceLinks.map(link=>`<li><a href="${escape(link.href)}">${escape(link.label)}</a></li>`).join('')}</ul>`:''}
           ${recordings && clip?.placement==='supporting' ? `<section class="watch" aria-labelledby="case-recording"><h2 id="case-recording" tabindex="-1">Related recording</h2>${recordings}</section>` : ''}
-          ${relatedList}</article></main></body></html>`;
+          ${relatedList}</article></main>${enhancePlayer ? '<script type="module" src="/portfolio-media/case-player.js"></script>' : ''}</body></html>`;
         const directory=resolve(output,'projects',project.slug);mkdirSync(directory,{recursive:true});writeFileSync(resolve(directory,'index.html'),page);
       }
       for (const game of gameShowcases) {

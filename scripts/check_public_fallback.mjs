@@ -35,7 +35,10 @@ for (const { id, title } of featuredProjects) {
 
 for (const { id, slug } of projectRoutes) {
   const page = read(posix.join('projects', slug, 'index.html'));
-  assert(!page.includes('type="module"'), `Case page should not need the React shell: ${slug}`);
+  const optionalPlayer = '<script type="module" src="/portfolio-media/case-player.js"></script>';
+  const staticPage = page.replace(optionalPlayer, '');
+  assert(!/<script(?! type="application\/ld\+json")\b/i.test(staticPage),
+    `Case page must not depend on scripts other than the optional player: ${slug}`);
   assert(page.includes('Project overview'), `Missing summary for ${slug}`);
   assert(page.includes('Evidence and scope'), `Missing evidence boundary for ${slug}`);
   assert(page.includes('<h2>Contribution and credits</h2>'), `Missing contribution and credits for ${slug}`);
