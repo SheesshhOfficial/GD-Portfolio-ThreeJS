@@ -19,6 +19,13 @@ const gameDescriptions = {
   'EX-UO-DEPOT': 'Restore power, defend three waves, and extract together. See the same-PC mission evidence.',
 };
 
+// Verified implementation terms that a reviewer might search by, independent of titles.
+const searchKeywords: Record<string, string> = {
+  'EX-PH-TRANSFORM': 'multiplayer server RPC Blueprint replication disguise allowance',
+  'EX-UO-DEPOT': 'multiplayer host authority mission state team extraction',
+  'EX-NT-LEARNING': 'local checkpoint Marathi UI reusable screen prefabs',
+};
+
 function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
@@ -67,8 +74,9 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
   const clearSearch = () => { setQuery(''); search.current?.focus(); };
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = ALL_EXHIBITS.flatMap(item => {
-    const clip = projectVideoForId(projectForId(item.id)?.id);
-    const text = [item.title, item.shortTitle, item.subtitle, item.engine, item.category, clip?.shortCaption, ...item.tools].join(' ').toLowerCase();
+    const route = projectForId(item.id);
+    const clip = projectVideoForId(route?.id);
+    const text = [route?.slug, route?.title, item.title, item.shortTitle, item.subtitle, item.engine, item.category, clip?.shortCaption, searchKeywords[route?.id ?? ''], ...item.tools].join(' ').toLowerCase();
     if (!terms.every(term => text.includes(term))) return [];
     return [{ item, clip }];
   });

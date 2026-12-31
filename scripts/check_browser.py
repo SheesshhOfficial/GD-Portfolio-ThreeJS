@@ -44,6 +44,21 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         page.keyboard.press("Escape")
         expect(trigger).to_be_focused()
 
+        search = page.get_by_role("searchbox", name="Find a project or skill")
+        search.fill("prop-disguise")
+        expect(page.get_by_role("status").filter(has_text="1 breakdown")).to_be_visible()
+        expect(page.locator('#gallery-project-results a[href="/projects/prop-disguise/"]')).to_be_visible()
+        search.fill("Prop Hunt")
+        expect(page.get_by_role("status").filter(has_text="6 breakdowns")).to_be_visible()
+        for term in ("multiplayer", "server rpc"):
+            search.fill(term)
+            expect(page.locator('#gallery-project-results a[href="/projects/prop-disguise/"]')).to_be_visible()
+        search.fill("work-that-does-not-exist")
+        expect(page.get_by_role("heading", name="No matching breakdowns")).to_be_visible()
+        page.get_by_role("button", name="Show all breakdowns", exact=True).click()
+        expect(search).to_be_focused()
+        expect(page.get_by_role("status").filter(has_text="18 breakdowns")).to_be_visible()
+
         case = page.locator('#gallery-project-results a[href="/projects/undead-overtime/"]')
         expect(case).to_have_accessible_name("Undead Overtime")
         case.focus()
