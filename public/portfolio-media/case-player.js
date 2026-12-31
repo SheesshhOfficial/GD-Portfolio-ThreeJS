@@ -1,3 +1,5 @@
+import { addVideoRecovery, rememberVideoPosition } from './media-recovery.js';
+
 const players = [...document.querySelectorAll('.case-recording video')];
 
 document.addEventListener('click', event => {
@@ -12,6 +14,7 @@ document.addEventListener('click', event => {
   } catch {
     return; // Keep the original MP4 link if the embedded player cannot seek.
   }
+  rememberVideoPosition(video, time);
   event.preventDefault();
   video.scrollIntoView({ block: 'nearest' });
   video.focus({ preventScroll: true });
@@ -19,6 +22,7 @@ document.addEventListener('click', event => {
 });
 
 for (const player of players) {
+  addVideoRecovery(player);
   player.addEventListener('play', () => {
     for (const other of players) {
       if (other !== player && !other.paused) other.pause();

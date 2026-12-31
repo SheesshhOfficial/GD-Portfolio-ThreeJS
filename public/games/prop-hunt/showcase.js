@@ -1,3 +1,5 @@
+import { addVideoRecovery, rememberVideoPosition } from '/portfolio-media/media-recovery.js';
+
 const trailer = document.querySelector('#trailer video');
 
 document.querySelectorAll('[data-trailer-time]').forEach((link) => {
@@ -12,6 +14,7 @@ document.querySelectorAll('[data-trailer-time]').forEach((link) => {
     } catch {
       return;
     }
+    rememberVideoPosition(trailer, seconds);
     event.preventDefault();
     trailer.scrollIntoView({ block: 'nearest' });
     trailer.focus({ preventScroll: true });
@@ -21,6 +24,7 @@ document.querySelectorAll('[data-trailer-time]').forEach((link) => {
 
 const players = [...document.querySelectorAll('main video')];
 players.forEach((player) => {
+  addVideoRecovery(player);
   player.addEventListener('play', () => {
     for (const other of players) {
       if (other !== player && !other.paused) other.pause();

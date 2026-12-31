@@ -151,9 +151,10 @@ for (const [prefix, page] of [[depotPath,depotPage],[nipunPath,nipunPage]]) {
   if(compare) assert.deepEqual(bytes,await readFile('dist'+share),`Live share image differs from build: ${prefix}`);
 }
 
-const casePlayerPath = '/portfolio-media/case-player.js';
-const casePlayer = await get(casePlayerPath, /(?:application|text)\/(?:java|ecma)script/i);
-if (compare) assert.deepEqual(casePlayer, await readFile('dist' + casePlayerPath), 'Live chapter controls differ from the tested player.');
+for (const path of ['/portfolio-media/case-player.js', '/portfolio-media/media-recovery.js']) {
+  const script = await get(path, /(?:application|text)\/(?:java|ecma)script/i);
+  if (compare) assert.deepEqual(script, await readFile('dist' + path), `Live video controls differ from the tested script: ${path}`);
+}
 
 const pdf = 'portfolio-media/ashish-ranjan-gamedev-resume.pdf';
 const pdfNoIndex = /(?:^|[,;\s])noindex(?:$|[,;\s])/i;

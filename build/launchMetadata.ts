@@ -167,6 +167,7 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           .implementation ol{padding-inline-start:1.45rem}.implementation h3{font-size:1.02rem;margin:.7rem 0 .15rem}
           .skip:not(:focus){position:absolute;clip:rect(0,0,0,0)}.skip:focus{display:inline-block;margin:1rem}
            .recording-chapters summary,.recording-chapters a{min-height:44px;padding:.35rem 0}.recording-chapters summary{cursor:pointer;font-weight:650}.recording-chapters a{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.32rem}.recording-chapters ol{margin:.2em 0}
+.media-recovery p:not(:empty){margin:.55rem 0;font-size:.9rem}.media-recovery p:empty{margin:0}.media-recovery button{min-height:44px;padding:.35rem .75rem;background:#e6ecda;color:#34432c;border:1px solid #aab89a;border-radius:.25rem;font:inherit;cursor:pointer}.media-recovery button:focus-visible{outline:2px solid #516840;outline-offset:3px}
 </style></head><body><a class="skip" href="#case-title">Skip to project</a><main>
           <nav class="shortcuts" aria-label="Portfolio links"><a href="/">Back to portfolio</a><a href="/work/">All projects</a><a href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf">Résumé (PDF)</a><a href="${escape(portfolioEmailLink)}">Email Ashish</a></nav>
           <article aria-labelledby="case-title">
