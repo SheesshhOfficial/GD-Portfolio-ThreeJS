@@ -2,6 +2,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {projectRoutes,propHuntGamePath,gameShowcaseRoutes} from '../src/data/projectRoutes.ts';
 import {projectClipPath,projectVideoForId} from '../src/data/projectVideos.ts';
+import {webpDimensions} from '../build/webpDimensions.ts';
 const output=process.argv[2]||'dist';
 const status=JSON.parse(readFileSync(`${output}/launch-status.json`,'utf8'));
 for(const project of projectRoutes){
@@ -14,10 +15,9 @@ for(const project of projectRoutes){
   assert.ok(html.includes(`property="og:image" content="${previewUrl}"`));
   assert.ok(html.includes(`name="twitter:image" content="${previewUrl}"`));
   if(hasCasePreview){
-    const asset=readFileSync(output+preview);
-    assert.equal(asset.subarray(8,12).toString(),'WEBP');
-    assert.ok(html.includes(`property="og:image:width" content="${clip.width}"`));
-    assert.ok(html.includes(`property="og:image:height" content="${clip.height}"`));
+    const size=webpDimensions(readFileSync(output+preview),preview);
+    assert.ok(html.includes(`property="og:image:width" content="${size.width}"`));
+    assert.ok(html.includes(`property="og:image:height" content="${size.height}"`));
   }
   assert.ok(html.includes('property="og:image:alt"'));
   assert.ok(html.includes('name="twitter:image:alt"'));

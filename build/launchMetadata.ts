@@ -6,6 +6,7 @@ import {formatClipTime,projectClipPath,projectVideoForId,supplementalProjectVide
 import {portfolioEmailLink} from '../src/data/contact';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
 import { plainContribution, plainFeaturedProjects, plainFeaturedProof, plainWorkPage } from './plainWork';
+import {webpDimensions} from './webpDimensions';
 
 const publicSiteOrigin='https://gd-portfolio-omega.vercel.app';
 const homeTitle='Ashish Ranjan — Gameplay Programmer | Unity & Unreal';
@@ -89,11 +90,11 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
     writeBundle(){
       const output=resolve(config.root,config.build.outDir);
       // The default deployment runs the Vite build, not the separate verification script.
-      const disguisePair=readFileSync(resolve(output,`.${propHuntGamePath}prop-disguise-before-after.webp`));
-      if(disguisePair.length<20||disguisePair.length>=40*1024||
-        disguisePair.toString('ascii',0,4)!=='RIFF'||disguisePair.toString('ascii',8,12)!=='WEBP'||
-        disguisePair.readUInt32LE(4)+8!==disguisePair.length) {
-        throw new Error('Prop Hunt comparison must be a complete WebP under 40 KiB.');
+      const disguisePairPath=`${propHuntGamePath}prop-disguise-before-after.webp`;
+      const disguisePair=readFileSync(output+disguisePairPath);
+      const disguiseSize=webpDimensions(disguisePair,disguisePairPath);
+      if(disguisePair.length>=40*1024||disguiseSize.width!==840||disguiseSize.height!==236) {
+        throw new Error('Prop Hunt comparison must be an 840×236 WebP under 40 KiB.');
       }
       const home=readFileSync(resolve(output,'index.html'),'utf8');
       const plainMarker='<!-- PLAIN_PROJECT_CONTENT -->';
@@ -111,7 +112,10 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
         // Keep supporting clips and narrow recordings out of landscape share cards.
         // Case previews use existing published in-engine frames, not new screenshot claims.
         const share=clip && clip.placement!=='supporting' && clip.width/clip.height>=1.5
-          ? {path:projectClipPath(clip,'webp'),width:clip.width,height:clip.height,type:'image/webp',alt:`Recording still: ${clip.label}`}
+          ? (() => {
+            const path=projectClipPath(clip,'webp');
+            return {path,...webpDimensions(readFileSync(output+path),path),type:'image/webp',alt:`Recording still: ${clip.label}`};
+          })()
           : portfolioShareImage;
         const recordings=[clip,supplementalProjectVideoForId(project.id)].map(item=>item?renderRecording(item):'').join('');
         const breakdownSteps=selectedBreakdowns.get(project.id) ?? 0;
