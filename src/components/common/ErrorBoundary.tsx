@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('ErrorBoundary caught an error in 3D canvas:', error, errorInfo);
+    console.error('A portfolio view could not render:', error, errorInfo);
     if (this.props.onError) {
       this.props.onError(error, errorInfo);
     }

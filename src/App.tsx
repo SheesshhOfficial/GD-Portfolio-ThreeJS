@@ -4,7 +4,17 @@ import { TopBar } from './components/ui/TopBar';
 import { CinematicSkipButton } from './components/ui/CinematicSkipButton';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { StudioLanding } from './components/ui/StudioLanding';
-import { PendingDialog, usePendingDialogCancel } from './components/ui/PendingDialog';
+import { LoadablePanel, usePendingDialogCancel } from './components/ui/PendingDialog';
+
+import { projectPath } from './data/projectRoutes';
+
+function PortfolioRecovery({ blocked = false }: { blocked?: boolean }) {
+  return <main id="main-content" className="portfolio-recovery" tabIndex={-1} inert={blocked}>
+    <h1>The interactive portfolio couldn’t load.</h1>
+    <p>The game showcases and technical breakdowns are still available.</p>
+    <a href="/work/">Open the text portfolio</a>
+  </main>;
+}
 
 // Lazy-load direct navigation menu drawer
 const DirectNavigationMenu = lazy(() =>
@@ -107,8 +117,17 @@ const PortfolioApp: React.FC = () => {
     dispatch({ type: 'SET_WEBGL_SUPPORTED', payload: false });
   };
 
-  const studyLoading=state.activeExhibitId ? <PendingDialog title="Opening study…" onCancel={cancelStudyOpening} /> : null;
-  const architectureLoading=state.isBreakdownOpen ? <PendingDialog title="Opening architecture…" onCancel={cancelArchitectureOpening} /> : null;
+  const studyPath = projectPath(state.activeExhibitId);
+  const studyPanels = <>
+    {state.activeExhibitId && <LoadablePanel key={state.activeExhibitId} name="study" onClose={cancelStudyOpening}
+      fallbackLink={{href:studyPath,label:'Open the static case'}}>
+      <ExhibitCard />
+    </LoadablePanel>}
+    {state.isBreakdownOpen && <LoadablePanel name="architecture" onClose={cancelArchitectureOpening}
+      fallbackLink={{href:`${studyPath}#case-scope`,label:'Read the evidence notes'}}>
+      <TransformationBreakdownDrawer />
+    </LoadablePanel>}
+  </>;
   return (
     <>
       {/* Accessible skip link */}
@@ -118,14 +137,16 @@ const PortfolioApp: React.FC = () => {
 
       {/* Global Top Bar Navigation */}
       <TopBar onPanelOpenChange={setPanelOpen} />
-      <Suspense fallback={state.tourStep !== null && !backgroundBlocked ? <PendingDialog title="Opening cabinet tour…" onCancel={cancelTourOpening} /> : null}>
-        {state.tourStep !== null && <StudioTour blocked={backgroundBlocked} onRetryStudio={retryStudio} />}
-      </Suspense>
+      {state.tourStep !== null && <LoadablePanel name="cabinet tour" onClose={cancelTourOpening} showPending={!backgroundBlocked}
+        fallbackLink={{href:'/work/#game-showcases',label:'Open the game index'}}>
+        <StudioTour blocked={backgroundBlocked} onRetryStudio={retryStudio} />
+      </LoadablePanel>}
 
       {/* Direct Navigation Drawer Overlay */}
-      <Suspense fallback={state.isDirectMenuOpen ? <PendingDialog title="Opening work index…" onCancel={cancelWorkOpening} /> : null}>
-        {state.isDirectMenuOpen && <DirectNavigationMenu />}
-      </Suspense>
+      {state.isDirectMenuOpen && <LoadablePanel name="work index" onClose={cancelWorkOpening}
+        fallbackLink={{href:'/work/',label:'Open the text portfolio'}}>
+        <DirectNavigationMenu />
+      </LoadablePanel>}
 
       {/* Primary Content Presentation */}
       {state.viewMode === '3d' && state.webglSupported ? (
@@ -167,31 +188,17 @@ const PortfolioApp: React.FC = () => {
           </div>
 
           {/* Interactive Exhibit Card (Overlaid above Canvas) */}
-          <Suspense fallback={studyLoading}>
-            {state.activeExhibitId && <ExhibitCard />}
-          </Suspense>
-
-          {/* Deep-Dive Technical Breakdown Drawer */}
-          <Suspense fallback={architectureLoading}>
-            {state.isBreakdownOpen && <TransformationBreakdownDrawer />}
-          </Suspense>
+          {studyPanels}
 
         </main>
       ) : (
         <>
-          <Suspense
-            fallback={
-              <div className="study-loading" role="status">Opening project gallery…</div>
-            }
-          >
-            <Static2DView blocked={galleryBlocked} />
-          </Suspense>
-          <Suspense fallback={studyLoading}>
-            {state.activeExhibitId && <ExhibitCard />}
-          </Suspense>
-          <Suspense fallback={architectureLoading}>
-            {state.isBreakdownOpen && <TransformationBreakdownDrawer />}
-          </Suspense>
+          <ErrorBoundary fallback={<PortfolioRecovery blocked={galleryBlocked} />}>
+            <Suspense fallback={<div className="study-loading" role="status">Opening project gallery…</div>}>
+              <Static2DView blocked={galleryBlocked} />
+            </Suspense>
+          </ErrorBoundary>
+          {studyPanels}
         </>
       )}
     </>
@@ -201,7 +208,9 @@ const PortfolioApp: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <PortfolioProvider>
-      <PortfolioApp />
+      <ErrorBoundary fallback={<PortfolioRecovery />}>
+        <PortfolioApp />
+      </ErrorBoundary>
     </PortfolioProvider>
   );
 };

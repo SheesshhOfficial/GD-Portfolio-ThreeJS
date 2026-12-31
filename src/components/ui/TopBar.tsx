@@ -1,8 +1,8 @@
 import { PortfolioIcon } from './PortfolioIcon';
-import React, { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import React, { lazy, useCallback, useRef, useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import styles from './TopBar.module.css';
-import { PendingDialog, usePendingDialogCancel } from './PendingDialog';
+import { LoadablePanel, usePendingDialogCancel } from './PendingDialog';
 const StudioPanel = lazy(()=>import('./StudioPanel'));
 
 type Panel = 'about' | 'services' | 'settings';
@@ -88,9 +88,10 @@ export const TopBar: React.FC<{ onPanelOpenChange: (open: boolean) => void }> = 
         </button>
 
       </nav>
-      <Suspense fallback={panel ? <PendingDialog title={panel === 'about' ? 'Opening About…' : panel === 'services' ? 'Opening Services…' : 'Opening Settings…'} onCancel={closePanel} /> : null}>
-        {panel && <StudioPanel mode={panel} onClose={closePanel} onOpenStudy={openStudy} />}
-      </Suspense>
+      {panel && <LoadablePanel key={panel} name={panel === 'about' ? 'About' : panel === 'services' ? 'Services' : 'Settings'}
+        onClose={closePanel} fallbackLink={{href:'/work/',label:'Open the text portfolio'}}>
+        <StudioPanel mode={panel} onClose={closePanel} onOpenStudy={openStudy} />
+      </LoadablePanel>}
     </header>
   );
 };
