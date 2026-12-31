@@ -67,6 +67,31 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
 
   const [query, setQuery] = useState('');
   const [recordedOnly, setRecordedOnly] = useState(false);
+  const gallery = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = gallery.current;
+    if (!root) return;
+    const stills = root.querySelectorAll<HTMLImageElement>('img[data-gallery-still]:not([src])');
+    const show = (still: HTMLImageElement) => {
+      if (still.dataset.galleryStill) still.src = still.dataset.galleryStill;
+    };
+    if (typeof IntersectionObserver !== 'function') {
+      stills.forEach(show);
+      return;
+    }
+    // The browser's built-in lazy image margin can prefetch most of the
+    // archive before the visitor reaches it. Keep the hero independent.
+    const near = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const still = entry.target as HTMLImageElement;
+        show(still);
+        near.unobserve(still);
+      }
+    }, { root, rootMargin: '180px 0px' });
+    stills.forEach(still => near.observe(still));
+    return () => near.disconnect();
+  }, [filter, query, recordedOnly]);
   const [demoOpen, setDemoOpen] = useState(false);
   const demoLink = useRef<HTMLAnchorElement>(null);
   const demoSection = useRef<HTMLElement>(null);
@@ -115,7 +140,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
     dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: id });
   };
   return (
-    <main id="main-content" tabIndex={-1} className="portfolio-gallery" inert={blocked} onFocus={keepGalleryFocusVisible}>
+    <main ref={gallery} id="main-content" tabIndex={-1} className="portfolio-gallery" inert={blocked} onFocus={keepGalleryFocusVisible}>
       <div className="gallery-intro">
         <p className="eyebrow">GAMEPLAY PORTFOLIO</p>
         <h1>Ashish Ranjan.<br /><em>Gameplay programmer.</em></h1>
@@ -232,7 +257,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
               return <article className={`gallery-project pillar-${item.pillarId}`} key={item.id}>
                 <div className="gallery-art">
                   {clip&&clip.placement!=='supporting'
-                    ? <img className="gallery-video-still" src={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" />
+                    ? <img className="gallery-video-still" data-gallery-still={projectClipPath(clip, 'webp')} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" />
                     : <ProjectArtwork id={item.id} />}
                   <span className={clip ? 'art-caption gallery-video-badge' : 'art-caption'} id={clip ? `gallery-media-${item.id}` : undefined}>{clip?.placement==='supporting' ? 'SUPPORTING VIDEO IN CASE' : clip ? 'VIDEO IN CASE STUDY' : item.id === 'EX-NT-LEARNING' ? 'CLIENT CASE · SCHEMATIC' : 'CONCEPT ILLUSTRATION'}</span>
                 </div>
