@@ -1,5 +1,5 @@
 import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
-import { projectClipPath, type ProjectVideo as ProjectVideoData } from '../../data/projectVideos';
+import { formatClipTime, projectClipPath, type ProjectVideo as ProjectVideoData } from '../../data/projectVideos';
 import styles from './ExhibitCard.module.css';
 
 export interface ProjectVideoHandle {
@@ -23,14 +23,23 @@ export function ProjectVideo({ clip, ref }: { clip: ProjectVideoData; ref?: Ref<
     else if (hasError) playButton.current?.focus({ preventScroll: true });
   }, [loaded, hasError]);
 
-  const play = () => {
+  const play = (start?: number) => {
     const video = player.current;
     if (!video) return;
     setHasError(false);
     setLoaded(true);
     // Assign no media URL until a user actually interacts. Stay in the gesture
     // handler for play() so browsers do not treat it as unsolicited playback.
-    video.src = source;
+    if (!loaded) video.src = source;
+    if (start !== undefined) {
+      try { video.currentTime = start; }
+      catch { video.addEventListener('loadedmetadata', () => { video.currentTime = start; }, { once: true }); }
+      requestAnimationFrame(() => {
+        if (!video.isConnected) return;
+        video.scrollIntoView({ block: 'nearest' });
+        video.focus({ preventScroll: true });
+      });
+    }
     void video.play().catch(() => {
       // If playing is disallowed, native controls remain available.
     });
@@ -59,7 +68,7 @@ export function ProjectVideo({ clip, ref }: { clip: ProjectVideoData; ref?: Ref<
         style={frameAtNativeAspect ? { aspectRatio: `${clip.width} / ${clip.height}` } : undefined}>
       {!loaded && <>
         <img src={poster} alt="" width={clip.width} height={clip.height} decoding="async" />
-        <button ref={playButton} type="button" onClick={play} aria-label={`${playLabel}: ${clip.label}`}>
+        <button ref={playButton} type="button" onClick={() => play()} aria-label={`${playLabel}: ${clip.label}`}>
           <span aria-hidden="true">▶</span> {playLabel}
         </button>
       </>}
@@ -67,6 +76,16 @@ export function ProjectVideo({ clip, ref }: { clip: ProjectVideoData; ref?: Ref<
         width={clip.width} height={clip.height} tabIndex={0} aria-label={clip.label} aria-describedby={projectVideoCaption} onError={fail} />
     </div>
     <figcaption><strong>{clip.label}</strong><span id={projectVideoCaption}>{clip.caption}</span>
+      {!!clip.chapters?.length && <details className={styles.clipChapters}>
+        <summary>Jump to a view</summary>
+        <ol>{clip.chapters.map(chapter => <li key={chapter.at}><a href={`${source}#t=${chapter.at}`} onClick={event => {
+          if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+              !player.current?.canPlayType('video/mp4')) return;
+          event.preventDefault();
+          play(chapter.at);
+        }}><time dateTime={`PT${chapter.at}S`}>{formatClipTime(chapter.at)}</time> {chapter.label}</a></li>)}</ol>
+      </details>}
+
       {hasError && <p role="status">The embedded player could not open this clip. <a href={source}>{clip.stereoAudio ? 'Open the MP4 with stereo audio' : 'Open the MP4 directly'}</a>.</p>}
     </figcaption>
   </figure>;

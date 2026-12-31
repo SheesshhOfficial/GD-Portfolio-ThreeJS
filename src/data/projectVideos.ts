@@ -23,6 +23,9 @@ export interface ProjectVideo {
   assetRevision?: string;
   /** Preserve this clip's native picture shape and leave a well for controls. */
   nativeFrame?: true;
+  /** Named seek points checked against the published recording. */
+  chapters?: readonly { at: number; label: string }[];
+
 }
 
 export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
@@ -42,6 +45,13 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     caption: 'Three independent local generations from the same camera path, followed by lower-oblique and top-down views from separate Unreal Engine runs.',
     width: 800,
     height: 450,
+    chapters: [
+      { at: 1, label: 'Layout 1 · same camera' },
+      { at: 3, label: 'Layout 2 · same camera' },
+      { at: 5, label: 'Layout 3 · same camera' },
+      { at: 8, label: 'Lower oblique · another run' },
+      { at: 11, label: 'Top down · another run' },
+    ],
   },
   'EX-PG-SESSIONS': {
     slug: 'multiplayer-lobbies',
@@ -191,4 +201,8 @@ export function projectVideoForId(id: string | null | undefined): ProjectVideo |
 export function projectClipPath(clip: ProjectVideo, extension: 'mp4' | 'webp'): string {
   const revision = clip.assetRevision ? `-${clip.assetRevision}` : '';
   return `/portfolio-media/project-clips/${clip.slug}${revision}.${extension}`;
+}
+
+export function formatClipTime(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }

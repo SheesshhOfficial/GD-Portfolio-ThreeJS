@@ -2,7 +2,7 @@ import type {Plugin,ResolvedConfig} from 'vite';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {projectRoutes,gameShowcaseRoutes,propHuntGamePath,undeadOvertimeGamePath,nipunTarangGamePath,relatedPropHuntProjects} from '../src/data/projectRoutes';
-import {projectClipPath,projectVideoForId,supplementalProjectVideoForId,type ProjectVideo} from '../src/data/projectVideos';
+import {formatClipTime,projectClipPath,projectVideoForId,supplementalProjectVideoForId,type ProjectVideo} from '../src/data/projectVideos';
 import {portfolioEmailLink} from '../src/data/contact';
 import {EXHIBITS_MAP} from '../src/data/exhibits';
 import { plainContribution, plainFeaturedProjects, plainFeaturedProof, plainWorkPage } from './plainWork';
@@ -73,6 +73,7 @@ const renderRecording = (clip: ProjectVideo) => {
     <video controls playsinline preload="none" width="${clip.width}" height="${clip.height}" poster="${escape(projectClipPath(clip,'webp'))}" aria-label="${escape(clip.label)}">
       <source src="${mp4}" type="video/mp4">
     </video>
+${clip.chapters?.length ? `<details class="recording-chapters"><summary>Jump to a view</summary><ol>${clip.chapters.map(chapter=>`<li><a href="${mp4}#t=${chapter.at}"><time datetime="PT${chapter.at}S">${formatClipTime(chapter.at)}</time> ${escape(chapter.label)}</a></li>`).join('')}</ol></details>` : ''}
     <a href="${mp4}">Open ${escape(clip.label)} (MP4)</a>
   </figure>`;
 };
@@ -149,7 +150,8 @@ export function launchMetadata(rawOrigin:string,indexRequested:boolean):Plugin{
           .case-jumps{display:flex;flex-wrap:wrap;gap:0 1rem;margin-top:.6rem}.case-jumps a{display:inline-flex;align-items:center;min-height:44px}
           .implementation ol{padding-inline-start:1.45rem}.implementation h3{font-size:1.02rem;margin:.7rem 0 .15rem}
           .skip:not(:focus){position:absolute;clip:rect(0,0,0,0)}.skip:focus{display:inline-block;margin:1rem}
-          </style></head><body><a class="skip" href="#case-title">Skip to project</a><main>
+           .recording-chapters summary,.recording-chapters a{min-height:44px;padding:.35rem 0}.recording-chapters summary{cursor:pointer;font-weight:650}.recording-chapters a{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.32rem}.recording-chapters ol{margin:.2em 0}
+</style></head><body><a class="skip" href="#case-title">Skip to project</a><main>
           <nav class="shortcuts" aria-label="Portfolio links"><a href="/">Back to portfolio</a><a href="/work/">All projects</a><a href="/portfolio-media/ashish-ranjan-gamedev-resume.pdf">Résumé (PDF)</a><a href="${escape(portfolioEmailLink)}">Email Ashish</a></nav>
           <article aria-labelledby="case-title">
           <header><p class="label">${escape(exhibit.engine)} · ${escape(exhibit.badgeLabel)}${chapterTitle}</p>${projectHeading.replace('<h1>', '<h1 id="case-title" tabindex="-1">')}</header>

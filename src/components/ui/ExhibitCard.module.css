@@ -32,3 +32,8 @@
 .introActions{display:flex;flex-wrap:wrap;gap:.28rem .85rem;align-items:center}
 .studyGameLink{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;color:#394f2d;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
 .studyGameLink:focus-visible{outline:3px solid #687f4f;outline-offset:3px}
+
+.clipChapters summary{min-height:44px;padding:.4rem 0;cursor:pointer;font-weight:650;}
+.clipChapters ol{margin:.15rem 0 .4rem;padding-left:1.45rem;}
+.clipChapters a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.32rem;min-height:44px;}
+.clipChapters time{font-variant-numeric:tabular-nums;font-weight:650;}

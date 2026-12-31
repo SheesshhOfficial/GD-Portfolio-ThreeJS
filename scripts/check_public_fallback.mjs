@@ -56,6 +56,10 @@ for (const { id, slug } of projectRoutes) {
     assert(page.includes('Try candidates against spatial constraints'));
     assert(page.includes('resolved close-wall fallback bypasses collision checking'));
     assert(page.includes('href="/projects/multiplayer-lobbies/"'));
+    for (const time of [1, 3, 5, 8, 11]) {
+      assert(page.includes(`href="/portfolio-media/project-clips/procedural-dungeons.mp4#t=${time}"`),
+        `Missing native recording seek link: ${time}s`);
+    }
   }
   if (id === 'EX-PG-SESSIONS') {
     assert(page.includes('Leave and reset') && page.includes('Direct-IP joining is a separate exposed path'));
