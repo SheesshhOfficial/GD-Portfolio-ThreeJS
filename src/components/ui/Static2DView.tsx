@@ -14,9 +14,18 @@ import './PortfolioGallery.css';
 const featuredDemoId = 'EX-PH-TRANSFORM';
 const featuredDemo = projectVideoForId(featuredDemoId);
 const gameDescriptions = {
-  'EX-PH-TRANSFORM': 'Disguise yourself among props or hunt what looks out of place. Includes native clips and same-PC test scope.',
-  'EX-NT-LEARNING': 'Flying Math and Shabd Machine teach arithmetic and Marathi word-building through play.',
-  'EX-UO-DEPOT': 'Restore power, defend three waves, and extract together. See the same-PC mission evidence.',
+  'EX-PH-TRANSFORM': {
+    play: 'Hide among props or hunt what looks out of place.',
+    work: 'Disguise replication, round rules and HUD logic.',
+  },
+  'EX-NT-LEARNING': {
+    play: 'Solve arithmetic and build Marathi words.',
+    work: 'Unity gameplay, Marathi UI and reusable screen prefabs.',
+  },
+  'EX-UO-DEPOT': {
+    play: 'Restore power, defend three waves, and extract together.',
+    work: 'Host-owned mission progression and team extraction rules.',
+  },
 };
 
 // Verified implementation terms that a reviewer might search by, independent of titles.
@@ -226,7 +235,8 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
                 <div className="gallery-featured-copy">
                   <small>{project.discipline}</small>
                   <strong>{project.title}</strong>
-                  <p>{gameDescriptions[project.id]}</p>
+                  <p>{gameDescriptions[project.id].play}</p>
+                  <p><b>My work:</b> {gameDescriptions[project.id].work}</p>
                   <span className="gallery-featured-cta">Explore the game <PortfolioIcon /></span>
                 </div>
               </a>
