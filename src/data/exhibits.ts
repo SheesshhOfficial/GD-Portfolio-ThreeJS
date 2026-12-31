@@ -207,7 +207,7 @@ export const EXHIBIT_COMBAT: ExhibitData = {
   boundaryDescription:
     'The recording does not show a hit, health change, elimination or spectator possession. The inspected trace runs against current server state using client-supplied view data; historical rewind was not found.',
   provenanceNote:
-    'Combat and spectator Blueprints are in the project repository. The visual effects and meshes are not presented as original work.',
+    'Combat and spectator Blueprints were inspected in the Unreal project; the public source samples do not include those assets. The visual effects and meshes are not presented as original work.',
   authorshipStatus: 'This is a Prop Hunt systems study. Ashish’s individual implementation scope for this feature is not documented here.',
 };
 
@@ -228,7 +228,7 @@ export const EXHIBIT_AUDIO: ExhibitData = {
     'An isolated Unreal test places the same taunt to either side of the listener and then at two distances. The recording includes stereo audio and measured levels; headphones make the comparisons easier to hear.',
   evidenceIntro: 'Separately, the linked C++ voice-packet helper looks up the active world’s voice interface and clears queued packets when available. It is not part of the recorded attenuation test.',
   evidenceLinks: [
-    { label: 'Read the C++ voice-packet helper', href: 'https://github.com/SheesshhOfficial/PropHuntUnrealEngine/blob/f2d58795ff410ba645dd278963e6565e236130e2/Source/SheeshhPropHuntYT/Private/VOIPLIB.cpp#L13-L39' },
+    { label: 'Read the C++ voice-packet helper', href: 'https://github.com/SheesshhOfficial/PropHuntUnrealEngine/blob/f2d58795ff410ba645dd278963e6565e236130e2/Source/SheeshhPropHuntYT/Private/VOIPLIB.cpp#L13-L43' },
   ],
   mediaPlaceholders: [
     {
@@ -410,7 +410,7 @@ export const EXHIBIT_CUSTOMIZATION: ExhibitData = {
   boundaryDescription:
     'Inspection confirms Server_Emote, Multicast_Emote, Server_costumeChange, Multicast_CostumeChange, and the Blueprint Set Leader Pose Component structure for Body/Hands/Helmet. Character and animation sources are classified as PROVENANCE_PENDING without verified origin manifests. Authorship and runtime animation quality remain pending capture.',
   provenanceNote:
-    'The replication and Leader Pose logic is in the project repository. Credits for the character meshes and animations have not yet been verified.',
+    'Replication and Leader Pose logic were inspected in the Unreal project; the public source samples do not include those Blueprint assets. Credits for the character meshes and animations have not yet been verified.',
   authorshipStatus: 'Credits for this study have not yet been verified.',
 };
 
