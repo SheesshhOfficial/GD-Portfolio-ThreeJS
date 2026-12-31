@@ -58,6 +58,13 @@ const PortfolioApp: React.FC = () => {
     });
   }, [dispatch]);
   usePendingDialogCancel(Boolean(state.activeExhibitId), 'study-title', cancelStudyOpening);
+  const cancelArchitectureOpening = useCallback(() => {
+    dispatch({ type: 'SET_BREAKDOWN_OPEN', payload: false });
+    requestAnimationFrame(() => {
+      (document.getElementById('inspect-transform-btn') || document.getElementById('inspect-architecture-btn'))?.focus();
+    });
+  }, [dispatch]);
+  usePendingDialogCancel(state.isBreakdownOpen, 'transformation-breakdown-drawer', cancelArchitectureOpening);
 
   // The lightweight gallery needs neither a GPU probe nor the Studio bundle.
   useEffect(() => {
@@ -84,6 +91,7 @@ const PortfolioApp: React.FC = () => {
   };
 
   const studyLoading=state.activeExhibitId ? <PendingDialog title="Opening study…" onCancel={cancelStudyOpening} /> : null;
+  const architectureLoading=state.isBreakdownOpen ? <PendingDialog title="Opening architecture…" onCancel={cancelArchitectureOpening} /> : null;
   return (
     <>
       {/* Accessible skip link */}
@@ -145,7 +153,7 @@ const PortfolioApp: React.FC = () => {
           </Suspense>
 
           {/* Deep-Dive Technical Breakdown Drawer */}
-          <Suspense fallback={null}>
+          <Suspense fallback={architectureLoading}>
             {state.isBreakdownOpen && <TransformationBreakdownDrawer />}
           </Suspense>
 
@@ -162,7 +170,7 @@ const PortfolioApp: React.FC = () => {
           <Suspense fallback={studyLoading}>
             {state.activeExhibitId && <ExhibitCard />}
           </Suspense>
-          <Suspense fallback={null}>
+          <Suspense fallback={architectureLoading}>
             {state.isBreakdownOpen && <TransformationBreakdownDrawer />}
           </Suspense>
         </>
