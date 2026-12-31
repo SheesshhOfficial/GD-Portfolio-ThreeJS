@@ -52,9 +52,14 @@ for (const { id, slug } of projectRoutes) {
     assert(page.includes(`<source src="${mp4}" type="video/mp4">`));
     assert(page.includes(`<a href="${mp4}">`), `Missing direct media fallback: ${slug}`);
   }
-  const selected = ['EX-PH-TRANSFORM','EX-UO-DEPOT','EX-NT-LEARNING','EX-PG-DUNGEON','EX-PG-SESSIONS'].includes(id);
+  const selected = ['EX-PH-TRANSFORM','EX-UO-DEPOT','EX-NT-LEARNING','EX-PG-DUNGEON','EX-PG-SESSIONS','EX-VP-GESTURE'].includes(id);
   assert.equal(page.includes('id="case-implementation"'), selected, `Unexpected technical breakdown: ${slug}`);
   assert(page.includes('href="#case-scope"') && page.includes('id="case-scope"'));
+  if (id === 'EX-VP-GESTURE') {
+    assert(page.includes('holds out a complete recording session') || page.includes('hold out a complete recording session'));
+    assert(page.includes('game_state.py#L1-L125') && page.includes('README.md#L83-L85'));
+    assert(page.includes('not live-camera performance or recognition accuracy on new players'));
+  }
   if (id === 'EX-PG-DUNGEON') {
     assert(page.includes('Try candidates against spatial constraints'));
     assert(page.includes('resolved close-wall fallback bypasses collision checking'));

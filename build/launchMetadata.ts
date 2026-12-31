@@ -65,7 +65,7 @@ const gameShowcases = [{
 }];
 const selectedBreakdowns: ReadonlyMap<string, number> = new Map([
   ['EX-PH-TRANSFORM', 3], ['EX-UO-DEPOT', 3], ['EX-NT-LEARNING', 3],
-  ['EX-PG-DUNGEON', 3], ['EX-PG-SESSIONS', 4],
+  ['EX-PG-DUNGEON', 3], ['EX-PG-SESSIONS', 4], ['EX-VP-GESTURE', 3],
 ]);
 const renderRecording = (clip: ProjectVideo) => {
   const mp4=escape(projectClipPath(clip,'mp4'));
