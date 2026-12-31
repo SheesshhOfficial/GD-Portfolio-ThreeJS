@@ -154,6 +154,11 @@ assert.deepEqual(socialResponse, await readFile('public/social-preview.png'),
   'Live sharing image differs from its tracked public copy.');
 if (compare) {
   for (const clip of [...Object.values(projectVideos), ...Object.values(supplementalProjectVideos)]) {
+    if (clip.captions) {
+      const path = projectClipPath(clip, 'en.vtt');
+      const bytes = await get(path, /^text\/vtt/i);
+      assert.deepEqual(bytes, await readFile('dist' + path), `Live captions differ from build: ${path}`);
+    }
     for (const [extension, type] of [['mp4', /^video\/mp4/i], ['webp', /^image\/webp/i]]) {
       const path = projectClipPath(clip, extension);
       const bytes = await get(path, type);

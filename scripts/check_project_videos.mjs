@@ -65,6 +65,20 @@ for (const { id, slug } of projectRoutes) {
     }
     assert(!/<(?:video|source)\b/i.test(textCase), `The text index must be link-only: ${slug}`);
     assert(fallback.includes(`<source src="${video}" type="video/mp4">`), `Expected inline native player for ${slug}`);
+    if (clip.captions) {
+      const trackPath = projectClipPath(clip, 'en.vtt');
+      const reference = `<track kind="captions" label="English" srclang="en" src="${trackPath}">`;
+      const track = readFileSync('public' + trackPath);
+      assert(track.length <= 4096, `Captions exceed the text track budget: ${trackPath}`);
+      paths.add(trackPath.split('/').at(-1));
+      assert(track.toString().startsWith('WEBVTT\n\n'), `Invalid captions header: ${trackPath}`);
+      assert.deepEqual(track, readFileSync(dist + trackPath), `Published captions differ: ${trackPath}`);
+      assert(fallback.includes(reference), `Missing no-JS captions: ${slug}`);
+      if (slug === 'spatial-audio') {
+        assert(readFileSync(join(dist, 'games/prop-hunt/index.html'), 'utf8').includes(reference),
+          'Prop Hunt must offer the captions for its audible taunt clip.');
+      }
+    }
     for (const [player] of fallback.matchAll(/<video\b[^>]*>/gi)) {
       assert(player.includes('preload="none"') && !player.includes('autoplay'), `Playback must be opt-in: ${slug}`);
     }
@@ -107,4 +121,4 @@ for (const base of ['public', dist]) {
   const files = existsSync(folder) ? readdirSync(folder) : [];
   assert.deepEqual(files.sort(), [...paths].sort(), `Unexpected public files in ${folder}`);
 }
-console.log(`Project video checks passed: ${Object.keys(projectVideos).length + Object.keys(supplementalProjectVideos).length} active on-demand clips and ${paths.size / 2} total media pairs including preserved earlier URLs.`);
+console.log(`Project video checks passed: ${Object.keys(projectVideos).length + Object.keys(supplementalProjectVideos).length} active on-demand clips and ${[...paths].filter(path => path.endsWith('.mp4')).length} total media pairs including preserved earlier URLs; ${[...paths].filter(path => path.endsWith('.vtt')).length} caption tracks.`);

@@ -17,6 +17,8 @@ export interface ProjectVideo {
   covers?: readonly string[];
   /** True when the visitor should explicitly choose to play the stereo recording. */
   stereoAudio?: boolean;
+  /** English captions describing the recording’s audible cues. */
+  captions?: true;
   /** Put supplementary evidence below the existing case hero instead of replacing its art. */
   placement?: 'supporting';
   /** Serve a new lead pair without invalidating the original public media URLs. */
@@ -116,6 +118,7 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 960,
     height: 540,
     stereoAudio: true,
+    captions: true,
     chapters: [
       { at: 0, label: 'Left · 7.06 m' },
       { at: 3, label: 'Right · 7.06 m' },
@@ -215,7 +218,7 @@ export function projectVideoForId(id: string | null | undefined): ProjectVideo |
   return id && Object.hasOwn(projectVideos, id) ? projectVideos[id as ProjectId] : undefined;
 }
 
-export function projectClipPath(clip: ProjectVideo, extension: 'mp4' | 'webp'): string {
+export function projectClipPath(clip: ProjectVideo, extension: 'mp4' | 'webp' | 'en.vtt'): string {
   const revision = clip.assetRevision ? `-${clip.assetRevision}` : '';
   return `/portfolio-media/project-clips/${clip.slug}${revision}.${extension}`;
 }

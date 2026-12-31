@@ -72,7 +72,8 @@ const renderRecording = (clip: ProjectVideo) => {
   return `<figure class="case-recording" style="--recording-width:${Math.round(480 * clip.width / clip.height)}px">
     <figcaption><strong>${escape(clip.label)}</strong><p>${escape(clip.caption)}</p></figcaption>
     <video controls playsinline preload="none" width="${clip.width}" height="${clip.height}" poster="${escape(projectClipPath(clip,'webp'))}" aria-label="${escape(clip.label)}">
-      <source src="${mp4}" type="video/mp4">
+      <source src="${mp4}" type="video/mp4">${clip.captions ? `
+      <track kind="captions" label="English" srclang="en" src="${escape(projectClipPath(clip,'en.vtt'))}">` : ''}
     </video>
 ${clip.chapters?.length ? `<details class="recording-chapters"><summary>Jump to a view</summary><ol>${clip.chapters.map(chapter=>`<li><a href="${mp4}#t=${chapter.at}"><time datetime="PT${chapter.at}S">${formatClipTime(chapter.at)}</time> ${escape(chapter.label)}</a></li>`).join('')}</ol></details>` : ''}
     <a href="${mp4}">Open ${escape(clip.label)} (MP4)</a>

@@ -78,7 +78,9 @@ export function ProjectVideo({ clip, ref }: { clip: ProjectVideoData; ref?: Ref<
         </button>
       </>}
       <video ref={player} hidden={!loaded} controls playsInline preload="none"
-        width={clip.width} height={clip.height} tabIndex={0} aria-label={clip.label} aria-describedby={projectVideoCaption} onError={fail} />
+        width={clip.width} height={clip.height} tabIndex={0} aria-label={clip.label} aria-describedby={projectVideoCaption} onError={fail}>
+        {loaded && clip.captions && <track kind="captions" label="English" srcLang="en" src={projectClipPath(clip, 'en.vtt')} />}
+      </video>
     </div>
     <figcaption><strong>{clip.label}</strong><span id={projectVideoCaption}>{clip.caption}</span>
       {!!clip.chapters?.length && <details className={styles.clipChapters}>
