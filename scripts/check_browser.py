@@ -111,6 +111,41 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         print(f"{width}px at {size} text: all three games and the archive reflow without horizontal overflow.", flush=True)
 
 
+def validate_rendered_arcade(base, browser):
+    # An opt-in route check: unlike the fallback suite, require a live canvas.
+    for width, height in ((390, 844), (1366, 850)):
+        page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(base + "/?view=studio", wait_until="load")
+        renderer = page.get_by_role("region", name="Interactive 3D arcade")
+        canvas = page.locator("#studio-renderer canvas")
+        expect(renderer).to_be_visible()
+        expect(canvas).to_be_visible()
+        assert canvas.evaluate(
+            "c=>{const gl=c.getContext('webgl2');return !!gl && !gl.isContextLost()"
+            " && gl.drawingBufferWidth>0 && gl.drawingBufferHeight>0;}"
+        )
+        overview = page.get_by_role("navigation", name="Arcade cabinet projects")
+        assert [link.get_attribute("href") for link in overview.get_by_role("link").all()] == list(GAMES.values())
+        page.get_by_role("button", name="Start cabinet tour").click()
+        tour = page.get_by_role("region", name="Cabinet tour")
+        for name, path in GAMES.items():
+            tour.get_by_role("button", name=name).click()
+            open_game = tour.get_by_role("link", name=f"Open {name}")
+            expect(open_game).to_have_attribute("href", path)
+            open_game.click()
+            expect(page.get_by_role("heading", name=name + ".", exact=True)).to_be_visible()
+            page.go_back()
+            expect(open_game).to_be_visible()
+            expect(canvas).to_be_visible()
+            expect(tour.get_by_text("The 3D room isn’t available", exact=False)).to_have_count(0)
+        tour.get_by_role("button", name="Exit cabinet tour").click()
+        expect(renderer).to_be_visible()
+        assert not errors, errors
+        page.close()
+        print(f"{width}px: WebGL canvas, all three cabinet routes and 3D Back verified.", flush=True)
+
 
 if __name__ == "__main__":
     arguments = argparse.ArgumentParser()
@@ -118,11 +153,18 @@ if __name__ == "__main__":
     arguments.add_argument("--browser", choices=("chromium", "firefox", "webkit"), default="chromium")
     arguments.add_argument("--executable", help="Optional locally installed browser executable.")
     arguments.add_argument("--media", action="store_true", help="Also test playback on a browser with H.264 support.")
+    arguments.add_argument("--rendered-arcade", action="store_true",
+                           help="Check the actual WebGL Arcade with Chromium software rendering.")
     opts = arguments.parse_args()
+    if opts.rendered_arcade and (opts.browser != "chromium" or opts.media):
+        arguments.error("--rendered-arcade requires Chromium and is separate from --media")
     expect.set_options(timeout=18000)
     with sync_playwright() as playwright:
         if opts.browser == "chromium":
-            options = {"args": ["--no-sandbox", "--disable-webgl", "--autoplay-policy=no-user-gesture-required"]}
+            args = ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"]
+            args += (["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+                     if opts.rendered_arcade else ["--disable-webgl"])
+            options = {"args": args}
         elif opts.browser == "firefox":
             options = {"firefox_user_prefs": {"webgl.disabled": True, "media.autoplay.default": 0}}
         else:
@@ -130,5 +172,8 @@ if __name__ == "__main__":
         if opts.executable:
             options["executable_path"] = opts.executable
         browser = getattr(playwright, opts.browser).launch(**options)
-        validate(opts.base.rstrip("/"), browser, opts.media, simulate_no_webgl=opts.browser == "webkit")
+        if opts.rendered_arcade:
+            validate_rendered_arcade(opts.base.rstrip("/"), browser)
+        else:
+            validate(opts.base.rstrip("/"), browser, opts.media, simulate_no_webgl=opts.browser == "webkit")
         browser.close()

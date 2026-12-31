@@ -22,8 +22,10 @@ For repeatable keyboard and routing checks, install Python Playwright and its
 Chromium browser, then run `python scripts/check_browser.py http://127.0.0.1:4173`
 against a running preview. Use `--browser webkit` for the installed Playwright
 WebKit engine and `--media` where H.264 playback is available. The
-script checks the text Arcade fallback on purpose, leaving actual 3D camera
-motion and physical-device playback as separate checks.
+default script checks the text Arcade fallback. Run it separately with
+`--rendered-arcade` in Chromium to verify a real WebGL canvas, the three cabinet
+routes, and Browser Back with software rendering at phone and desktop widths.
+This does not measure camera motion quality, GPU performance, or physical-device playback.
 
 ## Editing
 
