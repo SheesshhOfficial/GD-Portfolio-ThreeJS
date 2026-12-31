@@ -62,10 +62,10 @@ export default function StudioPanel({mode,onClose}: Props) {
         <p className="panel-lead">Choose visual detail and movement that feel comfortable on your device.</p>
         <label className="quality-label" htmlFor="quality-mode">Scene quality</label>
         <select id="quality-mode" value={state.quality} onChange={e=>dispatch({type:'SET_QUALITY',payload:e.target.value as 'auto'|'high'|'low'})}><option value="auto">Auto — adapt to this device</option><option value="high">High — detailed shadows and reflections</option><option value="low">Economy — fewer pixels, simpler lighting</option></select>
-        <label className="motion-option"><input type="checkbox" checked={state.motionPaused} onChange={e=>dispatch({type:'SET_MOTION_PAUSED',payload:e.target.checked})} /><span>Pause ambient motion<small>Stops sculpture rotation and pointer parallax.</small></span></label>
-        {state.isReducedMotion && <p className="settings-note">Your system requests reduced motion. Ambient animation and camera transitions are disabled.</p>}
+        <label className="motion-option"><input type="checkbox" checked={state.motionPaused} onChange={e=>dispatch({type:'SET_MOTION_PAUSED',payload:e.target.checked})} /><span>Skip Arcade camera animations<small>Jump straight to each cabinet instead of travelling through the room.</small></span></label>
+        {state.isReducedMotion && <p className="settings-note">Your system’s reduced-motion setting already skips Arcade camera animations.</p>}
         <button className="settings-gallery" onClick={()=>{dispatch({type:'SET_VIEW_MODE',payload:'2d'});onClose();}}>Use the lightweight gallery <PortfolioIcon /></button>
-        <details className="render-details"><summary>Live rendering details</summary><p>{metrics.mode}. Measurements describe this browser, not a benchmark for other devices.</p><dl><div><dt>Rendered frames / sec</dt><dd>{metrics.fps}</dd></div><div><dt>Draw calls / frame</dt><dd>{metrics.calls}</dd></div><div><dt>Triangles / frame</dt><dd>{metrics.triangles}</dd></div></dl></details>
+        <details className="render-details"><summary>Live rendering details</summary><p>{metrics.mode}. The scene redraws when needed. These readings describe this browser, not a device benchmark.</p><dl><div><dt>Recent frames / sec</dt><dd>{metrics.fps}</dd></div><div><dt>Draw calls / frame</dt><dd>{metrics.calls}</dd></div><div><dt>Triangles / frame</dt><dd>{metrics.triangles}</dd></div></dl></details>
       </>}
     </section>
   </div>;
