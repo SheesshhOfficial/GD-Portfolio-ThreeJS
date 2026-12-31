@@ -126,6 +126,22 @@ def validate(base, browser, with_media, simulate_no_webgl=False):
         print(f"{width}px at {size} text: all three games and the archive reflow without horizontal overflow.", flush=True)
 
 
+def validate_startup_recovery(base, browser):
+    page = browser.new_page(viewport={"width": 320, "height": 568})
+    page.route("**/assets/*.js", lambda request: request.abort())
+    page.goto(base + "/?view=gallery", wait_until="domcontentloaded")
+    expect(page.get_by_text("The interactive portfolio could not load.", exact=False)).to_be_visible()
+    expect(page.get_by_role("progressbar", name="Loading portfolio")).to_have_count(0)
+    archive = page.get_by_role("link", name="Project index", exact=True)
+    expect(archive).to_be_in_viewport()
+    archive.focus()
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("navigation", name="Game showcases").get_by_role("link")).to_have_count(3)
+    expect(page.locator("article")).to_have_count(18)
+    page.close()
+    print("Blocked JavaScript: an actionable fallback links to all projects at 320px.", flush=True)
+
+
 def validate_gallery_player(base, browser):
     page = browser.new_page(viewport={"width": 390, "height": 844})
     clip = "**/portfolio-media/project-clips/prop-disguise.mp4"
@@ -238,6 +254,7 @@ if __name__ == "__main__":
             validate_rendered_arcade(opts.base.rstrip("/"), browser)
         else:
             validate(opts.base.rstrip("/"), browser, opts.media, simulate_no_webgl=opts.browser == "webkit")
+            validate_startup_recovery(opts.base.rstrip("/"), browser)
             if opts.media:
                 validate_gallery_player(opts.base.rstrip("/"), browser)
         browser.close()
