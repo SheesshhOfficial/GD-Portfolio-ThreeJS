@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { PortfolioState, PortfolioAction, CameraFocus, QualityMode } from '../types/portfolio';
-import {projectForPath,projectPath,projectForId} from '../data/projectRoutes';
+import {cabinetSlug,cabinetStep,projectForPath,projectPath,projectForId} from '../data/projectRoutes';
 
 function savedPreferences(): {quality: QualityMode; motionPaused: boolean} {
   try {
@@ -40,10 +40,14 @@ function historyGameStep(): number | null {
   if (saved === true) return 0; // Older Prop Hunt back entries.
   return Number.isInteger(saved) && saved >= 0 && saved <= 2 ? saved : null;
 }
-const returnGameStep=historyGameStep();
+function urlGameStep(url: URL): number | null {
+  return url.pathname === '/' ? cabinetStep(url.searchParams.get('cabinet')) : null;
+}
+const initialUrl = new URL(window.location.href);
+const returnGameStep = historyGameStep() ?? urlGameStep(initialUrl);
 
 const initialState: PortfolioState = {
-  viewMode: viewForUrl(new URL(window.location.href)),
+  viewMode: viewForUrl(initialUrl),
   activeExhibitId: projectForPath(window.location.pathname)?.id || null,
   isDirectMenuOpen: false,
   isReducedMotion: checkInitialReducedMotion(),
@@ -80,7 +84,8 @@ function portfolioReducer(state: PortfolioState, action: PortfolioAction): Portf
   switch (action.type) {
     case 'SET_TOUR_STEP': {
       const step=action.payload===null?null:Math.max(0,Math.min(2,action.payload));
-      return {...state,tourStep:step,activeExhibitId:null,isBreakdownOpen:false,isDirectMenuOpen:false,isEntranceActive:false,viewMode:state.webglSupported?'3d':'2d',cameraFocus:stationForTourStep(step)};
+      return {...state,tourStep:step,activeExhibitId:null,isBreakdownOpen:false,isDirectMenuOpen:false,isEntranceActive:false,
+        viewMode:step===null?state.viewMode:(state.webglSupported?'3d':'2d'),cameraFocus:stationForTourStep(step)};
     }
     case 'SET_GALLERY_FILTER': return {...state,galleryFilter:action.payload};
     case 'SYNC_ROUTE': {
@@ -193,6 +198,8 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
           : origin instanceof HTMLElement&&origin!==document.body&&!origin.closest('[role="dialog"]') ? origin : null;
       }
       url.pathname=projectPath(action.payload);
+      url.hash='';
+      url.searchParams.delete('cabinet');
       url.searchParams.set('view',state.viewMode==='2d'?'gallery':'studio');
       if (!action.payload) {
         // Only go back when this tab opened a case from the actual portfolio.
@@ -215,16 +222,20 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   useEffect(()=>{
     const url=new URL(window.location.href);
     url.searchParams.set('view',state.viewMode==='2d'?'gallery':'studio');
+    const cabinet = url.pathname === '/' ? cabinetSlug(state.tourStep) : null;
+    if (cabinet) url.searchParams.set('cabinet', cabinet);
+    else url.searchParams.delete('cabinet');
     window.history.replaceState(window.history.state,'',url);
     const project=projectForId(state.activeExhibitId);
     document.title=project?`${project.title} — Ashish Ranjan`:'Ashish Ranjan — Gameplay Programmer | Unity & Unreal';
-  },[state.viewMode,state.activeExhibitId]);
+  },[state.viewMode,state.activeExhibitId,state.tourStep]);
   useEffect(()=>{
     const sync=()=>{
       const url=new URL(window.location.href),project=projectForPath(url.pathname);
       const savedStep=window.history.state?.portfolioTourReturn;
-      const resumeTourStep=!project && state.activeExhibitId && Number.isInteger(savedStep) && savedStep>=0 && savedStep<=2
+      const savedTourStep = !project && state.activeExhibitId && Number.isInteger(savedStep) && savedStep>=0 && savedStep<=2
         ? savedStep as number : null;
+      const resumeTourStep = project ? null : savedTourStep ?? historyGameStep() ?? urlGameStep(url);
       // Restore focus only when leaving a case, not for plain fragment links.
       // A resumed tour focuses its own close button on mount.
       pendingProjectFocus.current = !project && !!state.activeExhibitId && resumeTourStep===null;

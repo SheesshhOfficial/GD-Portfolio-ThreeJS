@@ -48,6 +48,9 @@ assert.ok(showcase.includes(`src="${disguisePairPath}"`), 'Missing Prop Hunt nat
 
 for(const game of gameShowcaseRoutes){
   const page=readFileSync(`${output}${game.path}index.html`,'utf8');
+  assert.equal([...page.matchAll(/href="\/\?view=studio&amp;cabinet=([^"]+)"/g)].map(match=>match[1]).join(','),
+    Array(2).fill(game.path.split('/')[2]).join(','), 'Arcade return links must open their own cabinet.');
+
   assert.deepEqual([...page.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(match=>match[1]),[robotMode]);
   assert.ok(page.includes(`rel="canonical" href="${status.canonicalOrigin}${game.path}"`));
   const nav=page.match(/<nav class="other-games" aria-label="Other game showcases">([\s\S]*?)<\/nav>/)?.[1] ?? '';

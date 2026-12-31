@@ -9,6 +9,15 @@ export const gameShowcaseRoutes = [
 export function gameShowcasePath(id: string) {
   return gameShowcaseRoutes.find(game => game.id === id)?.path;
 }
+export function cabinetSlug(step: number | null): string | null {
+  return step === null ? null : gameShowcaseRoutes[step]?.path.split('/')[2] ?? null;
+}
+export function cabinetStep(slug: string | null): number | null {
+  if (!slug) return null;
+  const step = gameShowcaseRoutes.findIndex(game => game.path === `/games/${slug}/`);
+  return step < 0 ? null : step;
+}
+
 // Small shared catalog: routing and build metadata without loading the evidence ledger.
 export const projectRoutes = [
   {id:'EX-UO-DEPOT',slug:'undead-overtime',title:'Undead Overtime: Co-op Depot Prototype'},

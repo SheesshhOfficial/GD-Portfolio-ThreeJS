@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
-import {gameShowcaseRoutes,gameShowcasePath,projectRoutes,projectForId,projectForPath,projectPath,relatedPropHuntProjects} from '../src/data/projectRoutes.ts';
+import {cabinetSlug,cabinetStep,gameShowcaseRoutes,gameShowcasePath,projectRoutes,projectForId,projectForPath,projectPath,relatedPropHuntProjects} from '../src/data/projectRoutes.ts';
 assert.equal(new Set(projectRoutes.map(project=>project.slug)).size,projectRoutes.length);
 for(const project of projectRoutes){
   assert.equal(projectForPath(projectPath(project.id))?.id,project.id);
@@ -22,6 +22,14 @@ assert(!rewrites.some(rule=>rule.source==='/(.*)'), 'Unknown URLs must reach the
 assert(rewrites.some(rule=>rule.source==='/projects/:slug' && rule.destination==='/projects/:slug/index.html'));
 assert(rewrites.some(rule=>rule.source==='/work' && rule.destination==='/work/index.html'));
 assert.equal(new Set(gameShowcaseRoutes.map(game=>game.path)).size,gameShowcaseRoutes.length);
+for (const [step, game] of gameShowcaseRoutes.entries()) {
+  const slug = game.path.split('/')[2];
+  assert.equal(cabinetSlug(step), slug);
+  assert.equal(cabinetStep(slug), step);
+}
+assert.equal(cabinetStep('unknown-cabinet'), null);
+assert.equal(cabinetSlug(null), null);
+
 for(const game of gameShowcaseRoutes){
   assert.ok(projectForId(game.id),'Every showcased game needs a related skill breakdown.');
   assert.equal(gameShowcasePath(game.id),game.path);
