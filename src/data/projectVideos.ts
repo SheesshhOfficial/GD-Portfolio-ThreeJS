@@ -116,6 +116,12 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     width: 960,
     height: 540,
     stereoAudio: true,
+    chapters: [
+      { at: 0, label: 'Left · 7.06 m' },
+      { at: 3, label: 'Right · 7.06 m' },
+      { at: 6, label: 'Near · centered at 7.06 m' },
+      { at: 8, label: 'Far · centered at 25.60 m' },
+    ],
   },
   'EX-PH-LIFECYCLE': {
     slug: 'round-lifecycle',
@@ -125,6 +131,11 @@ export const projectVideos: Partial<Record<ProjectId, ProjectVideo>> = {
     caption: 'In one same-machine test, starting a round assigned hunter and prop roles; both timers went from 5:30 to 5:26. In a separate run, both timers reached 0:00, Map1 reloaded, and both reset to 5:30. Timer values come from runtime logs and are added as text, not captured HUD. This edit does not show a full continuous match, a kill feed, or a winner.',
     width: 560,
     height: 768,
+    chapters: [
+      { at: 2, label: 'Roles assigned · host and client views' },
+      { at: 5, label: 'Final seconds · separate local run' },
+      { at: 8, label: 'Map reset · values from runtime logs' },
+    ],
   },
   'EX-PH-CUSTOMIZATION': {
     slug: 'modular-characters',
