@@ -7,13 +7,14 @@ import {OverviewStoryboardSvg,TransformStoryboardSvg} from '../diagrams/MediaSto
 import {ProjectArtwork} from './ProjectArtwork';
 import {ProjectVideo} from './ProjectVideo';
 import {projectVideoForId,supplementalProjectVideoForId} from '../../data/projectVideos';
+import { revealKeyboardFocus } from './focusVisibility';
 import styles from './ExhibitCard.module.css';
 const InteractiveStudy=lazy(()=>import('../studies/InteractiveStudy'));
 
 export function ExhibitCard(){
  const {state,dispatch}=usePortfolio();
  const card=useRef<HTMLDivElement>(null),close=useRef<HTMLButtonElement>(null),origin=useRef<HTMLElement|null>(null);
- const demoButton=useRef<HTMLButtonElement>(null);
+ const demoButton=useRef<HTMLButtonElement>(null), toolbar=useRef<HTMLDivElement>(null);
  const [demoOpen,setDemoOpen]=useState(false),[shareStatus,setShareStatus]=useState('');
  const pauseCaseMedia=(except?:HTMLVideoElement)=>{
   card.current?.querySelectorAll('video').forEach(video=>{if(video!==except&&!video.paused)video.pause();});
@@ -69,10 +70,10 @@ export function ExhibitCard(){
  const copy=async()=>{try{await navigator.clipboard.writeText(url);setShareStatus('Technical breakdown link copied.');}catch{setShareStatus('Copy the project address below.');}};
  const index=ALL_EXHIBITS.findIndex(item=>item.id===exhibit.id),next=ALL_EXHIBITS[(index+1)%ALL_EXHIBITS.length];
  return <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="study-title" inert={state.isBreakdownOpen} aria-hidden={state.isBreakdownOpen || undefined}>
-  <div ref={card} className={styles.page} onPlayCapture={event=>{
+  <div ref={card} className={styles.page} onFocus={event=>revealKeyboardFocus(event, toolbar.current)} onPlayCapture={event=>{
    if(event.target instanceof HTMLVideoElement)pauseCaseMedia(event.target);
   }}>
-   <div className={styles.toolbar}><button onClick={handleClose}>← Back to portfolio</button><span>THE WORK / {exhibit.shortId}</span><button ref={close} onClick={handleClose} aria-label="Close Exhibit Card">✕</button></div>
+   <div ref={toolbar} className={styles.toolbar}><button onClick={handleClose}>← Back to portfolio</button><span>THE WORK / {exhibit.shortId}</span><button ref={close} onClick={handleClose} aria-label="Close Exhibit Card">✕</button></div>
    <div className={styles.hero}>
     {clip&&!supportingClip
       ? <ProjectVideo key={clip.slug} clip={clip}/>

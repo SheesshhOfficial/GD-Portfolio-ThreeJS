@@ -87,4 +87,4 @@ The optional Playwright regression suite can also exercise deliberate failures
 without touching production. Against a local preview, run
 `python scripts/check_browser.py http://127.0.0.1:4173 --failure-paths`
 with a browser that supports H.264. It verifies static fallback links and
-keyboard focus after bundle errors, and video retry after a simulated 503.
+keyboard focus after bundle errors, focus beneath sticky panels, and video retry after a simulated 503.

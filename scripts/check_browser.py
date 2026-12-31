@@ -462,6 +462,36 @@ def validate_failure_paths(base, browser):
     print("Rejected panels preserve focus and static access; native clips recover from HTTP 503 without navigating away.", flush=True)
 
 
+def validate_sticky_keyboard_focus(base, browser):
+    cases = (
+        ('button:has-text("Services")', '.studio-panel', '.studio-panel-header',
+         'link', 'Browse technical art studies'),
+        ('#gallery-project-results a[href="/projects/prop-disguise/"]', '[role=dialog] > div',
+         '[role=dialog] > div > div:first-child', 'button', 'Open architecture diagrams & evidence'),
+    )
+    for opener, scroller, header, role, label in cases:
+        page = browser.new_page(viewport={"width": 320, "height": 568}, reduced_motion="reduce")
+        page.goto(base + "/?view=gallery")
+        page.locator(opener).first.click()
+        target = page.get_by_role("dialog").get_by_role(role, name=label)
+        target.evaluate("""(node,{scroller,header})=>{
+          const root=document.querySelector(scroller), bar=document.querySelector(header);
+          const controls=[...root.querySelectorAll('button:not([disabled]),a[href],summary,input,select')]
+            .filter(el=>el.getClientRects().length);
+          const next=controls[controls.indexOf(node)+1];
+          next.focus();
+          root.scrollTop += node.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom + 3;
+        }""", {"scroller":scroller,"header":header})
+        page.keyboard.press("Shift+Tab")
+        expect(target).to_be_focused()
+        page.wait_for_function("""({label,header})=>{
+          const target=document.activeElement, bar=document.querySelector(header);
+          return target?.textContent.includes(label) && target.getBoundingClientRect().bottom > bar.getBoundingClientRect().bottom;
+        }""",arg={"label":label,"header":header})
+        page.close()
+    print("Keyboard focus stays visible below the sticky Services and case-study headers.", flush=True)
+
+
 def validate_rendered_arcade(base, browser):
     # An opt-in route check: unlike the fallback suite, require a live canvas.
     for width, height in ((390, 844), (1366, 850)):
@@ -571,6 +601,7 @@ if __name__ == "__main__":
             validate_all_case_media(opts.base.rstrip("/"), browser)
         elif opts.failure_paths:
             validate_failure_paths(opts.base.rstrip("/"), browser)
+            validate_sticky_keyboard_focus(opts.base.rstrip("/"), browser)
         elif opts.slow_panels:
             validate_slow_panels(opts.base.rstrip("/"), browser)
         else:

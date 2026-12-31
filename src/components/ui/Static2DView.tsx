@@ -1,5 +1,5 @@
 import { PortfolioIcon } from './PortfolioIcon';
-import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
 import galleryExhibits from 'virtual:portfolio-gallery-index';
@@ -9,6 +9,7 @@ import { projectForId, projectPath, propHuntGamePath, gameShowcasePath } from '.
 import { ProjectArtwork } from './ProjectArtwork';
 import { ProjectVideo, type ProjectVideoHandle } from './ProjectVideo';
 import { projectClipPath, projectVideoForId } from '../../data/projectVideos';
+import { revealKeyboardFocus } from './focusVisibility';
 import './PortfolioGallery.css';
 
 const featuredDemoId = 'EX-PH-TRANSFORM';
@@ -37,20 +38,6 @@ const searchKeywords: Record<string, string> = {
 
 function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-}
-
-function keepGalleryFocusVisible(event: FocusEvent<HTMLElement>) {
-  const target = event.target;
-  const root = event.currentTarget;
-  if (!(target instanceof HTMLElement) || target === root || !target.matches(':focus-visible')) return;
-  // Some engines can focus a control behind the fixed navigation even with
-  // scroll-padding. Let native focus scrolling finish, then reveal it.
-  requestAnimationFrame(() => {
-    if (document.activeElement !== target || !root.contains(target)) return;
-    const top = root.getBoundingClientRect().top + (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0);
-    const { top: focusedTop, bottom } = target.getBoundingClientRect();
-    if (focusedTop < top && bottom <= top) root.scrollTop += focusedTop - top;
-  });
 }
 
 const categories = ['All work', 'Gameplay systems', 'Technical art', '3D pipeline'];
@@ -181,7 +168,7 @@ export function Static2DView({ blocked = false }: { blocked?: boolean }) {
     dispatch({ type: 'SET_ACTIVE_EXHIBIT', payload: id });
   };
   return (
-    <main ref={gallery} id="main-content" tabIndex={-1} className="portfolio-gallery" inert={blocked} onFocus={keepGalleryFocusVisible}>
+    <main ref={gallery} id="main-content" tabIndex={-1} className="portfolio-gallery" inert={blocked} onFocus={revealKeyboardFocus}>
       <div className="gallery-intro">
         <p className="eyebrow">GAMEPLAY PORTFOLIO</p>
         <h1>Ashish Ranjan.<br /><em>Gameplay programmer.</em></h1>
